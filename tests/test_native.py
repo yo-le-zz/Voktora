@@ -136,3 +136,21 @@ def test_thread_map_propagates_worker_exception():
 
     with pytest.raises(ValueError, match="trois"):
         parallel.thread_map(boom, list(range(6)), workers=3)
+
+
+@pytest.mark.skipif(not native.native_available(), reason="extension Rust absente")
+def test_search_matches_python(tmp_path, monkeypatch):
+    import fleet
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "node_modules").mkdir()
+    (tmp_path / "Alpha.txt").write_text("x\nligne ALPHA\n", encoding="utf-8")
+    (tmp_path / "sub" / "b.py").write_text("alpha = 1\n", encoding="utf-8")
+    (tmp_path / "node_modules" / "alpha.js").write_text("alpha", encoding="utf-8")
+
+    def run():
+        hits = fleet._name_search("p", tmp_path, "alpha", 50, None, content=True, query="alpha")
+        return sorted((h.path, h.kind, h.line, h.text) for h in hits)
+
+    rust = run()
+    monkeypatch.setattr(native, "search_tree", lambda *_a, **_k: None)
+    assert rust == run() and len(rust) == 3

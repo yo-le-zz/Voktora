@@ -34,9 +34,16 @@ if [[ "$OS" == Darwin ]]; then
 fi
 
 mkdir -p "$OUT"
+NATIVE=()
+if command -v cargo >/dev/null; then
+  uv run --project "$ROOT" --group native maturin develop --release --manifest-path "$ROOT/native/Cargo.toml"
+  NATIVE=(--include-module=voktora_native)
+else
+  echo "(cargo introuvable : paquet sans extension Rust, plus lent)"
+fi
 echo ">>> Nuitka ($MODE, LTO=$LTO, $JOBS tâches)"
-uv run --project "$ROOT" --group build python -m nuitka \
-  --standalone ${PLAT[@]+"${PLAT[@]}"} ${ICON[@]+"${ICON[@]}"} \
+uv run --project "$ROOT" --group build python -m nuitka ${NATIVE[@]+"${NATIVE[@]}"} \
+  --standalone --include-package=ui_dialogs ${PLAT[@]+"${PLAT[@]}"} ${ICON[@]+"${ICON[@]}"} \
   --lto="$LTO" --jobs="$JOBS" \
   --python-flag=no_docstrings --python-flag=no_asserts \
   --noinclude-unittest-mode=nofollow --noinclude-pytest-mode=nofollow --noinclude-setuptools-mode=nofollow \

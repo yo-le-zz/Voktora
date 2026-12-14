@@ -127,3 +127,16 @@ Ouvrez une *security advisory* privée sur le dépôt GitHub plutôt qu'une issu
 - Limite connue : du code Python déterminé peut contourner une analyse statique ou une garde d'imports ; ce n'est
   pas un bac à sable. La relecture humaine du commit épinglé reste la barrière principale.
 - Un plugin en erreur est isolé : ses exceptions sont capturées et affichées, sans arrêter l'application.
+
+## Audit 1.1.7
+
+### ÉLEVÉ — fichiers Git exécutables accessibles par la synchronisation
+- **Composant** : `sync/store.py`, `sync/engine.py`.
+- **Impact** : un PC appairé (ou compromis) pouvait écrire un hook Git dans un dépôt imbriqué et faire exécuter du code.
+- **Correction** : `is_git_sensitive` appliqué à tous les chemins. **Statut** : corrigé.
+
+### Risques restants (non corrigés)
+- Les profils d'exécution se synchronisent entre PC appairés et contiennent des commandes : un PC appairé compromis peut les modifier. N'appairez que des machines de confiance.
+- Un fichier `.git` (pointeur `gitdir:`) reste synchronisable.
+
+- L'image de démarrage (`cache/last-window.png`, lisible par l'utilisateur seul) montre les noms des projets ; `VOKTORA_NO_SNAPSHOT=1` la désactive et l'efface.

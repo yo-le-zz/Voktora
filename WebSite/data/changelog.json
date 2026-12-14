@@ -1,6 +1,43 @@
 {
  "versions": [
   {
+   "version": "1.1.7",
+   "date": "2026-12-14",
+   "sections": [
+    {
+     "title": "Sécurité",
+     "items": [
+      "**Synchronisation (élevé)** : les hooks et la configuration Git étaient protégés seulement à la racine du projet et en casse exacte. Un PC appairé pouvait écrire `sous-projet/.git/hooks/…` ou `.GIT/…` et faire exécuter du code. La protection vaut désormais à toute profondeur, sans tenir compte de la casse, en lecture comme en écriture.",
+      "**PyO3 0.30** ; un panic de l'extension Rust ne tue plus l'application."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "**Fermeture** : plus de parcours complet du dossier des projets sur le thread d'interface (synchronisation activée ou non). La fenêtre disparaît immédiatement et le processus se termine dans tous les cas.",
+      "**Démarrage** : le diagnostic s'exécute après l'affichage ; la fenêtre bloquante est réservée aux erreurs (les avertissements vont au journal).",
+      "**Copie Rust** : pas de fichier tronqué après annulation ou échec ; les liens symboliques sont recréés sous Windows, et un échec est signalé."
+     ]
+    },
+    {
+     "title": "Performances",
+     "items": [
+      "**Lancement** : l'image de la dernière fenêtre s'affiche immédiatement (`VOKTORA_NO_SNAPSHOT=1` la désactive), la fenêtre est montrée avant d'être remplie, les dialogues sont importés à la demande puis préchauffés au repos, les compteurs de santé et la taille de fenêtre sont mis en cache.",
+      "Recherche globale parallèle en Rust quand ripgrep est absent.",
+      "Feuille de style non réappliquée si elle est identique.",
+      "Présentation des fenêtres par le GPU (QRhi) sur les machines compatibles, avec repli automatique ; `VOKTORA_GPU=0` la désactive."
+     ]
+    },
+    {
+     "title": "Build et tests",
+     "items": [
+      "L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.",
+      "Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.1.6",
    "date": "2026-11-16",
    "sections": [
@@ -432,31 +469,6 @@
       "**Plugins communautaires par sous-module Git** : chaque auteur garde son dépôt/fork ; la PR l'ajoute en sous-module épinglé sur un commit (`marketplace/community/<id>`). Les plugins par défaut restent « officiels ». Modifier le dépôt de l'auteur ne change rien chez les utilisateurs : **nouvelle PR obligatoire**, même après acceptation. Commandes `submit`, `check-pr`, `pr-summary`, `drift`, workflow de dérive hebdomadaire.",
       "**Sécurité des plugins** : empreintes SHA-256 revérifiées à chaque démarrage (`.source.json`), analyse statique partagée CI/application (`audit.py`), builtins filtrés + garde d'imports par permission, liste de retraits (`revoked.json`), contrôles de PR exécutés avec l'outil de la branche principale, mise en évidence des nouvelles permissions lors d'une mise à jour, badges Officiel/Communauté avec dépôt et commit affichés.",
       "Correction : `CERTIFICATE_VERIFY_FAILED` dans la version compilée (installation depuis le marketplace, IA, GitHub) : les certificats système sont désormais chargés (`core/tls.py`), la vérification n'est jamais désactivée."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.0.5",
-   "date": "2026-11-05",
-   "sections": [
-    {
-     "title": "Ajouté",
-     "items": [
-      "**Extension Rust optionnelle (`voktora_native`)** : parcours, copie et CRC32 parallèles (copie de 224 Mo / 12 000 fichiers : 0,18 s contre 4,9 s). Repli automatique en Python pur (`VOKTORA_NO_NATIVE=1` pour le forcer).",
-      "**Multi-processus** (`core.parallel`) pour le chiffrement/déchiffrement de nombreux fichiers.",
-      "**Icônes vectorielles (Material Design Icons)** à la place des emojis, avec sélecteur d'icônes.",
-      "**Fournisseurs d'IA multiples** : Ollama, OmniRoute et API compatibles OpenAI (clés masquées dans les exports).",
-      "**Ajout des dépôts de mon compte GitHub** : clonage automatique en parallèle.",
-      "**Migration automatique** des anciens dossiers « Instances » / « Intents » vers le dossier des projets.",
-      "**Barres de progression** supplémentaires (clonage git, opérations longues, activité en arrière-plan).",
-      "**Compatibilité Linux élargie** : détection distribution / bureau / session, terminaux et gestionnaires de fichiers."
-     ]
-    },
-    {
-     "title": "Modifié",
-     "items": [
-      "Mentions légales : copyright « yolezz », `THIRD_PARTY_NOTICES.md`, boîte « À propos »."
      ]
     }
    ]

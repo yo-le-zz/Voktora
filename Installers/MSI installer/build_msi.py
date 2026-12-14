@@ -179,6 +179,7 @@ def main():
     run([
         *uv, "--group", "build", "python", "-m", "nuitka",
         "--standalone",
+        "--include-package=ui_dialogs",
         "--remove-output",
         "--enable-plugin=pyside6",
         "--include-qt-plugins=iconengines,imageformats,platforms,styles,tls",

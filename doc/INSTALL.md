@@ -14,7 +14,7 @@ curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/in
 # Windows (script non testé)
 irm https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.ps1 | iex
 ```
-Le script télécharge le paquet de la dernière release, **vérifie son SHA-256** (fichier `SHA256SUMS` de la release, refus en cas d'écart) puis l'installe. `VOKTORA_VERSION=1.1.6` force une version, `VOKTORA_DRY_RUN=1` affiche le plan sans rien faire.
+Le script télécharge le paquet de la dernière release, **vérifie son SHA-256** (fichier `SHA256SUMS` de la release, refus en cas d'écart) puis l'installe. `VOKTORA_VERSION=1.1.7` force une version, `VOKTORA_DRY_RUN=1` affiche le plan sans rien faire.
 
 Mode live (essai sans installation) : voir [LIVE.md](LIVE.md).
 
@@ -24,10 +24,10 @@ Mode live (essai sans installation) : voir [LIVE.md](LIVE.md).
 
 ```bash
 # 1. Télécharger le .deb depuis la dernière release
-wget https://github.com/yo-le-zz/Voktora/releases/latest/download/voktora_1.1.6_amd64.deb
+wget https://github.com/yo-le-zz/Voktora/releases/latest/download/voktora_1.1.7_amd64.deb
 
 # 2. Installer
-sudo apt install ./voktora_1.1.6_amd64.deb   # résout aussi les dépendances
+sudo apt install ./voktora_1.1.7_amd64.deb   # résout aussi les dépendances
 
 # 4. Lancer
 voktora
@@ -38,11 +38,11 @@ voktora
 
 ```bash
 # 1. Télécharger le .rpm depuis la dernière release
-wget https://github.com/yo-le-zz/Voktora/releases/latest/download/voktora-1.1.6-1.x86_64.rpm
+wget https://github.com/yo-le-zz/Voktora/releases/latest/download/voktora-1.1.7-1.x86_64.rpm
 
 # 2. Installer (les bibliothèques Qt nécessaires sont résolues automatiquement)
-sudo dnf install ./voktora-1.1.6-1.x86_64.rpm        # Fedora / RHEL
-sudo zypper install ./voktora-1.1.6-1.x86_64.rpm     # openSUSE
+sudo dnf install ./voktora-1.1.7-1.x86_64.rpm        # Fedora / RHEL
+sudo zypper install ./voktora-1.1.7-1.x86_64.rpm     # openSUSE
 
 # 3. Lancer
 voktora
@@ -50,8 +50,8 @@ voktora
 ## Arch Linux, Omarchy, EndeavourOS, Manjaro, CachyOS (`.pkg.tar.zst`)
 
 ```bash
-wget https://github.com/yo-le-zz/Voktora/releases/latest/download/voktora-1.1.6-1-x86_64.pkg.tar.zst
-sudo pacman -U ./voktora-1.1.6-1-x86_64.pkg.tar.zst
+wget https://github.com/yo-le-zz/Voktora/releases/latest/download/voktora-1.1.7-1-x86_64.pkg.tar.zst
+sudo pacman -U ./voktora-1.1.7-1-x86_64.pkg.tar.zst
 ```
 
 Un `PKGBUILD` de référence (`voktora-bin`) est fourni dans `Installers/Arch installer/`.
@@ -83,7 +83,7 @@ Les données utilisateur (`~/.voktora/`) ne sont **pas** supprimées.
 
 ### Via le .msi (recommandé)
 
-1. Télécharger `Voktora_1.1.6_x64.msi` depuis [les releases GitHub](https://github.com/yo-le-zz/Voktora/releases/latest)
+1. Télécharger `Voktora_1.1.7_x64.msi` depuis [les releases GitHub](https://github.com/yo-le-zz/Voktora/releases/latest)
 2. Double-cliquer sur le `.msi`
 3. Suivre l'assistant d'installation (Next → Install → Finish)
 4. Voktora est disponible dans le menu Démarrer et sur le Bureau
@@ -100,7 +100,7 @@ Les données utilisateur (`~/.voktora/`) ne sont **pas** supprimées.
 
 ## 🍎 macOS (Intel x86_64 uniquement)
 
-1. Télécharger `Voktora_1.1.6_x86_64.dmg` depuis [les releases GitHub](https://github.com/yo-le-zz/Voktora/releases/latest)
+1. Télécharger `Voktora_1.1.7_x86_64.dmg` depuis [les releases GitHub](https://github.com/yo-le-zz/Voktora/releases/latest)
 2. Ouvrir le `.dmg` et glisser **Voktora** dans **Applications**
 3. Premier lancement : clic droit → **Ouvrir** (application non signée ni notarisée)
 

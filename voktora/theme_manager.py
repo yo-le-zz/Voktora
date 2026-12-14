@@ -378,7 +378,8 @@ def apply_theme_to_app(app) -> None:
     with contextlib.suppress(Exception):
         import accessibility
         qss += "\n" + accessibility.stylesheet()        # accessibilité en dernier : contraste et focus l'emportent
-    app.setStyleSheet(qss)
+    if app.styleSheet() != qss:     # réappliquer la même feuille repolit TOUS les widgets : coûteux
+        app.setStyleSheet(qss)
     try:
         import icons
         icons.set_default_color(theme.get("text", "#cdd6f4"))

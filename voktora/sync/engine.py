@@ -29,7 +29,7 @@ from pathlib import Path
 
 from . import merge, transfer
 from .settings import SyncSettings
-from .store import CFG, Entry, LocalStore, SyncPathError
+from .store import CFG, Entry, LocalStore, SyncPathError, is_git_sensitive
 
 BLOB_MAX = 256 * 1024
 MIN_WEIGHT = 4096
@@ -349,6 +349,8 @@ class SyncEngine:
         git_conflict = False
         undecided: list[Action] = []
         for rel in sorted(set(L) | set(R) | set(B)):
+            if not is_cfg and is_git_sensitive(rel):      # annoncé par un PC resté en ancienne version
+                continue
             le, r, b = L.get(rel), R.get(rel), B.get(rel)
             ls, rs = le.sha if le else None, r.sha if r else None
             in_git = is_project and (rel.startswith(".git/"))

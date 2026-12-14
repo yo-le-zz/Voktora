@@ -11,8 +11,13 @@ UV=(uv run --frozen --project "$ROOT" --group build)
 ICNS="$DIST/Voktora.icns"; bash "$ROOT/Installers/macOS installer/make_icns.sh" "$ICNS"
 # Compilation plus rapide : pas de LTO par défaut (VOKTORA_LTO=yes pour l'activer) ; ccache est utilisé automatiquement par Nuitka s'il est installé
 
-"${UV[@]}" python -m nuitka \
-  --standalone --macos-create-app-bundle \
+NATIVE=()
+if command -v cargo >/dev/null; then
+  "${UV[@]}" --group native maturin develop --release --manifest-path native/Cargo.toml
+  NATIVE=(--include-module=voktora_native)
+fi
+"${UV[@]}" python -m nuitka ${NATIVE[@]+"${NATIVE[@]}"} \
+  --standalone --include-package=ui_dialogs --macos-create-app-bundle \
   --macos-app-name=Voktora --macos-app-version="$VERSION" \
   --macos-app-icon="$ICNS" \
   --lto="${VOKTORA_LTO:-no}" --python-flag=no_docstrings --python-flag=no_asserts \

@@ -41,7 +41,24 @@ META_LOCAL_FIELDS = {"path", "drive", "name"}
 EXTRA_CATEGORY = {"plugin_settings": "plugin_settings", "themes": "themes", "profiles": "profiles"}
 AI_KEYS = ("ai", "ai_agent")                     # réglages IA : synchronisés SANS clés d'API
 ACCOUNT_FIELDS = ("login", "name", "name_custom", "avatar_url")
-GIT_NEVER = (".git/config", ".git/hooks", ".git/index.lock", ".git/gc.pid")
+_GIT_LOCAL = {"config", "config.worktree", "hooks", "index.lock", "gc.pid"}
+
+
+def is_git_sensitive(rel: str) -> bool:
+    """Fichier Git capable d'exécuter des commandes (hooks, config) : jamais lu ni écrit par la synchronisation.
+    Vaut à toute profondeur (dépôts imbriqués, sous-modules, worktrees) et quelle que soit la casse."""
+    # Windows ignore les points et espaces finaux, connaît le nom court « git~1 » ; macOS ignore la casse.
+    parts = [p.rstrip(". ").casefold() for p in rel.split("/")]
+    for index, part in enumerate(parts):
+        if part not in (".git", "git~1"):
+            continue
+        rest = parts[index + 1:]
+        if rest and rest[0] in _GIT_LOCAL:
+            return True
+        if rest and rest[0] in ("modules", "worktrees") and (
+                "hooks" in rest[2:] or rest[-1] in ("config", "config.worktree")):
+            return True
+    return False
 
 
 class Entry(NamedTuple):
@@ -94,7 +111,10 @@ def clean_rel(rel: str) -> str:
     parts = PurePosixPath(rel).parts
     if not parts or any(p in ("", ".", "..") for p in parts):
         raise SyncPathError(f"Chemin refusé : {rel!r}")
-    return "/".join(parts)
+    joined = "/".join(parts)
+    if is_git_sensitive(joined):
+        raise SyncPathError(f"Fichier refusé : {rel}")
+    return joined
 
 
 def is_secret_key(key: str) -> bool:
@@ -119,6 +139,7 @@ class LocalStore:
         self.trash_dir = Path(trash_dir) if trash_dir else self.state_dir / "trash"
         self._cache: dict[str, list] | None = None
         self._cache_lock = threading.RLock()
+        self._journal_lock = threading.Lock()
         self.throttle = 0.0           # pause (s) après chaque bloc lu : ménage les PC peu puissants
         self._cache_dirty = False
         self._cache_saved = 0.0
@@ -133,19 +154,58 @@ class LocalStore:
                 out[str(entry.get("name") or Path(entry["path"]).name)] = Path(entry["path"])
         return out
 
-    def purge_partials(self, max_age: float = 3600.0) -> int:
-        """Supprime les fichiers `.part` laissés par une coupure (plus vieux que `max_age` secondes)."""
-        removed, now = 0, time.time()
+    # ── journal des fichiers partiels ────────────────────────────────────────
+    # Chaque `.part` est noté AVANT d'être écrit : le nettoyage ne lit que ce journal au lieu de parcourir
+    # tout le dossier des projets (ce parcours figeait l'application à la fermeture).
+
+    @property
+    def _journal(self) -> Path:
+        return self.state_dir / "partials.journal"
+
+    def _track_partial(self, path: Path) -> None:
+        with self._journal_lock:
+            self.state_dir.mkdir(parents=True, exist_ok=True)
+            with open(self._journal, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(str(path)) + "\n")
+
+    def sweep_partials(self, max_age: float = 3600.0) -> int:
+        """Parcours COMPLET (restes d'anciennes versions, journal perdu) : long, jamais sur le thread d'interface."""
+        removed, now = self.purge_partials(max_age), time.time()
         try:
             roots = [self.config_io.projects_root(), *self.extras.values()]
         except OSError:
-            return 0
+            return removed
         for root in roots:
             for path in Path(root).rglob(f"*{PART_SUFFIX}") if Path(root).is_dir() else []:
                 with contextlib.suppress(OSError):
-                    if now - path.stat().st_mtime > max_age:
+                    if now - path.lstat().st_mtime > max_age:
                         path.unlink()
                         removed += 1
+        return removed
+
+    def purge_partials(self, max_age: float = 3600.0) -> int:
+        """Supprime les fichiers `.part` notés au journal et plus vieux que `max_age` secondes (rapide)."""
+        removed, now, kept = 0, time.time(), []
+        with self._journal_lock:
+            try:
+                lines = self._journal.read_text(encoding="utf-8").splitlines()
+            except OSError:
+                return 0
+            for line in dict.fromkeys(lines):
+                try:
+                    path = Path(json.loads(line))
+                    # jamais autre chose qu'un de nos fichiers partiels, même si le journal est altéré
+                    if not path.name.endswith(PART_SUFFIX):
+                        continue
+                    if now - path.lstat().st_mtime > max_age:
+                        path.unlink()
+                        removed += 1
+                    else:
+                        kept.append(line)
+                except (OSError, ValueError, TypeError):
+                    continue
+            with contextlib.suppress(OSError):
+                self._journal.write_text("".join(f"{line}\n" for line in kept), encoding="utf-8")
         return removed
 
     def projects_root_has(self, name: str) -> bool:
@@ -236,13 +296,13 @@ class LocalStore:
                         if is_project and not s["include_regenerable"] \
                                 and ".git" not in rel.split("/") and diskusage.classify_dir(str(current), entry.name):
                             continue
-                        if rel in GIT_NEVER or any(rel.startswith(g + "/") for g in GIT_NEVER):
+                        if is_git_sensitive(rel):
                             continue
                         if ignore and _ignored(ignore, rel, entry.name):
                             continue
                         stack.append(Path(entry.path))
                         continue
-                    if rel in GIT_NEVER or any(rel.startswith(g + "/") for g in GIT_NEVER) or s.excluded(rel) \
+                    if is_git_sensitive(rel) or s.excluded(rel) \
                             or (ignore and _ignored(ignore, rel, entry.name)):
                         continue
                     st = entry.stat(follow_symlinks=False)
@@ -416,6 +476,7 @@ class LocalStore:
         root = self._root(space)
         path = root.joinpath(*rel.split("/"))
         tmp = path.with_name(path.name + PART_SUFFIX)
+        self._track_partial(tmp)
         wanted = set(indices)
         incoming = transfer._reslice(chunks, transfer.BLOCK)
         total_blocks = -(-size // transfer.BLOCK) if size else 0
@@ -453,12 +514,11 @@ class LocalStore:
             return
         root = self._root(space, create=True)
         path = root.joinpath(*rel.split("/"))
-        if rel in GIT_NEVER or any(rel.startswith(g + "/") for g in GIT_NEVER):
-            raise SyncPathError(f"Fichier refusé : {rel}")
         self._ensure_inside(root, path)
         path.parent.mkdir(parents=True, exist_ok=True)
         self._ensure_inside(root, path)
         tmp = path.with_name(path.name + PART_SUFFIX)
+        self._track_partial(tmp)
         try:
             digest = hashlib.sha256()
             with open(tmp, "wb") as handle:

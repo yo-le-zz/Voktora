@@ -48,6 +48,14 @@ jobs:
       - name: Compiler l'extension native (Rust)
         run: uv run --frozen --group native maturin develop --release --manifest-path native/Cargo.toml
 
+      - name: Lint et tests Rust
+        working-directory: native
+        run: |
+          export PYO3_PYTHON="$(cd .. && uv run --frozen python -c 'import sys; print(sys.executable)')"
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
       - name: Lint (ruff)
         run: uv run --frozen ruff check voktora tests
 
@@ -160,7 +168,13 @@ jobs:
       - uses: astral-sh/setup-uv@v7
 
       - name: Installer les dependances (uv.lock + Nuitka)
-        run: uv sync --frozen --group build
+        run: uv sync --frozen --group build --group native
+
+      # L'extension Rust est obligatoire dans les paquets publiés : la compilation échoue sans elle.
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Compiler l'extension native (Rust)
+        run: uv run --frozen --group native maturin develop --release --manifest-path native/Cargo.toml
 
       # Cache de Nuitka et de ccache : les compilations suivantes ne recompilent que ce qui a changé
       - name: Cache de compilation

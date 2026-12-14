@@ -37,15 +37,16 @@ live.prepare_environment()                              # mode live : dossier de
 
 import core  # noqa: E402
 import linux_env  # noqa: E402
-from PySide6.QtCore import Qt  # noqa: E402
-from PySide6.QtGui import QIcon  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtCore import QByteArray, QEventLoop, Qt, QTimer  # noqa: E402
+from PySide6.QtGui import QIcon, QPixmap  # noqa: E402
+from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 
 def main() -> None:
     # Indispensable pour les processus de calcul (core.parallel) dans la version compilée ; sans effet sinon.
     multiprocessing.freeze_support()
-    from core import tls
+    from core import shutdown, tls
+    shutdown.enable()
     tls.install()                        # certificats HTTPS (version compilée : « CERTIFICATE_VERIFY_FAILED »)
     linux_env.prepare_environment()      # AVANT la création de QApplication (choix Wayland/X11, thème…)
     missing = linux_env.missing_system_libs()
@@ -56,6 +57,9 @@ def main() -> None:
         print(f"Voktora : bibliothèques système manquantes ({', '.join(missing)}). "
               f"Installation : {linux_env.install_hint(family)}", file=sys.stderr)
 
+    from core import gpu
+    gpu_active = gpu.configure(core.get_data_dir(), core.APP_VERSION)   # AVANT QApplication
+
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
@@ -65,6 +69,22 @@ def main() -> None:
     app.setApplicationVersion(core.APP_VERSION)
     app.setDesktopFileName("voktora")   # relie la fenêtre à voktora.desktop (icône sous Wayland : GNOME, KDE…)
     app.setStyle("Fusion")
+
+    # Image de la dernière session : visible tout de suite, remplacée par la vraie fenêtre dès qu'elle est prête
+    from core import startup_cache
+    splash = None
+    if not live.active():
+        snapshot = startup_cache.load(core.get_data_dir())
+        if snapshot is not None:
+            pixmap = QPixmap(str(snapshot))
+            if not pixmap.isNull():
+                pixmap.setDevicePixelRatio(app.primaryScreen().devicePixelRatio())
+                # QLabel et non QSplashScreen : ce dernier attend l'exposition de la fenêtre (jusqu'à 1 s).
+                splash = QLabel(None, Qt.WindowType.SplashScreen | Qt.WindowType.FramelessWindowHint)
+                splash.setPixmap(pixmap)
+                splash.resize(pixmap.deviceIndependentSize().toSize())
+                splash.show()
+                app.processEvents()
 
     if live.active():
         live.main_cleanup_on_exit()
@@ -103,10 +123,6 @@ def main() -> None:
             sys.exit(0)
         core.vault_init(dlg.get_password())
 
-    # Vault : propose le déverrouillage seulement s'il contient des secrets (« Plus tard » possible)
-    from ui_dialogs import prompt_at_startup
-    prompt_at_startup()
-
     # Thème
     import accessibility
     import theme_manager
@@ -123,14 +139,29 @@ def main() -> None:
             app.setApplicationVersion(v)
 
     from ui_main import MainWindow
-    win = MainWindow()
+    win = MainWindow(deferred=True)
+    geometry = "" if live.active() else startup_cache.read_state(core.get_data_dir()).get("geometry", "")
+    if isinstance(geometry, str) and geometry:
+        win.restoreGeometry(QByteArray.fromBase64(geometry.encode("ascii", "ignore")))
     win.show()
+    app.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)   # premier affichage
+    if splash is not None:
+        splash.close()
+
+    # Vault : propose le déverrouillage seulement s'il contient des secrets (« Plus tard » possible)
+    from ui_dialogs import prompt_at_startup
+    prompt_at_startup()
+    win.finish_startup()
+    import ui_dialogs
+    QTimer.singleShot(1500, lambda: ui_dialogs.prewarm(lambda fn: QTimer.singleShot(60, fn)))
+    if gpu_active:
+        QTimer.singleShot(3000, lambda: gpu.confirm(core.get_data_dir()))
 
     code = app.exec()
     from devmon import emitter as _dm_emitter
     if _dm_emitter.current():
         _dm_emitter.current().stop(code)
-    sys.exit(code)
+    shutdown.finalize(code)
 
 
 if __name__ == "__main__":

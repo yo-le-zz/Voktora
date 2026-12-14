@@ -54,7 +54,7 @@ voktora_compile() {
 
     echo ">>> Compilation Nuitka (LTO, sans docstrings ni asserts)..."
     "${UV[@]}" --group build python -m nuitka \
-      --standalone \
+      --standalone --include-package=ui_dialogs \
       --lto="${VOKTORA_LTO:-yes}" \
       --python-flag=no_docstrings \
       --python-flag=no_asserts \

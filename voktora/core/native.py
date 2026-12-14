@@ -135,3 +135,15 @@ def crc32_files(paths: Sequence[Path | str], threads: int = 0) -> list[int | Non
     from . import parallel
     return parallel.process_map(_crc32_one, names, workers=threads or None, min_items=64)
 
+
+
+# ──────────────────────────────────────────────
+# RECHERCHE
+# ──────────────────────────────────────────────
+
+def search_tree(root: Path | str, query: str, skip: set[str], limit: int, content: bool, max_file: int,
+                cancel: CancelCheck | None = None) -> list[tuple[str, int, str]] | None:
+    """(chemin relatif, ligne — 0 = nom de fichier —, texte). None sans l'extension : l'appelant cherche en Python."""
+    if _native is None or not hasattr(_native, "search_tree"):
+        return None
+    return _native.search_tree(os.fspath(root), query, sorted(skip), max(0, limit), content, max_file, cancel)

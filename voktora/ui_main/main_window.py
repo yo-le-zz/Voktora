@@ -20,7 +20,7 @@ import icons
 import plugins
 import theme_manager
 from plugins.ui_host import UIHost
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QEventLoop, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
@@ -82,8 +82,10 @@ class MainWindow(QMainWindow):
     _revocations_ready = Signal()
     _hook_log = Signal(str)
 
-    def __init__(self):
+    def __init__(self, deferred: bool = False):
+        """`deferred` : la fenêtre est construite vide ; l'appelant l'affiche puis appelle `finish_startup()`."""
         super().__init__()
+        self._started = False
         self.setWindowTitle("Voktora — Project Manager")
         import live
         if live.active():
@@ -114,7 +116,6 @@ class MainWindow(QMainWindow):
         self._build_menubar()
         self._build_statusbar()
         self._setup_shortcuts()
-        self._refresh_all()
         self._init_sync()
         import accessibility
         QTimer.singleShot(0, lambda: accessibility.label_icon_only(self))
@@ -123,6 +124,16 @@ class MainWindow(QMainWindow):
         self._ui_host = UIHost(self)
         plugins.set_ui_host(self._ui_host)
         self._browser.extra_actions = self._ui_host.context_actions
+
+        if not deferred:
+            self.finish_startup()
+
+    def finish_startup(self) -> None:
+        """Contenu, plugins et tâches de démarrage (une seule fois)."""
+        if self._started:
+            return
+        self._started = True
+        self._refresh_all()
         QTimer.singleShot(0, self._load_plugins)
 
         # Fin de l'ancienne séparation Instances / Intents (1.0.5) : avant tout le reste,
@@ -132,8 +143,8 @@ class MainWindow(QMainWindow):
         # Tente de restaurer la session GitHub OAuth au démarrage
         self._restore_github_session()
 
-        # Contrôle de santé au démarrage (v1.0.1)
-        self._run_startup_health_check()
+        # Contrôle de santé : après l'affichage de la fenêtre
+        QTimer.singleShot(0, self._run_startup_health_check)
         
         # Afficher les résumés de migration (v1.0.1)
         self._show_migration_summary()
@@ -288,7 +299,10 @@ class MainWindow(QMainWindow):
             self._log(f"⚠  Impossible de lancer le diagnostic : {html.escape(str(exc))}")
             return
 
-        if not result.is_healthy:
+        for issue in result.issues:
+            if issue.level != "error":            # avertissement : noté au journal, sans interrompre
+                self._log(f"⚠  {html.escape(issue.title)} — {html.escape(issue.detail)}")
+        if any(issue.level == "error" for issue in result.issues):
             dlg = diagnostic_dialog.DiagnosticDialog(result, parent=self)
             dlg.exec()
             self._refresh_all()
@@ -802,6 +816,13 @@ class MainWindow(QMainWindow):
         except Exception:
             self._stat_drives.setText("—")
 
+        # Derniers compteurs connus tout de suite, remplacés quand l'analyse se termine.
+        from core import startup_cache
+        cached = startup_cache.read_state(core.get_data_dir()).get("health")
+        if startup_cache.valid_counts(cached):
+            for attr, value in zip(("_stat_healthy", "_stat_warnings", "_stat_broken"), cached, strict=True):
+                getattr(self, attr).setText(str(value))
+
         # Santé des projets : analyse en arrière-plan (jamais sur le thread de l'interface).
         self._stats_generation = getattr(self, "_stats_generation", 0) + 1
         generation = self._stats_generation
@@ -833,6 +854,9 @@ class MainWindow(QMainWindow):
     def _apply_health_stats(self, generation: int, healthy: int, warnings: int, broken: int) -> None:
         if generation != self._stats_generation:
             return                                       # résultat périmé
+        if healthy >= 0:
+            from core import startup_cache
+            startup_cache.write_state(core.get_data_dir(), health=[healthy, warnings, broken])
         values = ("—", "—", "—") if healthy < 0 else (str(healthy), str(warnings), str(broken))
         for attr, value in zip(("_stat_healthy", "_stat_warnings", "_stat_broken"), values, strict=True):
             getattr(self, attr).setText(value)
@@ -1419,6 +1443,18 @@ class MainWindow(QMainWindow):
         if live.active() and not live.confirm_exit_dialog(self):
             event.ignore()
             return
+        from core import shutdown
+        shutdown.arm()                           # filet de sécurité : le processus se termine toujours
+        picture = self.grab() if self.isVisible() and not live.active() else None
+        if picture is not None:
+            from core import startup_cache
+            geometry = bytes(self.saveGeometry().toBase64()).decode("ascii")
+            startup_cache.write_state(core.get_data_dir(), geometry=geometry)
+        self.hide()                              # disparition immédiate, le nettoyage suit
+        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+        if picture is not None:
+            from core import startup_cache
+            startup_cache.save(core.get_data_dir(), picture)
         with contextlib.suppress(Exception):
             from sync import get_service
             get_service().stop()

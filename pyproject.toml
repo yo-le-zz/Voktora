@@ -1,6 +1,6 @@
 [project]
 name = "voktora"
-version = "1.1.6"
+version = "1.1.7"
 description = "Voktora centralise la gestion de vos projets dans une interface unifiée et extensible."
 readme = "README.md"
 requires-python = ">=3.13"
@@ -15,7 +15,7 @@ build = [
 # Extension Rust optionnelle (native/) : `uv sync --group native` puis
 # `cd native && uv run maturin develop --release`. Sans elle, tout fonctionne en Python pur.
 native = [
-    "maturin>=1.7,<2",
+    "maturin>=1.9.4,<2",
 ]
 dev = [
     "pytest>=8.0",

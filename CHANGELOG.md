@@ -5,6 +5,27 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.1.7] — 2026-12-14
+
+### 🔒 Sécurité
+- **Synchronisation (élevé)** : les hooks et la configuration Git étaient protégés seulement à la racine du projet et en casse exacte. Un PC appairé pouvait écrire `sous-projet/.git/hooks/…` ou `.GIT/…` et faire exécuter du code. La protection vaut désormais à toute profondeur, sans tenir compte de la casse, en lecture comme en écriture.
+- **PyO3 0.30** ; un panic de l'extension Rust ne tue plus l'application.
+
+### 🛠️ Corrections
+- **Fermeture** : plus de parcours complet du dossier des projets sur le thread d'interface (synchronisation activée ou non). La fenêtre disparaît immédiatement et le processus se termine dans tous les cas.
+- **Démarrage** : le diagnostic s'exécute après l'affichage ; la fenêtre bloquante est réservée aux erreurs (les avertissements vont au journal).
+- **Copie Rust** : pas de fichier tronqué après annulation ou échec ; les liens symboliques sont recréés sous Windows, et un échec est signalé.
+
+### ⚡ Performances
+- **Lancement** : l'image de la dernière fenêtre s'affiche immédiatement (`VOKTORA_NO_SNAPSHOT=1` la désactive), la fenêtre est montrée avant d'être remplie, les dialogues sont importés à la demande puis préchauffés au repos, les compteurs de santé et la taille de fenêtre sont mis en cache.
+- Recherche globale parallèle en Rust quand ripgrep est absent.
+- Feuille de style non réappliquée si elle est identique.
+- Présentation des fenêtres par le GPU (QRhi) sur les machines compatibles, avec repli automatique ; `VOKTORA_GPU=0` la désactive.
+
+### 🧰 Build et tests
+- L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.
+- Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré.
+
 ## [1.1.6] — 2026-11-16
 
 ### 🛠️ Corrections

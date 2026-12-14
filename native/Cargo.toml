@@ -1,6 +1,6 @@
 [package]
 name = "voktora_native"
-version = "1.1.6"
+version = "1.1.7"
 edition = "2021"
 authors = ["yolezz"]
 license = "MIT"
@@ -12,13 +12,13 @@ name = "voktora_native"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.23", features = ["extension-module"] }
-rayon = "1.10"
-crc32fast = "1.4"
+pyo3 = "0.30"     # « extension-module » est activé par maturin (>= 1.9.4) ; `cargo test` lie libpython
+rayon = "1.12"
+crc32fast = "1.5"
 
 [profile.release]
 opt-level = 3
 lto = "fat"          # optimisation inter-crates maximale
 codegen-units = 1    # une seule unité : le compilateur voit tout le code
-panic = "abort"      # pas de déroulement de pile : binaire plus petit et plus rapide
+panic = "unwind"     # un panic devient une exception Python au lieu de tuer toute l'application
 strip = true

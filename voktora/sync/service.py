@@ -34,6 +34,8 @@ OFFLINE, ONLINE, SYNCING, DONE, DECISION, PAUSED, ERROR, IDLE = (
 BLOCKED, STOPPED = "blocked", "stopped"          # 1.1.4 : configuration différente / arrêtée par l'utilisateur
 INVITE_TTL = 600.0
 
+STOP_JOIN_SECONDS = 1.0
+
 
 class SyncService:
     def __init__(self, data_dir: Path, config_io: ConfigIO, extras: dict[str, Path] | None = None):
@@ -295,14 +297,13 @@ class SyncService:
         l'état redevient « arrêtée »."""
         self._stop.set()
         self._cancel_flag.set()
-        self.control.stop()
+        self.control.stop()                   # lance aussi `_after_stop` (purge des partiels notés au journal)
         self._wake.set()
         self.server.stop()
         if self._thread and self._thread is not threading.current_thread():
-            self._thread.join(timeout=5)
+            # Attente bornée : le thread est « daemon » et ses fichiers partiels sont au journal.
+            self._thread.join(timeout=STOP_JOIN_SECONDS)
         self._thread = None
-        with contextlib.suppress(Exception):
-            self.store.purge_partials(max_age=0)
 
     def restart(self) -> None:
         self.stop()
@@ -525,7 +526,7 @@ class SyncService:
             profile = self.settings.performance_profile()
             self.store.throttle = profile["pause"]
             with contextlib.suppress(Exception):
-                self.store.purge_partials()
+                self.store.sweep_partials()
             resume = self.resume_info(peer_id)
             fresh = bool(resume) and time.time() - resume.get("ts", 0) < 86400
             if fresh and not first_sync and resume.get("choice"):

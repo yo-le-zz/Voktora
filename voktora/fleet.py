@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import core
+from core import native
 
 GIT_TIMEOUT = 20.0
 SKIP_DIRS = {".git", "node_modules", "target", ".venv", "venv", "__pycache__", "dist", "build", ".mypy_cache",
@@ -223,6 +224,12 @@ def search(query: str, projects: Iterable[tuple[str, str]] | None = None, limit:
 def _name_search(name: str, root: Path, low: str, room: int, cancel, names_only: bool = False,
                  content: bool = False, query: str = "") -> list[Hit]:
     out: list[Hit] = []
+    found = native.search_tree(root, query or low, SKIP_DIRS, room, content and not names_only,
+                               MAX_SEARCH_FILE, cancel)
+    if found is not None:
+        for rel, line, text in found:
+            out.append(Hit(name, rel, "contenu", line, text) if line else Hit(name, rel, "fichier"))
+        return out
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         if cancel and cancel():
