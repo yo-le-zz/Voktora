@@ -33,7 +33,7 @@ Voktora est un gestionnaire de projets de développement avec interface graphiqu
 **Une seule commande par système** (vérifie le SHA-256 avant d'installer) :
 
 ```sh
-# Linux (distribution détectée) et macOS Intel
+# Linux (distribution détectée) et macOS
 curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.sh | sh
 ```
 ```powershell
@@ -51,7 +51,8 @@ Manuellement :
 | 🐧 Linux (Fedora/RHEL/openSUSE) | `voktora-1.1.7-1.x86_64.rpm` | `sudo dnf install ./voktora-*.rpm` |
 | 🐧 Linux (Arch, Omarchy, EndeavourOS, Manjaro) | `voktora-1.1.7-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
 | 🪟 Windows 10/11 x64 | `Voktora_1.1.7_x64.msi` | Double-cliquer |
-| 🍎 macOS Intel (x86_64) | `Voktora_1.1.7_x86_64.dmg` | Glisser dans Applications (non signé : clic droit → Ouvrir) |
+| 🍎 macOS Apple Silicon | `Voktora_1.1.7_arm64.dmg` | Glisser dans Applications (non notarisé : Réglages → Confidentialité et sécurité → Ouvrir quand même) |
+| 🍎 macOS Intel (jusqu'à fin 2027) | `Voktora_1.1.7_x86_64.dmg` | Idem |
 
 → [Guide d'installation complet](doc/INSTALL.md)
 

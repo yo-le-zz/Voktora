@@ -41,6 +41,12 @@ def test_macos_dmg(tmp_path):
     assert r.returncode == 0 and "Voktora_1.1.7_x86_64.dmg" in r.stdout
 
 
+@pytest.mark.parametrize("arch,expected", [("arm64", "arm64"), ("aarch64", "arm64"), ("x86_64", "x86_64")])
+def test_macos_dmg_follows_architecture(tmp_path, arch, expected):
+    r = run(tmp_path, "x", os_name="Darwin", arch=arch)
+    assert r.returncode == 0 and f"Voktora_1.1.7_{expected}.dmg" in r.stdout
+
+
 def test_scripts_verify_sha_and_site_copies_in_sync():
     for name in ("install.sh", "install.ps1"):
         text = (ROOT / "Installers" / name).read_text(encoding="utf-8")

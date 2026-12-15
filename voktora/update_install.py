@@ -37,9 +37,20 @@ class InstallError(RuntimeError):
     pass
 
 
+def _translated_by_rosetta() -> bool:
+    try:
+        done = subprocess.run(["/usr/sbin/sysctl", "-n", "sysctl.proc_translated"], capture_output=True,
+                              text=True, timeout=3, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.stdout.strip() == "1"
+
+
 def machine_arch() -> str:
     """Architecture normalisée de cette machine (x86_64, aarch64…)."""
     raw = platform.machine().lower()
+    if sys.platform == "darwin" and raw == "x86_64" and _translated_by_rosetta():
+        return "aarch64"            # Mac Apple Silicon : passer au build natif à la prochaine mise à jour
     for canon, names in ARCH_ALIASES.items():
         if raw == canon or raw in names:
             return canon

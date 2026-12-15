@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Voktora — build_dmg.sh : compile avec Nuitka (macOS Intel x86_64 UNIQUEMENT, pas arm64) et produit Voktora_<version>_x86_64.dmg.
+# Voktora — build_dmg.sh : compile avec Nuitka pour l'architecture de la machine (arm64 ou x86_64) et produit Voktora_<version>_<arch>.dmg.
 # Usage : build_dmg.sh [VERSION]      Prérequis : uv, Xcode command line tools.   (non testé sur un vrai Mac au moment de l'écriture)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 VERSION="${1:-$(tr -d '[:space:]' < "$ROOT/voktora/version.txt")}"; VERSION="${VERSION#[vV]}"
-if [[ "$(uname -m)" != "x86_64" ]]; then echo "Ce build vise macOS Intel (x86_64) ; machine détectée : $(uname -m)" >&2; exit 1; fi
+ARCH="$(uname -m)"
+case "$ARCH" in arm64|x86_64) ;; *) echo "Architecture macOS non prise en charge : $ARCH" >&2; exit 1 ;; esac
 DIST="$ROOT/dist/macos"; rm -rf "$DIST"; mkdir -p "$DIST"
 UV=(uv run --frozen --project "$ROOT" --group build)
 # Icône : PNG -> .icns avec sips/iconutil (Nuitka exigerait sinon le paquet « imageio »)
 ICNS="$DIST/Voktora.icns"; bash "$ROOT/Installers/macOS installer/make_icns.sh" "$ICNS"
-# Compilation plus rapide : pas de LTO par défaut (VOKTORA_LTO=yes pour l'activer) ; ccache est utilisé automatiquement par Nuitka s'il est installé
+# Compilation plus rapide : pas de LTO par défaut (VOKTORA_LTO=yes pour l'activer) ; ccache désactivé (compilation restée bloquée en CI)
 
 NATIVE=()
 if command -v cargo >/dev/null; then
@@ -18,6 +19,7 @@ if command -v cargo >/dev/null; then
 fi
 "${UV[@]}" python -m nuitka ${NATIVE[@]+"${NATIVE[@]}"} \
   --standalone --include-package=ui_dialogs --macos-create-app-bundle \
+  --disable-ccache \
   --macos-app-name=Voktora --macos-app-version="$VERSION" \
   --macos-app-icon="$ICNS" \
   --lto="${VOKTORA_LTO:-no}" --python-flag=no_docstrings --python-flag=no_asserts \
@@ -35,6 +37,11 @@ BIN="$APP/Contents/MacOS"
 cp -r "$ROOT/voktora/themes" "$BIN/themes"; cp -r "$ROOT/assets" "$BIN/assets"
 cp "$ROOT/voktora/version.txt" "$BIN/version.txt"; cp "$ROOT/voktora/trusted_keys.json" "$BIN/trusted_keys.json"
 
+# Les fichiers ajoutés invalident la signature ad hoc : sans re-signature, Apple Silicon refuse de lancer l'application.
+codesign --force --deep --sign - "$APP"
+codesign --verify --deep --strict "$APP"
+lipo -archs "$BIN/voktora" | grep -qw "$ARCH" || { echo "Binaire produit pour la mauvaise architecture" >&2; exit 1; }
+
 STAGE="$DIST/dmg"; mkdir -p "$STAGE"; cp -R "$APP" "$STAGE/Voktora.app"; ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Voktora $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DIST/Voktora_${VERSION}_x86_64.dmg"
-echo "OK : $DIST/Voktora_${VERSION}_x86_64.dmg  (non signé : clic droit > Ouvrir au premier lancement)"
+hdiutil create -volname "Voktora $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DIST/Voktora_${VERSION}_${ARCH}.dmg"
+echo "OK : $DIST/Voktora_${VERSION}_${ARCH}.dmg  (non signé : clic droit > Ouvrir au premier lancement)"

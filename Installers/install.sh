@@ -1,5 +1,5 @@
 #!/bin/sh
-# Voktora — installation en UNE commande (Linux : distribution détectée · macOS Intel) :
+# Voktora — installation en UNE commande (Linux : distribution détectée · macOS) :
 #   curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.sh | sh
 # Télécharge le paquet de la dernière release (.deb, .rpm, .pkg.tar.zst ou .dmg), VÉRIFIE son empreinte SHA-256 avec le
 # fichier SHA256SUMS de la release, puis l'installe. Variables : VOKTORA_VERSION=1.1.7 (défaut : dernière release),
@@ -34,10 +34,14 @@ SUDO=""
 if [ "$(id -u 2>/dev/null || echo 1)" != "0" ]; then SUDO="sudo"; fi
 
 if [ "$OS" = "Darwin" ]; then
-  KIND="dmg"; ASSET="Voktora_${VER}_x86_64.dmg"
-  if [ "$ARCH" != "x86_64" ]; then
-    say "Mac Apple Silicon ($ARCH) : seul un build Intel existe ; il ne fonctionne que si Rosetta 2 est installée."
-  fi
+  # Un terminal sous Rosetta annonce x86_64 sur un Mac Apple Silicon.
+  if [ -z "${VOKTORA_FORCE_ARCH:-}" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || echo 0)" = "1" ]; then ARCH="arm64"; fi
+  case "$ARCH" in
+    arm64|aarch64) ARCH="arm64" ;;
+    x86_64) ;;
+    *) die "architecture non prise en charge : $ARCH" ;;
+  esac
+  KIND="dmg"; ASSET="Voktora_${VER}_${ARCH}.dmg"
 elif [ "$OS" = "Linux" ]; then
   case "$ARCH" in x86_64|amd64) ;; *) die "architecture non prise en charge : $ARCH (seul x86_64 est publié)." ;; esac
   REL="${VOKTORA_OS_RELEASE:-/etc/os-release}"
@@ -87,7 +91,13 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/voktora-install.XXXXXXXX") || die "dossier temp
 chmod 755 "$TMP"                      # lisible par apt (sandbox _apt)
 trap 'rm -rf "$TMP"' EXIT INT TERM HUP
 say "téléchargement…"
-curl -fL --progress-bar --max-time 900 -o "$TMP/$ASSET" "$BASE/$ASSET" || die "téléchargement impossible : $BASE/$ASSET"
+if ! curl -fL --progress-bar --max-time 900 -o "$TMP/$ASSET" "$BASE/$ASSET"; then
+  # Anciennes versions : seul le build Intel existe (il fonctionne avec Rosetta 2).
+  [ "$KIND" = "dmg" ] && [ "$ARCH" = "arm64" ] || die "téléchargement impossible : $BASE/$ASSET (Mac Intel : plus publié après 2027, voir l'installation depuis les sources)."
+  ASSET="Voktora_${VER}_x86_64.dmg"
+  say "pas de build Apple Silicon pour $VER : essai du build Intel (Rosetta 2 requise)."
+  curl -fL --progress-bar --max-time 900 -o "$TMP/$ASSET" "$BASE/$ASSET" || die "téléchargement impossible : $BASE/$ASSET"
+fi
 curl -fsSL --max-time 60 -o "$TMP/SHA256SUMS" "$BASE/SHA256SUMS" || die "SHA256SUMS introuvable : la vérification est obligatoire."
 
 # --- vérification SHA-256 (obligatoire) ------------------------------------------------------------------------------
