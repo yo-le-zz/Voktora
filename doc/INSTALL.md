@@ -7,7 +7,7 @@
 ## ⚡ Une seule commande
 
 ```sh
-# Linux (distribution détectée : Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch et dérivées) et macOS Intel
+# Linux (distribution détectée : Debian/Ubuntu, Fedora/RHEL/openSUSE, Arch et dérivées) et macOS
 curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.sh | sh
 ```
 ```powershell
@@ -98,9 +98,9 @@ Les données utilisateur (`~/.voktora/`) ne sont **pas** supprimées.
 > signé et vérifiez la provenance (releases GitHub officielles
 > uniquement).
 
-## 🍎 macOS (Intel x86_64 uniquement)
+## 🍎 macOS (Apple Silicon et Intel)
 
-1. Télécharger `Voktora_1.1.7_x86_64.dmg` depuis [les releases GitHub](https://github.com/yo-le-zz/Voktora/releases/latest)
+1. Télécharger `Voktora_1.1.7_arm64.dmg` (Apple Silicon) ou `Voktora_1.1.7_x86_64.dmg` (Intel, publié jusqu'à fin 2027) depuis [les releases GitHub](https://github.com/yo-le-zz/Voktora/releases/latest)
 2. Ouvrir le `.dmg` et glisser **Voktora** dans **Applications**
 3. Premier lancement : clic droit → **Ouvrir** (application non signée ni notarisée)
 

@@ -112,6 +112,7 @@ jobs:
     outputs:
       tag: ${{ steps.check.outputs.tag }}
       number: ${{ steps.check.outputs.number }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Valider le titre de la PR (v1.2.3 ou 1.2.3, suffixe -rc1 accepté)
         id: check
@@ -126,6 +127,21 @@ jobs:
           number="${PR_TITLE#[vV]}"
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
+      # macOS Apple Silicon (arm64) est la cible principale. GitHub retire les images Intel macos-15
+      # le 29/11/2027 (dépréciation le 02/08/2027) : le build Intel s'arrête de lui-même avant.
+      - name: Plateformes à compiler
+        id: matrix
+        run: |
+          include='{"os":"ubuntu-latest","platform":"linux","arch":"x86_64"}'
+          include+=',{"os":"windows-latest","platform":"windows","arch":"x86_64"}'
+          include+=',{"os":"macos-26","platform":"macos","arch":"arm64"}'
+          if [[ "$(date -u +%Y%m%d)" -lt 20271101 ]]; then
+            include+=',{"os":"macos-15-intel","platform":"macos","arch":"x86_64"}'
+          else
+            echo "::notice::Build macOS Intel arrêté (retrait des runners GitHub)."
+          fi
+          echo "matrix={\"include\":[$include]}" >> "$GITHUB_OUTPUT"
+
   # -- JOB 3 : merge PR sur main -> build DEB + RPM (Linux) et MSI (Windows) ---
   # Compilation directe sur les runners (pas de Docker) : les runners
   # heberges par GitHub incluent deja gcc/build-essential pour Linux, et
@@ -139,15 +155,11 @@ jobs:
     needs: version
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            platform: linux
-          - os: windows-latest
-            platform: windows
-          - os: macos-15-intel          # Intel x86_64 uniquement (pas d'arm64)
-            platform: macos
+      matrix: ${{ fromJSON(needs.version.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
+    # Intel en fin de vie : une panne de son runner ne doit pas bloquer la release.
+    continue-on-error: ${{ matrix.platform == 'macos' && matrix.arch == 'x86_64' }}
+    timeout-minutes: 90      # un build normal prend quelques minutes à un quart d'heure : au-delà, il est bloqué
     env:
       UV_PYTHON_PREFERENCE: only-system   # compile avec le Python de setup-python, comme avant
 
@@ -186,8 +198,8 @@ jobs:
             ~/AppData/Local/Nuitka
             ~/.ccache
             ~/Library/Caches/ccache
-          key: nuitka-${{ matrix.platform }}-${{ hashFiles('uv.lock') }}
-          restore-keys: nuitka-${{ matrix.platform }}-
+          key: nuitka-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('uv.lock') }}
+          restore-keys: nuitka-${{ matrix.platform }}-${{ matrix.arch }}-
 
       # -- Linux ----------------------------------------------------------------
       - name: Dependances systeme Linux
@@ -234,12 +246,8 @@ jobs:
           VERSION: ${{ needs.version.outputs.number }}
         run: uv run --frozen --group build python "Installers/MSI installer/build_msi.py" "$env:VERSION"
 
-      # -- macOS (Intel x86_64) ---------------------------------------------------
-      - name: ccache (compilation C de Nuitka plus rapide)
-        if: matrix.platform == 'macos'
-        run: brew install ccache
-
-      - name: Build macOS (.dmg, x86_64)
+      # -- macOS (arm64 et Intel) ---------------------------------------------------
+      - name: Build macOS (.dmg, ${{ matrix.arch }})
         if: matrix.platform == 'macos'
         env:
           VERSION: ${{ needs.version.outputs.number }}
@@ -274,8 +282,8 @@ jobs:
         if: matrix.platform == 'macos'
         uses: actions/upload-artifact@v7
         with:
-          name: macos-dmg
-          path: dist/macos/Voktora_*_x86_64.dmg
+          name: macos-dmg-${{ matrix.arch }}
+          path: dist/macos/Voktora_*_${{ matrix.arch }}.dmg
           if-no-files-found: error
 
       - name: Upload MSI artifact
@@ -298,7 +306,10 @@ jobs:
       # Empreintes SHA-256 : permettent de verifier l'integrite des fichiers telecharges.
       - name: Calculer les empreintes SHA-256
         run: |
-          sha256sum linux-deb/voktora_*.deb linux-rpm/voktora-*.rpm linux-arch/voktora-*.pkg.tar.zst windows-msi/Voktora_*_x64.msi macos-dmg/Voktora_*_x86_64.dmg \
+          # Le DMG arm64 est obligatoire ; le DMG Intel est joint tant qu'il existe.
+          ls macos-dmg-arm64/Voktora_*_arm64.dmg
+          shopt -s nullglob
+          sha256sum linux-deb/voktora_*.deb linux-rpm/voktora-*.rpm linux-arch/voktora-*.pkg.tar.zst windows-msi/Voktora_*_x64.msi macos-dmg-*/Voktora_*.dmg \
             | sed 's# [^ ]*/# #' > SHA256SUMS
           cat SHA256SUMS
 
@@ -318,7 +329,8 @@ jobs:
             | Linux (Fedora/RHEL/openSUSE) | `.rpm` | `sudo dnf install ./voktora-*.rpm` (openSUSE : `sudo zypper install ./voktora-*.rpm`) |
             | Linux (Arch, Omarchy, EndeavourOS, Manjaro, CachyOS) | `.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
             | Windows 10/11 x64 | `.msi` | Double-cliquer |
-            | macOS Intel (x86_64) | `.dmg` | Glisser Voktora dans Applications (non signé : clic droit > Ouvrir) |
+            | macOS Apple Silicon | `_arm64.dmg` | Glisser Voktora dans Applications (non notarisé : Réglages > Confidentialité et sécurité > Ouvrir quand même) |
+            | macOS Intel (jusqu'à fin 2027) | `_x86_64.dmg` | Idem |
 
             ### Notes d'installation
             - **Linux** : les dependances Qt (libxcb, libgl1...) sont installees automatiquement par apt / dnf / zypper
@@ -331,5 +343,5 @@ jobs:
             linux-rpm/voktora-*.rpm
             linux-arch/voktora-*.pkg.tar.zst
             windows-msi/Voktora_*_x64.msi
-            macos-dmg/Voktora_*_x86_64.dmg
+            macos-dmg-*/Voktora_*.dmg
             SHA256SUMS

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Télécharger — Voktora</title>
-<meta name="description" content="Télécharger Voktora 1.1.7 : .deb, .rpm, .pkg.tar.zst, .msi, .dmg (macOS Intel) ou sources, avec commandes et vérification SHA-256.">
+<meta name="description" content="Télécharger Voktora 1.1.7 : .deb, .rpm, .pkg.tar.zst, .msi, .dmg (macOS) ou sources, avec commandes et vérification SHA-256.">
 
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -30,7 +30,7 @@
 <p class="muted">Une commande par système : elle détecte la distribution (Linux), télécharge le bon paquet, <strong>vérifie son empreinte SHA-256</strong> avec le fichier SHA256SUMS de la release, puis l'installe.</p>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">linux — sh (distribution détectée)</span></div>
 <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.sh | sh</code></pre></div>
-<div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">macos — sh (Intel x86_64)</span></div>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">macos — sh</span></div>
 <pre tabindex="0"><code>curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.sh | sh</code></pre></div>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">windows — powershell (non testé)</span></div>
 <pre tabindex="0"><code>irm https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.ps1 | iex</code></pre></div>
@@ -44,7 +44,7 @@
 <tr><td><a href="#rpm">.rpm</a></td><td>Fedora, RHEL, Rocky, Alma, openSUSE</td><td><code>voktora-1.1.7-1.x86_64.rpm</code></td></tr>
 <tr><td><a href="#arch">.pkg.tar.zst</a></td><td>Arch, Omarchy, EndeavourOS, Manjaro, CachyOS</td><td><code>voktora-1.1.7-1-x86_64.pkg.tar.zst</code></td></tr>
 <tr><td><a href="#msi">.msi</a></td><td>Windows 10 / 11 (x64)</td><td><code>Voktora_1.1.7_x64.msi</code></td></tr>
-<tr><td><a href="#dmg">.dmg</a></td><td>macOS Intel (x86_64 uniquement)</td><td><code>Voktora_1.1.7_x86_64.dmg</code></td></tr>
+<tr><td><a href="#dmg">.dmg</a></td><td>macOS Apple Silicon (arm64) ou Intel (x86_64)</td><td><code>Voktora_1.1.7_arm64.dmg</code></td></tr>
 <tr><td><a href="#sources">Sources</a></td><td>Tout système avec Python 3.13 (dont macOS)</td><td>dépôt Git</td></tr>
 </tbody></table></div></section>
 
@@ -77,10 +77,10 @@ sudo pacman -U ./voktora-1.1.7-1-x86_64.pkg.tar.zst</code></pre></div></section>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">windows</span></div>
 <pre tabindex="0"><code><span class="c"># Télécharger puis double-cliquer</span>
 https://github.com/yo-le-zz/Voktora/releases/latest/download/Voktora_1.1.7_x64.msi</code></pre></div><div class="callout"><p>Le .msi n'est pas signé numériquement (pas de certificat de signature de code) : Windows peut indiquer « éditeur non reconnu ». Le code source est public ; téléchargez uniquement depuis les releases GitHub officielles.</p></div></section>
-<section class="block reveal" aria-labelledby="dmg"><h2 id="dmg">macOS (Intel)</h2>
-<p class="muted">Pour les Mac à processeur Intel (x86_64). Il n'existe pas de version Apple Silicon (arm64). Ouvrez le .dmg et glissez Voktora dans Applications. Fichier : <code>Voktora_1.1.7_x86_64.dmg</code></p>
-<div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">macOS — terminal</span></div><pre tabindex="0"><code>curl -LO https://github.com/yo-le-zz/Voktora/releases/latest/download/Voktora_1.1.7_x86_64.dmg</code></pre></div>
-<div class="callout"><p>L'application n'est pas signée ni notarisée par Apple : au premier lancement, clic droit sur Voktora, puis Ouvrir. Ce build n'a pas encore été testé sur un vrai Mac.</p></div></section>
+<section class="block reveal" aria-labelledby="dmg"><h2 id="dmg">macOS</h2>
+<p class="muted">Choisissez arm64 (Apple Silicon) ou x86_64 (Intel, publié jusqu'à fin 2027). Ouvrez le .dmg et glissez Voktora dans Applications. Fichiers : <code>Voktora_1.1.7_arm64.dmg</code> ou <code>Voktora_1.1.7_x86_64.dmg</code></p>
+<div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">macOS — terminal</span></div><pre tabindex="0"><code>curl -LO https://github.com/yo-le-zz/Voktora/releases/latest/download/Voktora_1.1.7_arm64.dmg</code></pre></div>
+<div class="callout"><p>L'application n'est pas signée ni notarisée par Apple : au premier lancement, ouvrez Réglages → Confidentialité et sécurité, puis « Ouvrir quand même ». Ce build n'a pas encore été testé sur un vrai Mac.</p></div></section>
 <section class="block reveal" aria-labelledby="sources"><h2 id="sources">Depuis les sources</h2>
 <p class="muted">Fonctionne aussi sur macOS (pas de paquet macOS). Extension Rust optionnelle (cargo). Fichier : <code>—</code></p>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span class="t">sources — sh</span></div>
@@ -99,7 +99,7 @@ uv run python voktora/main.py</code></pre></div><p class="small"><a href="https:
 <section class="block reveal"><h2>Prérequis</h2>
 <ul class="plain">
 <li><span>Linux</span><span class="muted">paquets .deb / .rpm / .pkg.tar.zst, dépendances Qt installées avec le paquet (OpenGL, GLib, bibliothèques XCB)</span></li>
-<li><span>macOS</span><span class="muted">Mac Intel (x86_64), .dmg non signé ; pas de build Apple Silicon natif</span></li>
+<li><span>macOS</span><span class="muted">Apple Silicon (arm64) et Intel (jusqu'à fin 2027), .dmg non notarisé</span></li>
 <li><span>Windows</span><span class="muted">Windows 10 ou 11, x64</span></li>
 <li><span>Sources</span><span class="muted">Python 3.13, <a href="https://docs.astral.sh/uv/">uv</a> ; Rust (cargo) optionnel pour l'extension native</span></li>
 </ul></section>
