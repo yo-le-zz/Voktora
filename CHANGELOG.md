@@ -23,7 +23,7 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 - Présentation des fenêtres par le GPU (QRhi) sur les machines compatibles, avec repli automatique ; `VOKTORA_GPU=0` la désactive.
 
 ### 🧰 Build et tests
-- **macOS Apple Silicon** : build arm64 natif (`macos-26`), bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.
+- **macOS Apple Silicon** : build arm64 natif (`macos-15`, modifiable par la variable `MACOS_ARM_RUNNER`), bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.
 - macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.
 - L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.
 - Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré.
