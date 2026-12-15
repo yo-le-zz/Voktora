@@ -129,12 +129,18 @@ jobs:
 
       # macOS Apple Silicon (arm64) est la cible principale. GitHub retire les images Intel macos-15
       # le 29/11/2027 (dépréciation le 02/08/2027) : le build Intel s'arrête de lui-même avant.
+      # Image arm64 : macos-15 par défaut (macos-26 manquait de runners en novembre-décembre 2026).
+      # Pour en changer sans modifier le code : Settings > Secrets and variables > Actions > Variables > MACOS_ARM_RUNNER.
       - name: Plateformes à compiler
         id: matrix
+        env:
+          MACOS_ARM_RUNNER: ${{ vars.MACOS_ARM_RUNNER }}
         run: |
+          arm_runner="${MACOS_ARM_RUNNER:-macos-15}"
+          [[ "$arm_runner" =~ ^macos-[0-9a-z-]+$ ]] || { echo "::error::MACOS_ARM_RUNNER invalide : $arm_runner"; exit 1; }
           include='{"os":"ubuntu-latest","platform":"linux","arch":"x86_64"}'
           include+=',{"os":"windows-latest","platform":"windows","arch":"x86_64"}'
-          include+=',{"os":"macos-26","platform":"macos","arch":"arm64"}'
+          include+=",{\"os\":\"$arm_runner\",\"platform\":\"macos\",\"arch\":\"arm64\"}"
           if [[ "$(date -u +%Y%m%d)" -lt 20271101 ]]; then
             include+=',{"os":"macos-15-intel","platform":"macos","arch":"x86_64"}'
           else
