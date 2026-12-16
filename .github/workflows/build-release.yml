@@ -127,20 +127,13 @@ jobs:
           number="${PR_TITLE#[vV]}"
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
-      # macOS Apple Silicon (arm64) est la cible principale. GitHub retire les images Intel macos-15
-      # le 29/11/2027 (dépréciation le 02/08/2027) : le build Intel s'arrête de lui-même avant.
-      # Image arm64 : macos-15 par défaut (macos-26 manquait de runners en novembre-décembre 2026).
-      # Pour en changer sans modifier le code : Settings > Secrets and variables > Actions > Variables > MACOS_ARM_RUNNER.
+      # Le build Intel s'arrête de lui-même avant le retrait des images Intel de GitHub (29/11/2027,
+      # dépréciation le 02/08/2027). Apple Silicon (arm64) a son propre job : voir « macos-arm64 ».
       - name: Plateformes à compiler
         id: matrix
-        env:
-          MACOS_ARM_RUNNER: ${{ vars.MACOS_ARM_RUNNER }}
         run: |
-          arm_runner="${MACOS_ARM_RUNNER:-macos-15}"
-          [[ "$arm_runner" =~ ^macos-[0-9a-z-]+$ ]] || { echo "::error::MACOS_ARM_RUNNER invalide : $arm_runner"; exit 1; }
           include='{"os":"ubuntu-latest","platform":"linux","arch":"x86_64"}'
           include+=',{"os":"windows-latest","platform":"windows","arch":"x86_64"}'
-          include+=",{\"os\":\"$arm_runner\",\"platform\":\"macos\",\"arch\":\"arm64\"}"
           if [[ "$(date -u +%Y%m%d)" -lt 20271101 ]]; then
             include+=',{"os":"macos-15-intel","platform":"macos","arch":"x86_64"}'
           else
@@ -300,6 +293,80 @@ jobs:
           path: dist\windows\Voktora_*_x64.msi
           if-no-files-found: error
 
+  # -- JOB 3 bis : macOS Apple Silicon (arm64) ---------------------------------------------------
+  # Les runners macOS arm64 de GitHub manquent parfois (files d'attente de plusieurs heures). Ce job est donc
+  # INDÉPENDANT : la release part sans lui, et « release-arm64 » y joint le .dmg dès qu'il est prêt.
+  # Runner modifiable sans toucher au code : variable de dépôt MACOS_ARM_RUNNER (défaut macos-15).
+  macos-arm64:
+    needs: version
+    runs-on: ${{ vars.MACOS_ARM_RUNNER || 'macos-15' }}
+    timeout-minutes: 90
+    env:
+      UV_PYTHON_PREFERENCE: only-system
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+
+      - name: Ecrire version.txt
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        run: echo "$VERSION" > voktora/version.txt
+
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: Installer les dependances (uv.lock + Nuitka)
+        run: uv sync --frozen --group build --group native
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Compiler l'extension native (Rust)
+        run: uv run --frozen --group native maturin develop --release --manifest-path native/Cargo.toml
+
+      - name: Cache de compilation
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/Nuitka
+          key: nuitka-macos-arm64-${{ hashFiles('uv.lock') }}
+          restore-keys: nuitka-macos-arm64-
+
+      - name: Build macOS (.dmg, arm64)
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        run: bash "Installers/macOS installer/build_dmg.sh" "$VERSION"
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-dmg-arm64
+          path: dist/macos/Voktora_*_arm64.dmg
+          if-no-files-found: error
+
+  # -- JOB 3 ter : joindre le .dmg arm64 à la release une fois celle-ci publiée ------------------
+  release-arm64:
+    needs: [version, release, macos-arm64]
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.macos-arm64.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-dmg-arm64
+
+      - name: Joindre le .dmg et mettre à jour SHA256SUMS
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS
+          grep -v '_arm64\.dmg$' SHA256SUMS > SUMS.new || true        # évite un doublon si la release l'incluait déjà
+          sha256sum Voktora_*_arm64.dmg >> SUMS.new
+          mv SUMS.new SHA256SUMS
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber Voktora_*_arm64.dmg SHA256SUMS
+
   # -- JOB 4 : creer la release GitHub ---------------------------------------
   release:
     needs: [version, build]
@@ -312,8 +379,7 @@ jobs:
       # Empreintes SHA-256 : permettent de verifier l'integrite des fichiers telecharges.
       - name: Calculer les empreintes SHA-256
         run: |
-          # Le DMG arm64 est obligatoire ; le DMG Intel est joint tant qu'il existe.
-          ls macos-dmg-arm64/Voktora_*_arm64.dmg
+          # Le DMG Intel n'est joint que s'il existe ; le DMG arm64 est ajouté plus tard par « release-arm64 ».
           shopt -s nullglob
           sha256sum linux-deb/voktora_*.deb linux-rpm/voktora-*.rpm linux-arch/voktora-*.pkg.tar.zst windows-msi/Voktora_*_x64.msi macos-dmg-*/Voktora_*.dmg \
             | sed 's# [^ ]*/# #' > SHA256SUMS
@@ -335,7 +401,7 @@ jobs:
             | Linux (Fedora/RHEL/openSUSE) | `.rpm` | `sudo dnf install ./voktora-*.rpm` (openSUSE : `sudo zypper install ./voktora-*.rpm`) |
             | Linux (Arch, Omarchy, EndeavourOS, Manjaro, CachyOS) | `.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
             | Windows 10/11 x64 | `.msi` | Double-cliquer |
-            | macOS Apple Silicon | `_arm64.dmg` | Glisser Voktora dans Applications (non notarisé : Réglages > Confidentialité et sécurité > Ouvrir quand même) |
+            | macOS Apple Silicon | `_arm64.dmg` (ajouté dès qu'un runner macOS est disponible) | Glisser Voktora dans Applications (non notarisé : Réglages > Confidentialité et sécurité > Ouvrir quand même) |
             | macOS Intel (jusqu'à fin 2027) | `_x86_64.dmg` | Idem |
 
             ### Notes d'installation
