@@ -30,5 +30,6 @@ def test_rosetta_process_migrates_to_native(monkeypatch):
 
 def test_workflow_builds_arm64_and_retires_intel():
     text = (ROOT / ".github/workflows/build-release.yml").read_text(encoding="utf-8")
-    assert "MACOS_ARM_RUNNER:-macos-15" in text and "20271101" in text
+    assert "vars.MACOS_ARM_RUNNER || 'macos-15'" in text and "20271101" in text
+    assert "needs: [version, release, macos-arm64]" in text      # la release n'attend pas l'arm64
     assert "codesign --force" in (ROOT / "Installers/macOS installer/build_dmg.sh").read_text(encoding="utf-8")

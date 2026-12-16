@@ -200,3 +200,6 @@ Voir `.github/workflows/build-release.yml` pour les détails.
 - Tests Rust : `cd native && cargo test` (définir `PYO3_PYTHON` sur l'interpréteur du projet).
 - `VOKTORA_GPU=0` désactive la présentation par le GPU, `VOKTORA_GPU=1` la force.
 
+## macOS Apple Silicon (CI)
+
+Le `.dmg` arm64 est compilé par un job indépendant (`macos-arm64`) : la release n'attend pas un runner macOS, et `release-arm64` y joint le fichier (et met à jour `SHA256SUMS`) dès qu'il est prêt. En cas de file d'attente, définir la variable de dépôt `MACOS_ARM_RUNNER` (ex. `macos-26`), puis « Re-run failed jobs ». Sans `.dmg` arm64, `install.sh` retombe sur le build Intel (Rosetta 2).
