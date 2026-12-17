@@ -81,6 +81,10 @@ def _btn(label: str, obj_name: str = "", tooltip: str = "") -> QPushButton:
 # ProjectPanel
 # ─────────────────────────────────────────────────────────────────────────────
 
+JOURNAL_MIN_WIDTH = 180
+JOURNAL_DEFAULT_WIDTH = 360
+TABS_MIN_WIDTH = 320
+
 class ProjectPanel(QWidget):
     """
     Panneau plein écran d'un projet.
@@ -111,17 +115,53 @@ class ProjectPanel(QWidget):
 
         # ── Corps principal : tabs à gauche + log à droite ─────────────────
         splitter = QSplitter(Qt.Horizontal)
+        self._body = splitter
 
         self._tabs  = self._build_tabs()
         self._log   = self._build_log()
+        # Largeurs minimales explicites : sans elles, le contenu des onglets impose sa propre largeur et le
+        # journal reste coincé dans un coin.
+        self._tabs.setMinimumWidth(TABS_MIN_WIDTH)
+        self._log.setMinimumWidth(JOURNAL_MIN_WIDTH)
 
         splitter.addWidget(self._tabs)
         splitter.addWidget(self._log)
-        splitter.setSizes([700, 300])
+        splitter.setSizes([700, JOURNAL_DEFAULT_WIDTH])
+        splitter.setStretchFactor(0, 1)
+        splitter.setStretchFactor(1, 0)
         splitter.setChildrenCollapsible(False)
-        splitter.setHandleWidth(4)
+        # Poignée large et visible (le thème la rendait de 3 px, quasi impossible à saisir).
+        splitter.setHandleWidth(10)
+        splitter.setStyleSheet(
+            "QSplitter::handle:horizontal { background: palette(mid); margin: 0 4px; }"
+            "QSplitter::handle:horizontal:hover, QSplitter::handle:horizontal:pressed"
+            " { background: palette(highlight); margin: 0 3px; }")
+        splitter.handle(1).setCursor(Qt.SplitHCursor)
+        splitter.handle(1).setToolTip("Glisser pour redimensionner le journal")
+        self._journal_width_wanted = self._saved_journal_width()
 
         root.addWidget(splitter, stretch=1)
+
+    # ── Largeur du journal ────────────────────────────────────────────────────
+
+    @staticmethod
+    def _saved_journal_width() -> int:
+        try:
+            from core import startup_cache
+            value = startup_cache.read_state(core.get_data_dir()).get("journal_width")
+        except Exception:                                    # noqa: BLE001 — jamais bloquant pour l'affichage
+            return 0
+        return value if type(value) is int and JOURNAL_MIN_WIDTH <= value <= 4000 else 0
+
+    def journal_width(self) -> int:
+        return self._log.width() if self._log.isVisible() else 0
+
+    def showEvent(self, event) -> None:           # noqa: N802
+        super().showEvent(event)
+        wanted, self._journal_width_wanted = getattr(self, "_journal_width_wanted", 0), 0
+        total = self._body.width()
+        if wanted and total > TABS_MIN_WIDTH + wanted:
+            self._body.setSizes([total - wanted, wanted])
 
     # =========================================================================
     # Header

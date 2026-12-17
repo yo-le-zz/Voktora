@@ -28,6 +28,10 @@ def enable() -> None:
     _enabled = True
 
 
+def is_enabled() -> bool:
+    return _enabled
+
+
 def arm(deadline: float = CLOSE_DEADLINE) -> None:
     """Appelé quand la fermeture est acceptée : garantit la fin du processus après `deadline` secondes."""
     global _watchdog

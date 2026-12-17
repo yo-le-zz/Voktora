@@ -84,3 +84,32 @@ def test_state_cache_survives_corruption(tmp_path):
     (tmp_path / "cache" / "state.json").write_text("{cassé")
     assert startup_cache.read_state(tmp_path) == {}
     assert not startup_cache.valid_counts([1, -1, 0]) and not startup_cache.valid_counts("123")
+
+
+def test_close_saves_window_state_only_in_the_real_app(isolated_data_dir, tmp_path, monkeypatch):
+    from core import shutdown
+    from ui_main import MainWindow
+    core.set_storage_config(str(tmp_path / "P"))
+
+    window = MainWindow()
+    window.show()
+    window.close()
+    assert "geometry" not in startup_cache.read_state(core.get_data_dir())     # tests : rien n'est mémorisé
+    assert startup_cache.load(core.get_data_dir()) is None
+
+    monkeypatch.setattr(shutdown, "_enabled", True)
+    monkeypatch.setattr(shutdown, "arm", lambda *_a, **_k: None)
+    window = MainWindow()
+    window.show()
+    window.close()
+    saved = startup_cache.read_state(core.get_data_dir())
+    assert saved.get("geometry") and startup_cache.load(core.get_data_dir()) is not None
+
+
+def test_callbacks_after_close_do_nothing(isolated_data_dir, tmp_path):
+    from ui_main import MainWindow
+    core.set_storage_config(str(tmp_path / "P"))
+    window = MainWindow(deferred=True)
+    window.close()
+    window.finish_startup()                              # ne doit ni remplir la fenêtre ni démarrer de plugins
+    assert window._started is False

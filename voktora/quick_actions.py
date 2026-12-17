@@ -14,12 +14,46 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import core
 
 DEFAULT_ICON = "mdi:flash"
+
+# Une application lancée depuis le menu ou une icône (et non depuis un terminal) reçoit un PATH réduit : les
+# dossiers où s'installent les éditeurs (~/.local/bin pour Zed, ~/.cargo/bin…) n'y figurent généralement pas.
+# Autre nom courant d'un même programme : Zed s'appelle « zeditor » dans plusieurs distributions.
+_ALIASES = {"zed": ("zeditor", "zedit", "zed-editor", "dev.zed.Zed"), "code": ("code-insiders", "codium"),
+            "pycharm": ("pycharm-community", "pycharm-professional", "pycharm.sh")}
+
+
+def _extra_dirs() -> list[str]:
+    home = Path.home()
+    dirs = [home / ".local" / "bin", home / ".cargo" / "bin", home / "bin", Path("/usr/local/bin"),
+            Path("/snap/bin"), Path("/var/lib/flatpak/exports/bin"), home / ".local/share/flatpak/exports/bin",
+            home / ".local/share/JetBrains/Toolbox/scripts", home / ".nix-profile" / "bin"]
+    if sys.platform == "darwin":
+        dirs += [Path("/opt/homebrew/bin"), Path("/Applications/Zed.app/Contents/MacOS"),
+                 Path("/Applications/Visual Studio Code.app/Contents/Resources/app/bin")]
+    if os.name == "nt":
+        local = Path(os.environ.get("LOCALAPPDATA", home / "AppData" / "Local"))
+        dirs += [local / "Programs" / "Zed", local / "Programs" / "Microsoft VS Code" / "bin",
+                 local / "Microsoft" / "WindowsApps"]
+    return [str(d) for d in dirs if d.is_dir()]
+
+
+def resolve_program(name: str) -> str | None:
+    """Chemin complet du programme, en cherchant aussi dans les dossiers usuels absents du PATH d'une application graphique."""
+    if os.sep in name or (os.altsep and os.altsep in name):
+        return name if Path(name).exists() else None
+    extra = os.pathsep.join(_extra_dirs())
+    for candidate in (name, *_ALIASES.get(name, ())):
+        found = shutil.which(candidate) or (shutil.which(candidate, path=extra) if extra else None)
+        if found:
+            return found
+    return None
 _TERMINALS = (
     ("x-terminal-emulator", ["-e"]), ("gnome-terminal", ["--"]), ("konsole", ["-e"]), ("xfce4-terminal", ["-x"]),
     ("kitty", []), ("alacritty", ["-e"]), ("xterm", ["-e"]),
@@ -90,6 +124,8 @@ def build_argv(action: QuickAction, project_path: Path | str) -> list[str]:
         for key, value in values.items():
             part = part.replace(key, value)
         argv.append(part)
+    if argv:
+        argv[0] = resolve_program(argv[0]) or argv[0]       # sinon : Popen échouera avec « introuvable »
     if action.terminal:
         for exe, flag in _TERMINALS:
             found = shutil.which(exe)
@@ -103,13 +139,18 @@ def launch(action: QuickAction, project_path: Path | str) -> str:
     problem = validate(action)
     if problem:
         return problem
+    if not Path(project_path).is_dir():
+        return f"Dossier du projet introuvable : {project_path}"
+    argv: list[str] = []
     try:
         argv = build_argv(action, project_path)
         kwargs = {"start_new_session": True} if os.name != "nt" else {"creationflags": 0x00000008}
         subprocess.Popen(argv, cwd=str(project_path), stdin=subprocess.DEVNULL,          # noqa: S603
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **kwargs)
     except FileNotFoundError:
-        return f"Programme introuvable : {argv[0] if argv else action.cmd}"
+        program = argv[0] if argv else action.cmd
+        return (f"Programme introuvable : {program}. Indiquez son chemin complet dans la commande "
+                f"(par exemple `which {program}` dans un terminal), ou ajoutez son dossier au PATH.")
     except (OSError, ValueError) as exc:
         return str(exc)
     return ""
@@ -128,4 +169,4 @@ def suggestions() -> list[QuickAction]:
         ("Terminal", "bash", "mdi:console", "bash"),
     ]
     return [QuickAction(n, c, i, terminal=(exe in {"lazygit", "bash"})) for n, c, i, exe in candidates
-            if shutil.which(exe)]
+            if resolve_program(exe)]
