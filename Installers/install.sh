@@ -2,7 +2,7 @@
 # Voktora — installation en UNE commande (Linux : distribution détectée · macOS) :
 #   curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.sh | sh
 # Télécharge le paquet de la dernière release (.deb, .rpm, .pkg.tar.zst ou .dmg), VÉRIFIE son empreinte SHA-256 avec le
-# fichier SHA256SUMS de la release, puis l'installe. Variables : VOKTORA_VERSION=1.1.7 (défaut : dernière release),
+# fichier SHA256SUMS de la release, puis l'installe. Variables : VOKTORA_VERSION=1.1.8 (défaut : dernière release),
 # VOKTORA_DRY_RUN=1 (affiche ce qui serait fait, sans rien télécharger ni installer).
 set -eu
 

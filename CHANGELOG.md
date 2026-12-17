@@ -5,6 +5,20 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.1.8] — 2026-12-16
+
+### 🛠️ Corrections
+- **Actions rapides** : une commande comme `zed {path}` échouait avec « Programme introuvable » quand Voktora était lancé depuis le menu ou une icône, dont le PATH ne contient pas `~/.local/bin`, `~/.cargo/bin`, `/snap/bin`, Flatpak, Homebrew ou les dossiers Windows usuels. Ces dossiers sont maintenant parcourus, ainsi que les noms alternatifs (`zeditor`, `code-insiders`, `pycharm-community`…). Le message d'erreur dit quoi faire, et un dossier de projet absent n'est plus signalé comme un programme absent.
+- **Journal du panneau projet** : la poignée de séparation ne faisait que 3 px (impossible à saisir) et le contenu des onglets imposait sa largeur. Poignée de 10 px visible au survol, largeurs minimales explicites (onglets 320 px, journal 180 px) et **largeur du journal mémorisée** entre deux lancements.
+- **Tests / CI** : le processus `pytest` plantait à la sortie (code 139 ou 134) après la réussite de tous les tests, à cause du démontage des objets Qt par l'interpréteur ; il quitte maintenant directement avec le bon code une fois le rapport écrit.
+- **Fermeture** : les rappels différés (plugins, diagnostic) ne s'exécutent plus pendant la fermeture, et la sauvegarde de l'image de démarrage n'a lieu que dans l'application réelle.
+
+### 🧰 Build
+- **macOS Apple Silicon** : build arm64 natif (`macos-15`, modifiable par la variable `MACOS_ARM_RUNNER`), dans un job indépendant : la release ne l'attend plus, le `.dmg` y est joint dès qu'un runner est disponible, bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.
+- macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.
+- macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.
+- Tests ajoutés : recherche de programmes, journal redimensionnable, fermeture.
+
 ## [1.1.7] — 2026-12-14
 
 ### 🔒 Sécurité
@@ -23,8 +37,6 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 - Présentation des fenêtres par le GPU (QRhi) sur les machines compatibles, avec repli automatique ; `VOKTORA_GPU=0` la désactive.
 
 ### 🧰 Build et tests
-- **macOS Apple Silicon** : build arm64 natif (`macos-15`, modifiable par la variable `MACOS_ARM_RUNNER`), dans un job indépendant : la release ne l'attend plus, le `.dmg` y est joint dès qu'un runner est disponible, bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.
-- macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.
 - L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.
 - Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré.
 

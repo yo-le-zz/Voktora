@@ -29,6 +29,7 @@ explicitement, n'écrive jamais dans le vrai dossier du projet.
 
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -97,3 +98,28 @@ def pytest_ignore_collect(collection_path, config):
         if slug in ("project-counter", "quick-note", "ui-tweaks", "json-clipboard-js", "generators-js") and not (root / slug / "main.py").is_file():
             return True
     return None
+
+
+# ── Sortie du processus de test ──────────────────────────────────────────────────────────────────────────────
+# Après la dernière ligne du rapport, le démontage de l'interpréteur détruit des widgets et des threads Qt dans un
+# ordre indéterminé : « Segmentation fault » (code 139) ou « Aborted » (134) alors que TOUS les tests ont réussi,
+# ce qui faisait échouer le CI. Le rapport (et la couverture) étant déjà écrits, on quitte directement avec le bon code.
+
+_session_ref: list = []
+
+
+def pytest_sessionfinish(session, exitstatus):          # noqa: ARG001
+    _session_ref[:] = [session]
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure(config):
+    if not _session_ref or config.getoption("collectonly", False) or os.environ.get("VOKTORA_TEST_SOFT_EXIT"):
+        return
+    if "PySide6.QtWidgets" not in sys.modules:
+        return
+    import contextlib
+    for stream in (sys.stdout, sys.stderr):
+        with contextlib.suppress(Exception):
+            stream.flush()
+    os._exit(int(_session_ref[0].exitstatus))

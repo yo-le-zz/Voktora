@@ -1,6 +1,30 @@
 {
  "versions": [
   {
+   "version": "1.1.8",
+   "date": "2026-12-16",
+   "sections": [
+    {
+     "title": "Corrections",
+     "items": [
+      "**Actions rapides** : une commande comme `zed {path}` échouait avec « Programme introuvable » quand Voktora était lancé depuis le menu ou une icône, dont le PATH ne contient pas `~/.local/bin`, `~/.cargo/bin`, `/snap/bin`, Flatpak, Homebrew ou les dossiers Windows usuels. Ces dossiers sont maintenant parcourus, ainsi que les noms alternatifs (`zeditor`, `code-insiders`, `pycharm-community`…). Le message d'erreur dit quoi faire, et un dossier de projet absent n'est plus signalé comme un programme absent.",
+      "**Journal du panneau projet** : la poignée de séparation ne faisait que 3 px (impossible à saisir) et le contenu des onglets imposait sa largeur. Poignée de 10 px visible au survol, largeurs minimales explicites (onglets 320 px, journal 180 px) et **largeur du journal mémorisée** entre deux lancements.",
+      "**Tests / CI** : le processus `pytest` plantait à la sortie (code 139 ou 134) après la réussite de tous les tests, à cause du démontage des objets Qt par l'interpréteur ; il quitte maintenant directement avec le bon code une fois le rapport écrit.",
+      "**Fermeture** : les rappels différés (plugins, diagnostic) ne s'exécutent plus pendant la fermeture, et la sauvegarde de l'image de démarrage n'a lieu que dans l'application réelle."
+     ]
+    },
+    {
+     "title": "Build",
+     "items": [
+      "**macOS Apple Silicon** : build arm64 natif (`macos-15`, modifiable par la variable `MACOS_ARM_RUNNER`), dans un job indépendant : la release ne l'attend plus, le `.dmg` y est joint dès qu'un runner est disponible, bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.",
+      "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
+      "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
+      "Tests ajoutés : recherche de programmes, journal redimensionnable, fermeture."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.1.7",
    "date": "2026-12-14",
    "sections": [
@@ -31,8 +55,6 @@
     {
      "title": "Build et tests",
      "items": [
-      "**macOS Apple Silicon** : build arm64 natif (`macos-15`, modifiable par la variable `MACOS_ARM_RUNNER`), dans un job indépendant : la release ne l'attend plus, le `.dmg` y est joint dès qu'un runner est disponible, bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.",
-      "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
       "L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.",
       "Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré."
      ]
@@ -434,43 +456,6 @@
       "**Actions rapides** : celles ajoutées s'affichent, sont modifiables, avec sélecteur d'icônes.",
       "**Snapshots v2** : vraies sauvegardes complètes (avec `.git`), versions, vérification d'intégrité, restauration, comparaison intelligente, barre de progression.",
       "**Espace disque par projet** : détection des caches/compilations/dépendances, nettoyage par projet et « tout réinitialiser » avec double confirmation au-delà d'un seuil réglable."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.0.6",
-   "date": "2026-11-06",
-   "sections": [
-    {
-     "title": "Performances et fluidité",
-     "items": [
-      "**Démarrage 10× plus rapide avec 400 projets** (7,5 s → 0,6 s) : la vue grille n'est construite que si elle est affichée, et par tranches de 40 cartes au-delà de 80 projets (l'interface ne gèle plus).",
-      "**Fin des « Voktora ne répond plus »** après une action : la santé des projets (barre latérale) est calculée en arrière-plan et sans lancer de processus git ; les hooks `on_open` ne bloquent plus l'ouverture d'un projet.",
-      "IA : le contexte envoyé est **résumé** (≈ 700 caractères, sans badges ni code), seules 12 icônes présélectionnées sont proposées au modèle, et la longueur de réponse est bornée (descriptions ≈ 3× plus rapides).",
-      "Compilation : Rust en LTO « fat » + `panic=abort` ; Nuitka avec `--lto=yes`, sans docstrings ni asserts, sans modules de test, en parallèle ; l'extension Rust est incluse dans les paquets quand elle est installée."
-     ]
-    },
-    {
-     "title": "Interface",
-     "items": [
-      "Dialogue « Personnaliser le projet » plus grand, aéré et redimensionnable (contenu défilant, boutons fixes).",
-      "Menus : icônes détachées du texte (marges homogènes), cases à cocher alignées.",
-      "**25 thèmes intégrés** : Dracula, Nord, Gruvbox (sombre/clair), Solarized (sombre/clair), Tokyo Night, One Dark, Monokai, Rosé Pine (+ Dawn), Catppuccin Macchiato/Frappé, Ayu Mirage, Everforest, Kanagawa, Synthwave, Midnight OLED, Sunset, Forest, Sakura, Paper, Arctic, High Contrast."
-     ]
-    },
-    {
-     "title": "Plugins (API 2) et marketplace",
-     "items": [
-      "Nouveau système : plugins en dossier (`plugin.json` + `main.py`), permissions déclarées et vérifiées (`ui`, `projects.read`, `files`, `network`, `shell`), activation/désactivation à chaud, réglages par plugin.",
-      "**API étendue** : onglets de projet, menus et sous-menus, barre d'outils, panneaux latéraux, widgets de barre d'état, menu contextuel, feuilles de style (QSS), thèmes, `run_async`, `http_get`, `run`, 9 événements (`on_start/quit/open/close/create/delete/rename/refresh/theme_changed`) et événements entre plugins.",
-      "**Onglet Marketplace** (Paramètres → Plugins) : recherche, permissions affichées, installation/mise à jour vérifiées par SHA-256, copie hors ligne de l'index.",
-      "**Contributions par fork + Pull Request** : `marketplace/`, `tools/plugin_tool.py` (création, validation et analyse statique), CI `plugins.yml` (validation, régénération de l'index après fusion), modèle de PR, CODEOWNERS.",
-      "8 plugins fournis : UI Tweaks, Quick Notes, Focus Timer, TODO Scanner, Git Insights, Zen Mode, Neon Themes (déplacé en 1.1.1 vers la boutique de thèmes), Project Counter.",
-      "Correction : les plugins n'étaient jamais chargés au démarrage ni accessibles depuis un menu.",
-      "**Plugins communautaires par sous-module Git** : chaque auteur garde son dépôt/fork ; la PR l'ajoute en sous-module épinglé sur un commit (`marketplace/community/<id>`). Les plugins par défaut restent « officiels ». Modifier le dépôt de l'auteur ne change rien chez les utilisateurs : **nouvelle PR obligatoire**, même après acceptation. Commandes `submit`, `check-pr`, `pr-summary`, `drift`, workflow de dérive hebdomadaire.",
-      "**Sécurité des plugins** : empreintes SHA-256 revérifiées à chaque démarrage (`.source.json`), analyse statique partagée CI/application (`audit.py`), builtins filtrés + garde d'imports par permission, liste de retraits (`revoked.json`), contrôles de PR exécutés avec l'outil de la branche principale, mise en évidence des nouvelles permissions lors d'une mise à jour, badges Officiel/Communauté avec dépôt et commit affichés.",
-      "Correction : `CERTIFICATE_VERIFY_FAILED` dans la version compilée (installation depuis le marketplace, IA, GitHub) : les certificats système sont désormais chargés (`core/tls.py`), la vérification n'est jamais désactivée."
      ]
     }
    ]

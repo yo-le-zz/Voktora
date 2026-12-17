@@ -152,3 +152,49 @@ class TestVaultUnlock:
         core.vault_lock()
         vu.prompt_at_startup()
         assert shown
+
+
+class TestProgramLookup:
+    """Une application graphique n'a pas le PATH du terminal : « zed » installé dans ~/.local/bin doit être trouvé."""
+
+    @staticmethod
+    def _fake_program(directory: Path, name: str) -> Path:
+        directory.mkdir(parents=True, exist_ok=True)
+        exe = directory / (name + (".cmd" if os.name == "nt" else ""))
+        exe.write_text("@echo off\n" if os.name == "nt" else "#!/bin/sh\nexit 0\n")
+        exe.chmod(0o755)
+        return exe
+
+    def test_finds_program_outside_path(self, tmp_path, monkeypatch):
+        home = tmp_path / "home"
+        exe = self._fake_program(home / ".local" / "bin", "zed")
+        monkeypatch.setattr(Path, "home", lambda: home)
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        assert Path(qa.resolve_program("zed")).resolve() == exe.resolve()
+
+    def test_finds_distribution_alias(self, tmp_path, monkeypatch):
+        home = tmp_path / "home"
+        exe = self._fake_program(home / ".local" / "bin", "zeditor")
+        monkeypatch.setattr(Path, "home", lambda: home)
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        assert Path(qa.resolve_program("zed")).resolve() == exe.resolve()
+
+    def test_launch_uses_full_path(self, tmp_path, monkeypatch):
+        home = tmp_path / "home"
+        exe = self._fake_program(home / ".local" / "bin", "zed")
+        project = tmp_path / "projet"
+        project.mkdir()
+        monkeypatch.setattr(Path, "home", lambda: home)
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        action = qa.QuickAction("Zed", "zed {path}")
+        assert Path(qa.build_argv(action, project)[0]).resolve() == exe.resolve()
+        assert qa.launch(action, project) == ""
+
+    def test_missing_program_gives_actionable_message(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        message = qa.launch(qa.QuickAction("X", "programme-inexistant-xyz {path}"), tmp_path)
+        assert "Programme introuvable : programme-inexistant-xyz" in message and "chemin complet" in message
+
+    def test_missing_project_folder_is_not_reported_as_missing_program(self, tmp_path):
+        assert "Dossier du projet introuvable" in qa.launch(qa.QuickAction("X", "ls"), tmp_path / "absent")

@@ -20,7 +20,7 @@ import icons
 import plugins
 import theme_manager
 from plugins.ui_host import UIHost
-from PySide6.QtCore import QEventLoop, QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QEventLoop, QObject, Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
@@ -130,7 +130,7 @@ class MainWindow(QMainWindow):
 
     def finish_startup(self) -> None:
         """Contenu, plugins et tâches de démarrage (une seule fois)."""
-        if self._started:
+        if self._started or getattr(self, "_closing", False):
             return
         self._started = True
         self._refresh_all()
@@ -293,6 +293,8 @@ class MainWindow(QMainWindow):
             self._refresh_all()
 
     def _run_startup_health_check(self) -> None:
+        if getattr(self, "_closing", False):      # fenêtre en cours de fermeture
+            return
         try:
             result = core.run_health_check()
         except Exception as exc:
@@ -1191,6 +1193,8 @@ class MainWindow(QMainWindow):
         plugins.fire_hook("on_open", opened, log_cb=self._log)
 
     def _load_plugins(self) -> None:
+        if getattr(self, "_closing", False):      # fenêtre en cours de fermeture
+            return
         if core.get_app_config().get("plugins", {}).get("developer_mode"):
             from plugins import devtools
             devtools.enable(True)
@@ -1444,14 +1448,24 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         from core import shutdown
+        self._closing = True                     # les rappels différés (plugins, diagnostic…) deviennent sans effet
         shutdown.arm()                           # filet de sécurité : le processus se termine toujours
-        picture = self.grab() if self.isVisible() and not live.active() else None
-        if picture is not None:
+        # Image et taille de fenêtre mémorisées seulement dans l'application réelle (pas dans les tests).
+        real_app = shutdown.is_enabled()
+        picture = self.grab() if real_app and self.isVisible() and not live.active() else None
+        if real_app:
             from core import startup_cache
             geometry = bytes(self.saveGeometry().toBase64()).decode("ascii")
-            startup_cache.write_state(core.get_data_dir(), geometry=geometry)
+            state = {"geometry": geometry}
+            width = self._project_panel.journal_width() if hasattr(self, "_project_panel") else 0
+            if width:
+                state["journal_width"] = width
+            startup_cache.write_state(core.get_data_dir(), **state)
         self.hide()                              # disparition immédiate, le nettoyage suit
-        QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+        if real_app:                             # laisse le système retirer la fenêtre avant le nettoyage
+            QApplication.sendPostedEvents(None, QEvent.Type.UpdateRequest)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents
+                                       | QEventLoop.ProcessEventsFlag.ExcludeSocketNotifiers)
         if picture is not None:
             from core import startup_cache
             startup_cache.save(core.get_data_dir(), picture)
