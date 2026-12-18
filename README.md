@@ -8,7 +8,7 @@
 
 par [**yolezz**](https://github.com/yo-le-zz)
 
-[![Version](https://img.shields.io/badge/version-1.1.8-89b4fa?style=flat-square)](https://github.com/yo-le-zz/Voktora/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-89b4fa?style=flat-square)](https://github.com/yo-le-zz/Voktora/releases)
 [![Python](https://img.shields.io/badge/python-3.13+-cba6f7?style=flat-square)](https://python.org)
 [![PySide6](https://img.shields.io/badge/PySide6-6.x-a6e3a1?style=flat-square)](https://pypi.org/project/PySide6/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-fab387?style=flat-square)](#installation)
@@ -47,12 +47,12 @@ Manuellement :
 
 | Plateforme | Téléchargement | Commande |
 |-----------|---------------|---------|
-| 🐧 Linux (Debian/Ubuntu) | `voktora_1.1.8_amd64.deb` | `sudo apt install ./voktora_*.deb` |
-| 🐧 Linux (Fedora/RHEL/openSUSE) | `voktora-1.1.8-1.x86_64.rpm` | `sudo dnf install ./voktora-*.rpm` |
-| 🐧 Linux (Arch, Omarchy, EndeavourOS, Manjaro) | `voktora-1.1.8-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
-| 🪟 Windows 10/11 x64 | `Voktora_1.1.8_x64.msi` | Double-cliquer |
-| 🍎 macOS Apple Silicon | `Voktora_1.1.8_arm64.dmg` | Glisser dans Applications (non notarisé : Réglages → Confidentialité et sécurité → Ouvrir quand même) |
-| 🍎 macOS Intel (jusqu'à fin 2027) | `Voktora_1.1.8_x86_64.dmg` | Idem |
+| 🐧 Linux (Debian/Ubuntu) | `voktora_1.2.0_amd64.deb` | `sudo apt install ./voktora_*.deb` |
+| 🐧 Linux (Fedora/RHEL/openSUSE) | `voktora-1.2.0-1.x86_64.rpm` | `sudo dnf install ./voktora-*.rpm` |
+| 🐧 Linux (Arch, Omarchy, EndeavourOS, Manjaro) | `voktora-1.2.0-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
+| 🪟 Windows 10/11 x64 | `Voktora_1.2.0_x64.msi` | Double-cliquer |
+| 🍎 macOS Apple Silicon | `Voktora_1.2.0_arm64.dmg` | Glisser dans Applications (non notarisé : Réglages → Confidentialité et sécurité → Ouvrir quand même) |
+| 🍎 macOS Intel (jusqu'à fin 2027) | `Voktora_1.2.0_x86_64.dmg` | Idem |
 
 → [Guide d'installation complet](doc/INSTALL.md)
 
@@ -74,7 +74,7 @@ Manuellement :
 | 📊 Dashboard | Score de santé 0–100, stats d'usage, .gitignore check |
 | 🧩 Plugins & marketplace | API v2 (onglets, menus, panneaux, styles, thèmes, événements), installation en un clic, plugins communautaires par sous-module Git épinglé (fork → PR), intégrité vérifiée à chaque démarrage |
 | 🎨 Thèmes | Plus de 25 thèmes intégrés (Catppuccin, Dracula, Nord, Tokyo Night, Gruvbox, OLED, clairs…) + thèmes de plugins |
-| ⚡ Python × Rust | Extension native optionnelle (copie/analyse parallèles) et interface sans blocage, même avec des centaines de projets |
+| ⚡ Python × Rust | Espace de travail de crates Rust (parcours, empreintes, recherche, copie) branchées sur Python, avec repli en Python pur ; interface sans blocage, même avec des centaines de projets |
 | 🐙 GitHub App | JWT RS256, token renouvelé automatiquement |
 | 🧠 Smart commit | Messages Conventional Commits sans IA |
 

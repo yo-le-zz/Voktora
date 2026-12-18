@@ -1,0 +1,13 @@
+[package]
+name = "vk-hash"
+description = "SHA-256 et CRC32 de fichiers, par lots et en parallèle."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true
+crc32fast.workspace = true
+sha2.workspace = true

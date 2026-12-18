@@ -8,6 +8,9 @@ from __future__ import annotations
 import multiprocessing
 import os
 import sys
+import time
+
+_T0 = time.perf_counter()
 
 # Supprimer les messages Wayland parasites (textinput + grab)
 os.environ.setdefault(
@@ -31,7 +34,7 @@ if os.environ.get("VOKTORA_DEVMON_VIEWER"):          # seconde fenêtre du monit
     from devmon import viewer as _viewer
     raise SystemExit(_viewer.run(os.environ["VOKTORA_DEVMON_VIEWER"]))
 
-import live
+import live  # noqa: E402
 
 live.prepare_environment()                              # mode live : dossier de données temporaire (avant tout accès aux données)
 
@@ -43,6 +46,10 @@ from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 
 def main() -> None:
+    if "--diagnostic-report" in sys.argv:           # rapport sans interface : `voktora --diagnostic-report`
+        from core import report
+        sys.stdout.write(report.build_report())
+        return
     # Indispensable pour les processus de calcul (core.parallel) dans la version compilée ; sans effet sinon.
     multiprocessing.freeze_support()
     from core import shutdown, tls
@@ -57,8 +64,12 @@ def main() -> None:
         print(f"Voktora : bibliothèques système manquantes ({', '.join(missing)}). "
               f"Installation : {linux_env.install_hint(family)}", file=sys.stderr)
 
-    from core import gpu
-    gpu_active = gpu.configure(core.get_data_dir(), core.APP_VERSION)   # AVANT QApplication
+    from core import gpu, safe_mode
+    safe = False if live.active() else safe_mode.begin(core.get_data_dir())   # rien ne doit rester en mode live
+    if safe:
+        print(f"Voktora : mode sécurisé ({safe_mode.reason()}) — plugins, GPU et image de démarrage désactivés.",
+              file=sys.stderr)
+    gpu_active = False if (safe or live.active()) else gpu.configure(core.get_data_dir(), core.APP_VERSION)  # AVANT QApplication
 
     QApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
@@ -73,7 +84,7 @@ def main() -> None:
     # Image de la dernière session : visible tout de suite, remplacée par la vraie fenêtre dès qu'elle est prête
     from core import startup_cache
     splash = None
-    if not live.active():
+    if not live.active() and not safe:
         snapshot = startup_cache.load(core.get_data_dir())
         if snapshot is not None:
             pixmap = QPixmap(str(snapshot))
@@ -157,6 +168,9 @@ def main() -> None:
     if gpu_active:
         QTimer.singleShot(3000, lambda: gpu.confirm(core.get_data_dir()))
 
+    if os.environ.get("VOKTORA_SMOKE_TEST") == "1":          # test de lancement (CI) : se ferme tout seul
+        print(f"VOKTORA_SMOKE_OK {(time.perf_counter() - _T0) * 1000:.0f}", flush=True)
+        QTimer.singleShot(300, app.quit)
     code = app.exec()
     from devmon import emitter as _dm_emitter
     if _dm_emitter.current():

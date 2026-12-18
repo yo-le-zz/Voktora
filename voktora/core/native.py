@@ -13,6 +13,7 @@ sans GIL, ce que Python ne sait pas faire.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import zlib
 from collections.abc import Callable, Sequence
@@ -109,9 +110,70 @@ def copy_tree_native(src: Path, dst: Path, on_bytes: BytesCallback | None = None
     return result
 
 
+def disk_usage_python(folder: Path | str) -> tuple[int, int]:
+    """(octets réellement occupés sur le disque, nombre de fichiers) ; aucun lien symbolique n'est suivi."""
+    total = files = 0
+    stack = [os.fspath(folder)]
+    while stack:
+        try:
+            with os.scandir(stack.pop()) as it:
+                for entry in it:
+                    try:
+                        if entry.is_symlink():
+                            continue
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        else:
+                            st = entry.stat(follow_symlinks=False)
+                            blocks = getattr(st, "st_blocks", None)
+                            total += blocks * 512 if blocks is not None else st.st_size
+                            files += 1
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    return total, files
+
+
+def disk_usage(folder: Path | str) -> tuple[int, int]:
+    """Comme `disk_usage_python`, en parallèle avec l'extension Rust (crate vk-fs)."""
+    if _native is not None and hasattr(_native, "disk_usage"):
+        return _native.disk_usage(os.fspath(folder))
+    return disk_usage_python(folder)
+
+
 # ──────────────────────────────────────────────
 # HACHAGE
 # ──────────────────────────────────────────────
+
+def sha256_available() -> bool:
+    return _native is not None and hasattr(_native, "sha256_files")
+
+
+def sha256_files(paths: Sequence[Path | str], cancel: CancelCheck | None = None,
+                 progress: Callable[[int, int], None] | None = None) -> list[str | None]:
+    """SHA-256 hexadécimal (identique à `hashlib.sha256`) de chaque fichier ; None pour un fichier illisible.
+
+    Lève InterruptedError si `cancel()` renvoie vrai. Sans l'extension : hachage séquentiel en Python.
+    """
+    names = [os.fspath(p) for p in paths]
+    if sha256_available():
+        return _native.sha256_files(names, cancel, progress)
+    out: list[str | None] = []
+    for index, name in enumerate(names, 1):
+        if cancel and cancel():
+            raise InterruptedError("annulé")
+        try:
+            digest = hashlib.sha256()
+            with open(name, "rb") as handle:
+                while block := handle.read(1024 * 1024):
+                    digest.update(block)
+            out.append(digest.hexdigest())
+        except OSError:
+            out.append(None)
+        if progress:
+            progress(index, len(names))
+    return out
 
 def _crc32_one(path: str) -> int | None:
     try:

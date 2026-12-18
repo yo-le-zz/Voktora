@@ -1,0 +1,32 @@
+# Voktora — espace de travail Rust.
+#
+#   crates/vk-fs      parcours et tailles de dossiers (pur Rust, testable sans Python)
+#   crates/vk-hash    SHA-256 / CRC32 de fichiers, par lots et en parallèle
+#   crates/vk-search  recherche de noms de fichiers et de contenu, en parallèle
+#   native/           liaisons PyO3 (`voktora_native`) : copie avec progression + adaptation Python des crates ci-dessus
+#
+# Chaque fonction a un équivalent en Python pur (voktora/core/native.py) utilisé quand l'extension est absente.
+
+[workspace]
+members = ["native", "crates/vk-fs", "crates/vk-hash", "crates/vk-search"]
+resolver = "2"
+
+[workspace.package]
+version = "1.2.0"
+edition = "2021"
+authors = ["yolezz"]
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+rayon = "1.12"
+crc32fast = "1.5"
+sha2 = "0.10"
+
+# Les profils ne sont lus que depuis la racine de l'espace de travail.
+[profile.release]
+opt-level = 3
+lto = "fat"          # optimisation inter-crates maximale
+codegen-units = 1    # une seule unité : le compilateur voit tout le code
+panic = "unwind"     # un panic devient une exception Python au lieu de tuer toute l'application
+strip = true

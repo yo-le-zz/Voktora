@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QMessageBox,
     QProgressBar,
     QPushButton,
@@ -81,6 +82,7 @@ def _btn(label: str, obj_name: str = "", tooltip: str = "") -> QPushButton:
 # ProjectPanel
 # ─────────────────────────────────────────────────────────────────────────────
 
+LOG_MAX_ENTRIES = 2000       # au-delà, les plus anciens messages sont oubliés (mémoire bornée)
 JOURNAL_MIN_WIDTH = 180
 JOURNAL_DEFAULT_WIDTH = 360
 TABS_MIN_WIDTH = 320
@@ -541,6 +543,13 @@ class ProjectPanel(QWidget):
         lbl.setObjectName("sectionLbl")
         v.addWidget(lbl)
 
+        self._log_entries: list[tuple[str, str, str]] = []          # (heure, html, texte brut)
+        self._log_filter = QLineEdit()
+        self._log_filter.setPlaceholderText("Filtrer le journal…")
+        self._log_filter.setClearButtonEnabled(True)
+        self._log_filter.textChanged.connect(self._render_log)
+        v.addWidget(self._log_filter)
+
         self._log_area = QTextEdit()
         self._log_area.setReadOnly(True)
         self._log_area.setStyleSheet(
@@ -548,11 +557,18 @@ class ProjectPanel(QWidget):
         )
         v.addWidget(self._log_area, stretch=1)
 
+        row = QHBoxLayout()
+        btn_export = QPushButton("Exporter…")
+        btn_export.setObjectName("subtle")
+        btn_export.setToolTip("Enregistrer le journal (filtré) dans un fichier texte, par exemple pour un rapport de bug.")
+        btn_export.clicked.connect(self._export_log_dialog)
         btn_clear = QPushButton("Effacer")
         btn_clear.setObjectName("subtle")
-        btn_clear.setFixedWidth(80)
-        btn_clear.clicked.connect(self._log_area.clear)
-        v.addWidget(btn_clear, alignment=Qt.AlignRight)
+        btn_clear.clicked.connect(self._clear_log)
+        row.addStretch()
+        row.addWidget(btn_export)
+        row.addWidget(btn_clear)
+        v.addLayout(row)
 
         return w
 
@@ -611,12 +627,53 @@ class ProjectPanel(QWidget):
         import devmon
         devmon.note(msg, src="project")
         from datetime import datetime
+
+        from PySide6.QtGui import QTextDocumentFragment
         ts = datetime.now().strftime("%H:%M:%S")
-        self._log_area.append(
-            f'<span style="color:#6c7086">[{ts}]</span>  {msg}'
-        )
+        plain = QTextDocumentFragment.fromHtml(msg).toPlainText()
+        self._log_entries.append((ts, msg, plain))
+        del self._log_entries[:-LOG_MAX_ENTRIES]
+        if self._log_matches(plain):
+            self._log_area.append(f'<span style="color:#6c7086">[{ts}]</span>  {msg}')
         sb = self._log_area.verticalScrollBar()
         sb.setValue(sb.maximum())
+
+    # ── Journal : filtre, effacement, export ──────────────────────────────────
+
+    def _log_matches(self, plain: str) -> bool:
+        needle = self._log_filter.text().strip().casefold()
+        return not needle or needle in plain.casefold()
+
+    def _render_log(self, *_args) -> None:
+        self._log_area.clear()
+        for ts, html_msg, plain in self._log_entries:
+            if self._log_matches(plain):
+                self._log_area.append(f'<span style="color:#6c7086">[{ts}]</span>  {html_msg}')
+        sb = self._log_area.verticalScrollBar()
+        sb.setValue(sb.maximum())
+
+    def _clear_log(self) -> None:
+        self._log_entries.clear()
+        self._log_area.clear()
+
+    def log_text(self, filtered: bool = True) -> str:
+        """Le journal en texte brut, une ligne par message (filtre actif appliqué si `filtered`)."""
+        return "".join(f"[{ts}] {plain}\n" for ts, _html, plain in self._log_entries
+                       if not filtered or self._log_matches(plain))
+
+    def export_log(self, destination: str | Path) -> int:
+        """Écrit le journal dans un fichier ; renvoie le nombre de lignes."""
+        text = self.log_text()
+        Path(destination).write_text(text, encoding="utf-8")
+        return text.count("\n")
+
+    def _export_log_dialog(self) -> None:
+        from datetime import datetime
+
+        default = str(Path.home() / f"voktora-journal-{datetime.now():%Y%m%d-%H%M%S}.txt")
+        name, _ = QFileDialog.getSaveFileName(self, "Exporter le journal", default, "Texte (*.txt)")
+        if name:
+            self.export_log(name)
 
     # =========================================================================
     # Refresh
@@ -964,7 +1021,8 @@ class ProjectPanel(QWidget):
             QMessageBox.information(self, "Profils",
                 "Aucun profil par défaut. Créez-en un dans Gérer les profils.")
             return
-        proc = profiles.launch(self._path, pr, log_cb=self.log)
+        from ui_dialogs.profiles_dialog import confirm_untrusted
+        proc = profiles.launch(self._path, pr, log_cb=self.log, confirm=lambda p: confirm_untrusted(self, p))
         if proc:
             self.log(f"Profil '{pr.name}' lancé (PID {proc.pid})")
 

@@ -154,3 +154,62 @@ def test_search_matches_python(tmp_path, monkeypatch):
     rust = run()
     monkeypatch.setattr(native, "search_tree", lambda *_a, **_k: None)
     assert rust == run() and len(rust) == 3
+
+
+# ── 1.2.0 : crates vk-fs et vk-hash ────────────────────────────────────────────────────────────────────────────
+
+import hashlib  # noqa: E402
+
+
+def _tree(tmp_path):
+    (tmp_path / "a" / "b").mkdir(parents=True)
+    (tmp_path / "x.bin").write_bytes(b"x" * 5000)
+    (tmp_path / "a" / "y.txt").write_text("y")
+    (tmp_path / "a" / "b" / "z.txt").write_text("z" * 3)
+    if hasattr(os, "symlink"):
+        os.symlink(tmp_path / "x.bin", tmp_path / "lien")
+        os.symlink(tmp_path / "a", tmp_path / "lien-dossier")
+    return tmp_path
+
+
+def test_disk_usage_python_reference(tmp_path):
+    root = _tree(tmp_path)
+    total, files = native.disk_usage_python(root)
+    assert files == 3 and total >= 5004          # liens ignorés ; occupation disque ≥ taille apparente
+
+
+@pytest.mark.skipif(not native.native_available(), reason="extension Rust absente")
+def test_disk_usage_rust_matches_python(tmp_path):
+    root = _tree(tmp_path)
+    assert native.disk_usage(root) == native.disk_usage_python(root)
+    assert native.disk_usage(tmp_path / "absent") == (0, 0) == native.disk_usage_python(tmp_path / "absent")
+
+
+@pytest.mark.parametrize("use_rust", [True, False])
+def test_sha256_files_matches_hashlib(tmp_path, monkeypatch, use_rust):
+    if use_rust and not native.native_available():
+        pytest.skip("extension Rust absente")
+    if not use_rust:
+        monkeypatch.setattr(native, "_native", None)
+    files = []
+    for i, size in enumerate([0, 1, 1000, 3 * 1024 * 1024 + 17]):
+        path = tmp_path / f"f{i}"
+        path.write_bytes(bytes(range(256)) * (size // 256) + b"z" * (size % 256))
+        files.append(path)
+    files.append(tmp_path / "absent")
+    expected = [hashlib.sha256(p.read_bytes()).hexdigest() for p in files[:-1]] + [None]
+    seen = []
+    assert native.sha256_files(files, progress=lambda done, total: seen.append((done, total))) == expected
+    assert seen and seen[-1] == (5, 5)
+
+
+@pytest.mark.parametrize("use_rust", [True, False])
+def test_sha256_files_can_be_cancelled(tmp_path, monkeypatch, use_rust):
+    if use_rust and not native.native_available():
+        pytest.skip("extension Rust absente")
+    if not use_rust:
+        monkeypatch.setattr(native, "_native", None)
+    path = tmp_path / "f"
+    path.write_text("x")
+    with pytest.raises(InterruptedError):
+        native.sha256_files([path] * 100, cancel=lambda: True)

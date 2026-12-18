@@ -22,6 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core import native
+
 CACHEDIR_SIGNATURE = b"Signature: 8a477f597d28d172789f06886806bc55"
 
 # catégories
@@ -123,26 +125,7 @@ def _disk_bytes(st: os.stat_result) -> int:
 
 def dir_size(path: Path) -> tuple[int, int]:
     """(octets occupés sur le disque, nombre de fichiers) d'un dossier ; sans suivre les liens symboliques."""
-    total = files = 0
-    stack = [str(path)]
-    while stack:
-        current = stack.pop()
-        try:
-            with os.scandir(current) as entries:
-                for entry in entries:
-                    try:
-                        if entry.is_symlink():
-                            continue
-                        if entry.is_dir(follow_symlinks=False):
-                            stack.append(entry.path)
-                        else:
-                            total += _disk_bytes(entry.stat(follow_symlinks=False))
-                            files += 1
-                    except OSError:
-                        continue
-        except OSError:
-            continue
-    return total, files
+    return native.disk_usage(path)
 
 
 def _has(directory: str, patterns: tuple[str, ...]) -> bool:

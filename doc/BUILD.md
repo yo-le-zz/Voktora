@@ -107,10 +107,10 @@ Copy-Item voktora\version.txt     dist\windows\main.dist\version.txt
 
 ```bash
 # Script automatique (compile + package en .deb)
-bash "Installers/DEB installer/build_deb.sh" 1.1.8
+bash "Installers/DEB installer/build_deb.sh" 1.2.0
 
 # Résultat
-ls dist/linux/voktora_1.1.8_amd64.deb
+ls dist/linux/voktora_1.2.0_amd64.deb
 ```
 
 Le script :
@@ -127,10 +127,10 @@ Le script :
 
 ```bash
 # Prérequis : paquet « rpm » (Debian/Ubuntu) ou « rpm-build » (Fedora/RHEL)
-bash "Installers/RPM installer/build_rpm.sh" 1.1.8
+bash "Installers/RPM installer/build_rpm.sh" 1.2.0
 
 # Résultat
-ls dist/linux/voktora-1.1.8-1.x86_64.rpm
+ls dist/linux/voktora-1.2.0-1.x86_64.rpm
 ```
 ## Paquet Arch / Omarchy (`.pkg.tar.zst`)
 
@@ -138,11 +138,11 @@ Assemblé à la main (`.PKGINFO` + `.INSTALL` + arbre de fichiers, zstd) : se co
 distribution, sans `makepkg`. Réutilise la compilation Nuitka du `.deb`. Dépend de `zstd`.
 
 ```bash
-bash "Installers/Arch installer/build_arch.sh" 1.1.8
-ls dist/linux/voktora-1.1.8-1-x86_64.pkg.tar.zst
+bash "Installers/Arch installer/build_arch.sh" 1.2.0
+ls dist/linux/voktora-1.2.0-1-x86_64.pkg.tar.zst
 ```
 
-`1.1.8-rc1` devient `1.1.8rc1` (pacman interdit le tiret dans `pkgver`).
+`1.2.0-rc1` devient `1.2.0rc1` (pacman interdit le tiret dans `pkgver`).
 
 
 Le script réutilise la compilation Nuitka du `.deb` si elle existe (la CI compile **une seule fois**
@@ -151,7 +151,7 @@ avec `Installers/RPM installer/voktora.spec`. Particularités :
 
 - paquet binaire (`ExclusiveArch: x86_64`), compression xz, sans `debuginfo` ni strip (Nuitka embarque Qt) ;
 - dépendances déclarées **par bibliothèque** (`libGL.so.1()(64bit)`…) : valables sur Fedora, RHEL et openSUSE ;
-- une version de préversion `1.1.8-rc1` devient `1.1.8~rc1` (le tiret est interdit dans le champ `Version`) ;
+- une version de préversion `1.2.0-rc1` devient `1.2.0~rc1` (le tiret est interdit dans le champ `Version`) ;
 - contrôle rapide : `rpm -qpl`, `rpm -qpR` et `rpm -qpi` sur le fichier produit.
 
 ---
@@ -160,10 +160,10 @@ avec `Installers/RPM installer/voktora.spec`. Particularités :
 
 ```powershell
 # Script automatique (compile + package en .msi via WiX)
-uv run --group build python "Installers\MSI installer\build_msi.py" 1.1.8
+uv run --group build python "Installers\MSI installer\build_msi.py" 1.2.0
 
 # Résultat
-dir dist\windows\Voktora_1.1.8_x64.msi
+dir dist\windows\Voktora_1.2.0_x64.msi
 ```
 
 Le script :
@@ -197,7 +197,12 @@ Voir `.github/workflows/build-release.yml` pour les détails.
 ## Extension Rust et GPU
 
 - `cargo` (Rust stable) est nécessaire pour inclure `voktora_native` ; la CI l'exige.
-- Tests Rust : `cd native && cargo test` (définir `PYO3_PYTHON` sur l'interpréteur du projet).
+- Espace de travail Rust (`Cargo.toml` à la racine) : `crates/vk-fs`, `crates/vk-hash`, `crates/vk-search` (logique pure,
+  testable sans Python) et `native/` (liaisons PyO3 `voktora_native`).
+- Tests Rust : `cargo test --workspace` à la racine (définir `PYO3_PYTHON` sur l'interpréteur du projet) ;
+  `cargo test -p vk-hash` suffit pour une crate seule, sans Python.
+- Langage : tout est en Rust. Go a été écarté : le réseau (synchronisation) n'est pas le goulot d'étranglement, et un second
+  langage ajouterait une chaîne de compilation à chaque plateforme du CI pour un gain nul.
 - `VOKTORA_GPU=0` désactive la présentation par le GPU, `VOKTORA_GPU=1` la force.
 
 ## macOS Apple Silicon (CI)

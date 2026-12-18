@@ -166,9 +166,23 @@ class ProfilesDialog(QDialog):
         row = self._list.currentRow()
         all_p = profiles.load_profiles(self._project_path)
         if 0 <= row < len(all_p):
-            proc = profiles.launch(self._project_path, all_p[row])
+            proc = profiles.launch(self._project_path, all_p[row], confirm=lambda pr: confirm_untrusted(self, pr))
             if proc:
                 QMessageBox.information(self, "Lance",
                     f"Profil '{all_p[row].name}' lance (PID {proc.pid}).")
 
 
+def confirm_untrusted(parent, profile) -> bool:
+    """Demande confirmation avant d'exécuter un profil reçu d'un autre appareil ou modifié ailleurs."""
+    from PySide6.QtWidgets import QMessageBox
+    box = QMessageBox(parent)
+    box.setIcon(QMessageBox.Icon.Warning)
+    box.setWindowTitle("Profil à confirmer")
+    box.setText(f"Le profil « {profile.name} » n'a pas été créé sur cet appareil (synchronisation) ou a été modifié "
+                "depuis un autre appareil.\nVérifiez les commandes avant de l'exécuter.")
+    box.setDetailedText(profiles.describe(profile))
+    run = box.addButton("Exécuter et faire confiance", QMessageBox.ButtonRole.AcceptRole)
+    box.addButton("Annuler", QMessageBox.ButtonRole.RejectRole)
+    box.setDefaultButton(box.buttons()[-1])
+    box.exec()
+    return box.clickedButton() is run

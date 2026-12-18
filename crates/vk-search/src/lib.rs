@@ -1,22 +1,22 @@
-//! Recherche (noms de fichiers et contenu) parallèle, GIL relâché. Équivalent Python : `fleet._name_search`.
+//! Recherche (noms de fichiers et contenu), en parallèle. Équivalent Python : `fleet._name_search`.
 
 use std::collections::HashSet;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use pyo3::prelude::*;
 use rayon::prelude::*;
 
-const BATCH: usize = 256;
+/// Taille d'un lot : l'appelant peut tester l'annulation entre deux lots.
+pub const BATCH: usize = 256;
 const PER_FILE: usize = 5;
 const TEXT_CHARS: usize = 160;
 
 /// (chemin relatif, numéro de ligne — 0 pour un nom de fichier —, texte)
-type Hit = (String, usize, String);
+pub type Hit = (String, usize, String);
 
 /// Parcourt `root` sans suivre les liens et sans entrer dans les dossiers `skip`.
-fn list_files(root: &Path, skip: &HashSet<String>) -> Vec<PathBuf> {
+pub fn list_files(root: &Path, skip: &HashSet<String>) -> Vec<PathBuf> {
     let mut files = Vec::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(dir) = stack.pop() {
@@ -95,44 +95,17 @@ fn search_file(root: &Path, path: &Path, needle: &str, content: bool, max: u64) 
     hits
 }
 
-fn search_batch(root: &Path, batch: &[PathBuf], needle: &str, content: bool, max: u64) -> Vec<Hit> {
+pub fn search_batch(
+    root: &Path,
+    batch: &[PathBuf],
+    needle: &str,
+    content: bool,
+    max: u64,
+) -> Vec<Hit> {
     batch
         .par_iter()
         .flat_map_iter(|path| search_file(root, path, needle, content, max))
         .collect()
-}
-
-/// Au plus `limit` résultats. `cancel()` est consulté entre deux lots.
-#[pyfunction]
-#[pyo3(signature = (root, query, skip, limit, content, max_file, cancel=None))]
-#[allow(clippy::too_many_arguments)]
-pub fn search_tree(
-    py: Python<'_>,
-    root: PathBuf,
-    query: &str,
-    skip: Vec<String>,
-    limit: usize,
-    content: bool,
-    max_file: u64,
-    cancel: Option<Py<PyAny>>,
-) -> PyResult<Vec<Hit>> {
-    let needle = query.to_lowercase();
-    let skip: HashSet<String> = skip.into_iter().collect();
-    let files = py.detach(|| list_files(&root, &skip));
-    let mut hits = Vec::new();
-    for batch in files.chunks(BATCH) {
-        if hits.len() >= limit {
-            break;
-        }
-        if let Some(cancel) = &cancel {
-            if cancel.call0(py)?.is_truthy(py)? {
-                break;
-            }
-        }
-        hits.extend(py.detach(|| search_batch(&root, batch, &needle, content, max_file)));
-    }
-    hits.truncate(limit);
-    Ok(hits)
 }
 
 #[cfg(test)]

@@ -49,12 +49,11 @@ jobs:
         run: uv run --frozen --group native maturin develop --release --manifest-path native/Cargo.toml
 
       - name: Lint et tests Rust
-        working-directory: native
         run: |
-          export PYO3_PYTHON="$(cd .. && uv run --frozen python -c 'import sys; print(sys.executable)')"
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
+          export PYO3_PYTHON="$(uv run --frozen python -c 'import sys; print(sys.executable)')"
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
 
       - name: Lint (ruff)
         run: uv run --frozen ruff check voktora tests

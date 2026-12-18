@@ -115,10 +115,34 @@ def _split(cmd: str) -> list[str]:
     return shlex.split(cmd, posix=os.name != "nt")
 
 
+def current_branch(project_path: Path | str) -> str:
+    """Branche courante lue dans `.git/HEAD` (aucun processus) ; vide hors dépôt ou en « detached HEAD »."""
+    try:
+        head = (Path(project_path) / ".git" / "HEAD").read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+    return head[len("ref: refs/heads/"):] if head.startswith("ref: refs/heads/") else ""
+
+
+def preview(action: QuickAction, project_path: Path | str) -> tuple[str, str]:
+    """(ligne de commande telle qu'elle sera exécutée, problème éventuel) : pour le bouton « Tester »."""
+    problem = validate(action)
+    if problem:
+        return "", problem
+    argv = build_argv(action, project_path)
+    line = " ".join(shlex.quote(a) if os.name != "nt" else (f'"{a}"' if " " in a else a) for a in argv)
+    program = _split(action.cmd)[0]
+    if resolve_program(program) is None and not action.terminal:
+        return line, f"Programme introuvable : {program}"
+    return line, ""
+
+
 def build_argv(action: QuickAction, project_path: Path | str) -> list[str]:
-    """Arguments à exécuter. {path} / {name} remplacés APRÈS découpage (les espaces restent dans un seul argument)."""
+    """Arguments à exécuter. {path} / {name} / {branch} remplacés APRÈS découpage (les espaces restent dans un seul argument)."""
     path = str(project_path)
     values = {"{path}": path, "{name}": Path(path).name}
+    if "{branch}" in action.cmd:
+        values["{branch}"] = current_branch(path)
     argv = []
     for part in _split(action.cmd):
         for key, value in values.items():

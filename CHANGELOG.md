@@ -5,6 +5,27 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.2.0] — 2026-12-17
+
+### 🦀 Rust
+- **Espace de travail `crates/`** : `vk-fs` (tailles et occupation disque), `vk-hash` (SHA-256 / CRC32 par lots), `vk-search` (recherche de noms et de contenu). Logique pure, testable avec `cargo test -p …` sans Python ; `native/` ne garde que les liaisons PyO3 et la copie avec progression.
+- **Synchronisation** : les empreintes SHA-256 des fichiers à hacher sont calculées par lots en parallèle (hors mode économe), avec annulation et progression.
+- **Occupation disque** (`diskusage.dir_size`) calculée par la crate `vk-fs`.
+- Pool de threads partagé entre les appels ; mesures : parcours disque ×1,9 et SHA-256 +17 % sur un seul cœur (gain multicœur supérieur, non mesuré ici).
+
+### 🔒 Sécurité
+- **Profils d'exécution** : un profil reçu d'un autre appareil par la synchronisation, ou modifié ailleurs, n'est plus exécuté sans confirmation (commandes affichées). Les profils créés ici, et ceux déjà présents à la mise à jour, restent de confiance ; enregistrer un autre profil ne « blanchit » pas un profil suspect.
+
+### ✨ Nouveautés
+- **Mode sécurisé** : démarrage sans plugins, GPU ni image de démarrage, automatique après deux arrêts anormaux consécutifs ou sur demande (`--safe-mode`, `VOKTORA_SAFE_MODE=1`) ; un arrêt normal le désactive.
+- **Rapport de diagnostic** : bouton « Copier le rapport de diagnostic » (menu Diagnostic, qui s'ouvre désormais même sans problème) et `voktora --diagnostic-report`. Aucun secret, dossier personnel masqué.
+- **Actions rapides** : bouton « Tester » (commande exacte, chemin complet, programme trouvé ou non) et variable `{branch}`.
+- **Journal** : filtre, export en fichier texte, mémoire bornée (2 000 messages).
+
+### 🧰 Tests et CI
+- Test de lancement : le vrai `main.py` démarre hors-écran, affiche sa fenêtre et se ferme avec le code 0 (il a immédiatement détecté une erreur de ma part pendant le développement).
+- CI Rust sur tout l'espace de travail (`fmt`, `clippy`, `test --workspace`).
+
 ## [1.1.8] — 2026-12-16
 
 ### 🛠️ Corrections

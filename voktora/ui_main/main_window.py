@@ -1195,6 +1195,12 @@ class MainWindow(QMainWindow):
     def _load_plugins(self) -> None:
         if getattr(self, "_closing", False):      # fenêtre en cours de fermeture
             return
+        from core import safe_mode
+        if safe_mode.active():
+            self._log(f"🛟  Mode sécurisé ({safe_mode.reason()}) : plugins désactivés pour cette session. "
+                      "Fermez Voktora normalement pour revenir au démarrage habituel.")
+            self.setWindowTitle(f"{self.windowTitle()} — mode sécurisé")
+            return
         if core.get_app_config().get("plugins", {}).get("developer_mode"):
             from plugins import devtools
             devtools.enable(True)
@@ -1793,12 +1799,9 @@ class MainWindow(QMainWindow):
 
     def act_run_diagnostic(self):
         result = core.run_health_check()
-        if result.is_healthy:
-            QMessageBox.information(self, "Voktora — Diagnostic",
-                "✅  Aucun problème détecté.\nL'application et les données sont en bonne santé.")
-        else:
-            dlg = diagnostic_dialog.DiagnosticDialog(result, parent=self)
-            dlg.exec()
+        # La boîte s'ouvre toujours : elle porte aussi « Copier le rapport de diagnostic ».
+        diagnostic_dialog.DiagnosticDialog(result, parent=self).exec()
+        if not result.is_healthy:
             self._refresh_all()
 
     # ══════════════════════════════════════════════
