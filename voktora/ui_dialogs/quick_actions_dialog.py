@@ -50,7 +50,13 @@ class QuickActionEditDialog(QDialog):
         form.addRow("Icône :", self.btn_icon)
         form.addRow("", self.terminal)
 
-        hint = QLabel("{path} = dossier du projet, {name} = nom du projet. Aucun shell n'est utilisé.")
+        self.btn_test = QPushButton("Tester")
+        self.btn_test.setToolTip("Affiche la commande exacte (chemin complet du programme) et dit si le programme est trouvé.")
+        self.btn_test.clicked.connect(self._test)
+        form.addRow("", self.btn_test)
+
+        hint = QLabel("{path} = dossier du projet, {name} = nom du projet, {branch} = branche Git. "
+                      "Aucun shell n'est utilisé.")
         hint.setStyleSheet("color:#6c7086; font-size:11px;")
         hint.setWordWrap(True)
         self.error = QLabel("")
@@ -78,6 +84,18 @@ class QuickActionEditDialog(QDialog):
         if chosen:
             self._icon = chosen
             self._show_icon()
+
+    def _test(self) -> None:
+        sample = qa.QuickAction(self.name.text().strip() or "Test", self.cmd.text().strip(), self._icon,
+                                self.terminal.isChecked())
+        line, problem = qa.preview(sample, "/chemin/du/projet")
+        if problem and not line:
+            self.error.setText(problem)
+            return
+        self.error.setText(problem)
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.information(self, "Commande résolue",
+                                f"{line}\n\n" + (problem if problem else "Programme trouvé."))
 
     def _accept(self) -> None:
         self._result = qa.QuickAction(self.name.text().strip(), self.cmd.text().strip(), self._icon,

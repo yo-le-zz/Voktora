@@ -1,92 +1,78 @@
-//! Voktora — extension native optionnelle.
+//! Voktora — liaisons Python des crates Rust (`crates/`). Extension optionnelle.
 //!
 //! Chaque fonction a un équivalent en Python pur dans `voktora/core/native.py` (utilisé quand cette
 //! extension n'est pas installée) et doit rester **strictement équivalente** : mêmes résultats,
 //! mêmes règles pour les liens symboliques, annulation par la même voie.
 //!
 //! Fonctions exposées :
-//!   * `scan_tree(path)`                      -> (nb_fichiers, octets)       parcours parallèle
-//!   * `copy_tree(src, dst, callback, threads)` -> (nb_fichiers, octets) | None  copie parallèle
-//!   * `crc32_files(paths, threads)`          -> [crc32 | None, …]           hachage parallèle
-//!   * `search_tree(...)`                     -> [(chemin, ligne, texte)]    recherche parallèle
+//!   * `scan_tree(path)`                       -> (nb_fichiers, octets)        vk-fs
+//!   * `disk_usage(path)`                      -> (octets sur disque, fichiers) vk-fs
+//!   * `crc32_files(paths, threads)`           -> [crc32 | None, …]            vk-hash
+//!   * `sha256_files(paths, cancel, progress)` -> [sha256 hex | None, …]       vk-hash
+//!   * `search_tree(...)`                      -> [(chemin, ligne, texte)]     vk-search
+//!   * `copy_tree(src, dst, callback, threads)`-> (nb_fichiers, octets) | None copie parallèle (ici)
 //!
-//! Le GIL est relâché pendant tout le travail ; il n'est repris que pour appeler la fonction de
-//! progression (au plus ~20 fois par seconde).
-
-mod search;
+//! Le GIL est relâché pendant tout le travail ; il n'est repris que pour appeler les fonctions de
+//! progression ou d'annulation (au plus ~20 fois par seconde).
 
 use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use pyo3::exceptions::PyOSError;
+use std::collections::HashSet;
+
+use pyo3::exceptions::{PyInterruptedError, PyOSError};
 use pyo3::prelude::*;
 use rayon::prelude::*;
 
 const CHUNK: usize = 4 * 1024 * 1024;
 const PROGRESS_INTERVAL: Duration = Duration::from_millis(50);
 
-fn build_pool(threads: usize) -> PyResult<rayon::ThreadPool> {
-    let wanted = if threads == 0 {
+fn thread_count(threads: usize) -> usize {
+    if threads == 0 {
         std::thread::available_parallelism()
             .map(|n| n.get())
             .unwrap_or(2)
             .min(8)
     } else {
         threads
-    };
-    rayon::ThreadPoolBuilder::new()
-        .num_threads(wanted.max(1))
+    }
+}
+
+/// Pool partagé (créé une seule fois) pour le cas courant `threads == 0` ; pool dédié sinon.
+fn build_pool(threads: usize) -> PyResult<Arc<rayon::ThreadPool>> {
+    static SHARED: OnceLock<Arc<rayon::ThreadPool>> = OnceLock::new();
+    if threads == 0 {
+        if let Some(pool) = SHARED.get() {
+            return Ok(pool.clone());
+        }
+    }
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(thread_count(threads).max(1))
         .build()
-        .map_err(|e| PyOSError::new_err(format!("pool de threads : {e}")))
+        .map(Arc::new)
+        .map_err(|e| PyOSError::new_err(format!("pool de threads : {e}")))?;
+    if threads == 0 {
+        return Ok(SHARED.get_or_init(|| pool).clone());
+    }
+    Ok(pool)
 }
 
 // ─────────────────────────── scan_tree ───────────────────────────
 
-/// (fichiers, octets) d'un dossier, liens non suivis. Même règle que `archive._tree_size` :
-/// lien vers un dossier ignoré ; lien vers un fichier compté (taille 0) ; erreur → +1 fichier.
-fn scan_dir(dir: &Path) -> (u64, u64) {
-    let Ok(read) = fs::read_dir(dir) else {
-        return (0, 0);
-    };
-    let mut count = 0u64;
-    let mut bytes = 0u64;
-    let mut subdirs: Vec<PathBuf> = Vec::new();
-    for entry in read.flatten() {
-        let Ok(kind) = entry.file_type() else {
-            count += 1;
-            continue;
-        };
-        if kind.is_symlink() {
-            if !fs::metadata(entry.path())
-                .map(|m| m.is_dir())
-                .unwrap_or(false)
-            {
-                count += 1;
-            }
-        } else if kind.is_dir() {
-            subdirs.push(entry.path());
-        } else {
-            count += 1;
-            if let Ok(m) = entry.metadata() {
-                bytes += m.len();
-            }
-        }
-    }
-    let (c, b) = subdirs
-        .par_iter()
-        .map(|d| scan_dir(d))
-        .reduce(|| (0, 0), |a, b| (a.0 + b.0, a.1 + b.1));
-    (count + c, bytes + b)
-}
-
 #[pyfunction]
 fn scan_tree(py: Python<'_>, path: String) -> PyResult<(u64, u64)> {
     let pool = build_pool(0)?;
-    Ok(py.detach(|| pool.install(|| scan_dir(Path::new(&path)))))
+    Ok(py.detach(|| pool.install(|| vk_fs::scan_dir(Path::new(&path)))))
+}
+
+#[pyfunction]
+fn disk_usage(py: Python<'_>, path: String) -> PyResult<(u64, u64)> {
+    let pool = build_pool(0)?;
+    Ok(py.detach(|| pool.install(|| vk_fs::disk_usage(Path::new(&path)))))
 }
 
 // ─────────────────────────── copy_tree ───────────────────────────
@@ -299,25 +285,85 @@ fn copy_tree(
 
 // ─────────────────────────── crc32_files ───────────────────────────
 
-fn crc_of(path: &str) -> Option<u32> {
-    let mut file = File::open(path).ok()?;
-    let mut hasher = crc32fast::Hasher::new();
-    let mut buffer = vec![0u8; 1024 * 1024];
-    loop {
-        let read = file.read(&mut buffer).ok()?;
-        if read == 0 {
-            return Some(hasher.finalize());
-        }
-        hasher.update(&buffer[..read]);
-    }
-}
-
 /// CRC32 de chaque fichier (même valeur que `zlib.crc32`), None si illisible.
 #[pyfunction]
 #[pyo3(signature = (paths, threads=0))]
 fn crc32_files(py: Python<'_>, paths: Vec<String>, threads: usize) -> PyResult<Vec<Option<u32>>> {
     let pool = build_pool(threads)?;
-    Ok(py.detach(|| pool.install(|| paths.par_iter().map(|p| crc_of(p)).collect())))
+    Ok(py.detach(|| {
+        pool.install(|| {
+            paths
+                .par_iter()
+                .map(|p| vk_hash::crc32_file(Path::new(p)))
+                .collect()
+        })
+    }))
+}
+
+/// SHA-256 hexadécimal de chaque fichier (même valeur que `hashlib.sha256`), None si illisible.
+/// Travaille par lots ; `cancel()` (vrai = arrêter, lève InterruptedError) et `progress(faits, total)`
+/// sont appelés entre deux lots.
+#[pyfunction]
+#[pyo3(signature = (paths, cancel=None, progress=None, threads=0))]
+fn sha256_files(
+    py: Python<'_>,
+    paths: Vec<String>,
+    cancel: Option<Py<PyAny>>,
+    progress: Option<Py<PyAny>>,
+    threads: usize,
+) -> PyResult<Vec<Option<String>>> {
+    const LOT: usize = 32;
+    let pool = build_pool(threads)?;
+    let total = paths.len();
+    let mut out = Vec::with_capacity(total);
+    for lot in paths.chunks(LOT) {
+        if let Some(cancel) = &cancel {
+            if cancel.call0(py)?.is_truthy(py)? {
+                return Err(PyInterruptedError::new_err("annulé"));
+            }
+        }
+        out.extend(py.detach(|| pool.install(|| vk_hash::sha256_batch(lot))));
+        if let Some(progress) = &progress {
+            progress.call1(py, (out.len(), total))?;
+        }
+    }
+    Ok(out)
+}
+
+/// Au plus `limit` résultats. `cancel()` est consulté entre deux lots.
+#[pyfunction]
+#[pyo3(signature = (root, query, skip, limit, content, max_file, cancel=None))]
+#[allow(clippy::too_many_arguments)]
+fn search_tree(
+    py: Python<'_>,
+    root: PathBuf,
+    query: &str,
+    skip: Vec<String>,
+    limit: usize,
+    content: bool,
+    max_file: u64,
+    cancel: Option<Py<PyAny>>,
+) -> PyResult<Vec<vk_search::Hit>> {
+    let needle = query.to_lowercase();
+    let skip: HashSet<String> = skip.into_iter().collect();
+    let pool = build_pool(0)?;
+    let files = py.detach(|| vk_search::list_files(&root, &skip));
+    let mut hits = Vec::new();
+    for batch in files.chunks(vk_search::BATCH) {
+        if hits.len() >= limit {
+            break;
+        }
+        if let Some(cancel) = &cancel {
+            if cancel.call0(py)?.is_truthy(py)? {
+                break;
+            }
+        }
+        hits.extend(py.detach(|| {
+            pool.install(|| vk_search::search_batch(&root, batch, &needle, content, max_file))
+        }));
+    }
+    hits.truncate(limit);
+    Ok(hits)
 }
 
 #[pyfunction]
@@ -331,7 +377,9 @@ fn voktora_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(copy_tree, m)?)?;
     m.add_function(wrap_pyfunction!(crc32_files, m)?)?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
-    m.add_function(wrap_pyfunction!(search::search_tree, m)?)?;
+    m.add_function(wrap_pyfunction!(search_tree, m)?)?;
+    m.add_function(wrap_pyfunction!(disk_usage, m)?)?;
+    m.add_function(wrap_pyfunction!(sha256_files, m)?)?;
     Ok(())
 }
 
@@ -344,20 +392,6 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("sub")).unwrap();
         dir
-    }
-
-    #[test]
-    fn scan_counts_files_and_bytes() {
-        let dir = temp("scan");
-        fs::write(dir.join("a"), b"123").unwrap();
-        fs::write(dir.join("sub/b"), b"4567").unwrap();
-        assert_eq!(scan_dir(&dir), (2, 7));
-        fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn missing_folder_is_empty() {
-        assert_eq!(scan_dir(Path::new("/nonexistent-voktora")), (0, 0));
     }
 
     #[test]

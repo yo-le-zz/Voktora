@@ -25,6 +25,7 @@ from pathlib import Path, PurePosixPath
 from typing import NamedTuple, Protocol
 
 import diskusage
+from core import native
 
 from . import secure, transfer
 from .settings import SyncSettings
@@ -272,6 +273,8 @@ class LocalStore:
         cache = self._load_cache()
         touched: set[str] = set()
         result: dict[str, Entry] = {}
+        # Empreintes par lots, en parallèle (Rust) : seulement sans limitation de débit (mode économe = hachage lent voulu).
+        pending: list[tuple[str, str, os.stat_result]] | None = [] if native.sha256_available() and not self.throttle else None
         stack = [root]
         while stack:
             if cancel and cancel():
@@ -313,10 +316,19 @@ class LocalStore:
                         continue
                     tick(rel)
                     touched.add(entry.path)
+                    if pending is not None:
+                        known = self._cached_hash(entry.path, st, cache)
+                        if known is None:
+                            pending.append((rel, entry.path, st))
+                            continue
+                        result[rel] = Entry(known, st.st_size, st.st_mode & 0o111)
+                        continue
                     result[rel] = Entry(self._hash_file(Path(entry.path), st, cache, lambda r=rel: tick(r)),
                                         st.st_size, st.st_mode & 0o111)
                 except (OSError, ValueError):
                     continue
+        if pending:
+            self._hash_pending(pending, result, cache, cancel, tick)
         if not stat_only:
             self._prune_cache(str(root) + os.sep, touched)
             self._save_cache()
@@ -390,12 +402,33 @@ class LocalStore:
     def flush_cache(self) -> None:
         self._save_cache(force=True)
 
-    def _hash_file(self, path: Path, st: os.stat_result, cache: dict[str, list], beat=None) -> str:
-        key = str(path)
-        hit = cache.get(key)
+    @staticmethod
+    def _cached_hash(path: str, st: os.stat_result, cache: dict[str, list]) -> str | None:
+        hit = cache.get(path)
         # mtime trop récent : le fichier peut encore changer dans la même fraction de seconde → pas de cache
         if hit and hit[0] == st.st_size and hit[1] == st.st_mtime_ns and time.time_ns() - st.st_mtime_ns > 2_000_000_000:
             return hit[2]
+        return None
+
+    def _hash_pending(self, pending, result: dict[str, Entry], cache: dict[str, list], cancel, tick) -> None:
+        """Hache en parallèle les fichiers dont l'empreinte n'était pas en cache."""
+        def progress(done: int, total: int) -> None:
+            tick(f"empreintes {done}/{total}")
+
+        shas = native.sha256_files([path for _, path, _ in pending], cancel, progress)
+        with self._cache_lock:
+            for (rel, path, st), sha in zip(pending, shas, strict=True):
+                if sha is None:                              # illisible : ignoré, comme une erreur de lecture
+                    continue
+                cache[path] = [st.st_size, st.st_mtime_ns, sha]
+                result[rel] = Entry(sha, st.st_size, st.st_mode & 0o111)
+            self._cache_dirty = True
+
+    def _hash_file(self, path: Path, st: os.stat_result, cache: dict[str, list], beat=None) -> str:
+        key = str(path)
+        known = self._cached_hash(key, st, cache)
+        if known is not None:
+            return known
         digest = hashlib.sha256()
         with open(path, "rb") as handle:
             while chunk := handle.read(secure.CHUNK):

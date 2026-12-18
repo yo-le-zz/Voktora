@@ -1,0 +1,11 @@
+[package]
+name = "vk-fs"
+description = "Parcours de dossiers : nombre de fichiers, octets, occupation disque."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true

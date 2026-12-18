@@ -1,6 +1,43 @@
 {
  "versions": [
   {
+   "version": "1.2.0",
+   "date": "2026-12-17",
+   "sections": [
+    {
+     "title": "Rust",
+     "items": [
+      "**Espace de travail `crates/`** : `vk-fs` (tailles et occupation disque), `vk-hash` (SHA-256 / CRC32 par lots), `vk-search` (recherche de noms et de contenu). Logique pure, testable avec `cargo test -p …` sans Python ; `native/` ne garde que les liaisons PyO3 et la copie avec progression.",
+      "**Synchronisation** : les empreintes SHA-256 des fichiers à hacher sont calculées par lots en parallèle (hors mode économe), avec annulation et progression.",
+      "**Occupation disque** (`diskusage.dir_size`) calculée par la crate `vk-fs`.",
+      "Pool de threads partagé entre les appels ; mesures : parcours disque ×1,9 et SHA-256 +17 % sur un seul cœur (gain multicœur supérieur, non mesuré ici)."
+     ]
+    },
+    {
+     "title": "Sécurité",
+     "items": [
+      "**Profils d'exécution** : un profil reçu d'un autre appareil par la synchronisation, ou modifié ailleurs, n'est plus exécuté sans confirmation (commandes affichées). Les profils créés ici, et ceux déjà présents à la mise à jour, restent de confiance ; enregistrer un autre profil ne « blanchit » pas un profil suspect."
+     ]
+    },
+    {
+     "title": "Nouveautés",
+     "items": [
+      "**Mode sécurisé** : démarrage sans plugins, GPU ni image de démarrage, automatique après deux arrêts anormaux consécutifs ou sur demande (`--safe-mode`, `VOKTORA_SAFE_MODE=1`) ; un arrêt normal le désactive.",
+      "**Rapport de diagnostic** : bouton « Copier le rapport de diagnostic » (menu Diagnostic, qui s'ouvre désormais même sans problème) et `voktora --diagnostic-report`. Aucun secret, dossier personnel masqué.",
+      "**Actions rapides** : bouton « Tester » (commande exacte, chemin complet, programme trouvé ou non) et variable `{branch}`.",
+      "**Journal** : filtre, export en fichier texte, mémoire bornée (2 000 messages)."
+     ]
+    },
+    {
+     "title": "Tests et CI",
+     "items": [
+      "Test de lancement : le vrai `main.py` démarre hors-écran, affiche sa fenêtre et se ferme avec le code 0 (il a immédiatement détecté une erreur de ma part pendant le développement).",
+      "CI Rust sur tout l'espace de travail (`fmt`, `clippy`, `test --workspace`)."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.1.8",
    "date": "2026-12-16",
    "sections": [
@@ -419,44 +456,6 @@
     {
      "title": "API de plugins v3",
      "items": []
-    }
-   ]
-  },
-  {
-   "version": "1.0.7",
-   "date": "2026-11-07",
-   "sections": [
-    {
-     "title": "Synchronisation entre PC (priorité de cette version)",
-     "items": [
-      "**PC principal / secondaire** : le PC désigné « principal » a la priorité en cas de conflit.",
-      "**Uniquement sur le même réseau** (LAN privé ou Tailscale, adresses stables) ; rien ne sort vers Internet.",
-      "Synchronise les **réglages, actions rapides, catégories/statuts, métadonnées et fichiers des projets** (+ `.git` en bloc), les réglages des plugins ; jamais les jetons, le coffre, le compte GitHub ni les chemins locaux.",
-      "**Fusion intelligente à la GitHub** : fichier A modifié d'un côté et B de l'autre → les deux changements sont appliqués ; même fichier modifié aux deux endroits sans chevauchement → fusion 3 voies des lignes ; sinon le principal gagne et la version perdante est gardée (`….sync-conflict-…`).",
-      "**Premier échange différent → Voktora demande la source** (ce PC, l'autre, ou « le principal gagne »).",
-      "**Pourcentage de progression des deux PC** dans la barre d'état et dans la fenêtre de synchronisation.",
-      "**Coupure tolérée** : si un PC s'éteint ou quitte le réseau, tout s'arrête proprement et reprend tout seul.",
-      "**Sécurité** : appairage par code à usage unique (10 min), requêtes signées HMAC anti-rejeu, contenu chiffré AES-256-GCM, chemins validés (pas de traversée ni de lien symbolique), suppressions mises en corbeille 30 jours.",
-      "Beaucoup de réglages : catégories, projets concernés, motifs ignorés, taille max, git, suppressions, intervalle, politique du premier échange, port.",
-      "**Nouveau format de paquet Arch / Omarchy** (`.pkg.tar.zst`, `pacman -U`) en plus du `.deb` et du `.rpm` → le portable peut tourner sous n'importe quelle distribution. `PKGBUILD` de référence fourni."
-     ]
-    },
-    {
-     "title": "Plugins communautaires (forks + sous-modules)",
-     "items": [
-      "Un auteur fork Voktora, ajoute son plugin en **sous-module git épinglé sur un commit** ; si le code du sous-module change, **une nouvelle PR est obligatoire**, même après acceptation.",
-      "Verrou SHA-256 vérifié à chaque chargement, audit statique partagé (CI + application), imports/builtins gardés, liste de révocation, CI exécutant l'outil de la branche de base sur le code de la PR."
-     ]
-    },
-    {
-     "title": "Correctifs et nouveautés",
-     "items": [
-      "**Erreur SSL `CERTIFICATE_VERIFY_FAILED`** dans le marketplace de la version compilée corrigée (certificats système/certifi chargés au démarrage).",
-      "**Vault** : fenêtre de déverrouillage (au démarrage si besoin, depuis le vault, ou à la demande).",
-      "**Actions rapides** : celles ajoutées s'affichent, sont modifiables, avec sélecteur d'icônes.",
-      "**Snapshots v2** : vraies sauvegardes complètes (avec `.git`), versions, vérification d'intégrité, restauration, comparaison intelligente, barre de progression.",
-      "**Espace disque par projet** : détection des caches/compilations/dépendances, nettoyage par projet et « tout réinitialiser » avec double confirmation au-delà d'un seuil réglable."
-     ]
     }
    ]
   }

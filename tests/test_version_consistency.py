@@ -32,5 +32,8 @@ def test_packaging_files_use_the_same_version():
     version = core.APP_VERSION
     pkgbuild = (ROOT / "Installers" / "Arch installer" / "PKGBUILD").read_text(encoding="utf-8")
     assert f"pkgver={version}" in pkgbuild
-    for name in ("Cargo.toml", "pyproject.toml"):
-        assert f'version = "{version}"' in (ROOT / "native" / name).read_text(encoding="utf-8")
+    # Rust : une seule version, déclarée dans l'espace de travail (les crates et native/ en héritent).
+    assert f'version = "{version}"' in (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    assert f'version = "{version}"' in (ROOT / "native" / "pyproject.toml").read_text(encoding="utf-8")
+    for crate in ("native", "crates/vk-fs", "crates/vk-hash", "crates/vk-search"):
+        assert "version.workspace = true" in (ROOT / crate / "Cargo.toml").read_text(encoding="utf-8"), crate

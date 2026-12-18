@@ -40,12 +40,16 @@ class DiagnosticDialog(QDialog):
         color      = "#f38ba8" if has_errors else "#fab387"
         icon_str   = "⛔" if has_errors else "⚠"
 
-        title = QLabel(f"{icon_str}  Problèmes détectés au démarrage")
+        healthy = not result.issues
+        if healthy:
+            color, icon_str = "#a6e3a1", "✅"
+        title = QLabel(f"{icon_str}  " + ("Aucun problème détecté" if healthy else "Problèmes détectés au démarrage"))
         title.setStyleSheet(f"font-size: 17px; font-weight: 700; color: {color};")
         title.setAlignment(Qt.AlignCenter)
         layout.addWidget(title)
 
         sub = QLabel(
+            "L'application et les données sont en bonne santé." if healthy else
             "Voktora a détecté des anomalies. "
             "Cliquez sur « Réparer » pour tenter une correction automatique."
         )
@@ -116,9 +120,20 @@ class DiagnosticDialog(QDialog):
         btn_ignore = QPushButton("Ignorer et continuer")
         btn_ignore.setObjectName("subtle")
         btn_ignore.clicked.connect(self.accept)
+        btn_report = QPushButton("Copier le rapport de diagnostic")
+        btn_report.setObjectName("subtle")
+        btn_report.setToolTip("Versions et état de l'installation, sans aucun secret : à joindre à une demande d'aide.")
+        btn_report.clicked.connect(self._copy_report)
+        btns.addWidget(btn_report)
         btns.addStretch()
         btns.addWidget(btn_ignore)
         layout.addLayout(btns)
+
+    def _copy_report(self) -> None:
+        from core import report
+        from PySide6.QtWidgets import QApplication
+        QApplication.clipboard().setText(report.build_report())
+        self.sender().setText("Rapport copié ✓")
 
     def _run_fix(self, btn, lbl, issue):
         btn.setEnabled(False)

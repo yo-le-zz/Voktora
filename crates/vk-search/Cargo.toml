@@ -1,0 +1,11 @@
+[package]
+name = "vk-search"
+description = "Recherche parallèle de noms de fichiers et de contenu."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true

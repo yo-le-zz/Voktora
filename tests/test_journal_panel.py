@@ -58,3 +58,54 @@ def test_corrupted_saved_width_is_ignored(isolated_data_dir, junk):
     panel, splitter = _shown(1400)
     assert splitter.sizes()[1] >= JOURNAL_MIN_WIDTH
     panel.close()
+
+
+# ── filtre et export du journal ──────────────────────────────────────────────────────────────────────────────
+
+def _panel_with_logs(isolated_data_dir):
+    panel, _ = _shown()
+    for message in ("Clonage terminé", "<b>Erreur</b> : push refusé", "Sauvegarde créée", "Erreur réseau"):
+        panel.log(message)
+    return panel
+
+
+def test_log_filter_hides_non_matching_lines(isolated_data_dir):
+    panel = _panel_with_logs(isolated_data_dir)
+    assert "Clonage" in panel._log_area.toPlainText()
+    panel._log_filter.setText("erreur")
+    text = panel._log_area.toPlainText()
+    assert "Erreur" in text and "Clonage" not in text and "Sauvegarde" not in text
+    panel._log_filter.setText("")
+    assert "Clonage" in panel._log_area.toPlainText()
+    panel.close()
+
+
+def test_new_messages_respect_the_active_filter(isolated_data_dir):
+    panel = _panel_with_logs(isolated_data_dir)
+    panel._log_filter.setText("push")
+    panel.log("autre chose")
+    panel.log("push réussi")
+    assert panel._log_area.toPlainText().count("push") == 2 and "autre chose" not in panel._log_area.toPlainText()
+    panel.close()
+
+
+def test_export_writes_plain_filtered_text(isolated_data_dir, tmp_path):
+    panel = _panel_with_logs(isolated_data_dir)
+    panel._log_filter.setText("erreur")
+    out = tmp_path / "journal.txt"
+    assert panel.export_log(out) == 2
+    content = out.read_text(encoding="utf-8")
+    assert "<b>" not in content and "Erreur : push refusé" in content and "Clonage" not in content
+    assert panel.log_text(filtered=False).count("\n") == 4
+    panel.close()
+
+
+def test_log_memory_is_bounded(isolated_data_dir):
+    from ui_project_panel import LOG_MAX_ENTRIES
+    panel, _ = _shown()
+    for i in range(LOG_MAX_ENTRIES + 50):
+        panel.log(f"ligne {i}")
+    assert len(panel._log_entries) == LOG_MAX_ENTRIES and panel._log_entries[0][2] == "ligne 50"
+    panel._clear_log()
+    assert panel._log_entries == [] and panel._log_area.toPlainText() == ""
+    panel.close()

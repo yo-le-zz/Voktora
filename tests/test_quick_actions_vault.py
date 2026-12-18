@@ -198,3 +198,26 @@ class TestProgramLookup:
 
     def test_missing_project_folder_is_not_reported_as_missing_program(self, tmp_path):
         assert "Dossier du projet introuvable" in qa.launch(qa.QuickAction("X", "ls"), tmp_path / "absent")
+
+
+class TestPreviewAndBranch:
+    def test_branch_read_without_git_process(self, tmp_path):
+        (tmp_path / ".git").mkdir()
+        (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/feature/x\n")
+        assert qa.current_branch(tmp_path) == "feature/x"
+        (tmp_path / ".git" / "HEAD").write_text("0123456789abcdef\n")             # detached HEAD
+        assert qa.current_branch(tmp_path) == ""
+        assert qa.current_branch(tmp_path / "absent") == ""
+
+    def test_branch_placeholder(self, tmp_path):
+        (tmp_path / ".git").mkdir()
+        (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+        argv = qa.build_argv(qa.QuickAction("x", "echo {name} {branch}"), tmp_path)
+        assert argv[1:] == [tmp_path.name, "main"]
+
+    def test_preview_shows_resolved_command_or_problem(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
+        monkeypatch.setenv("PATH", str(tmp_path / "vide"))
+        line, problem = qa.preview(qa.QuickAction("x", "programme-inexistant {path}"), "/p")
+        assert "programme-inexistant /p" in line and "introuvable" in problem
+        assert qa.preview(qa.QuickAction("", "ls"), "/p") == ("", "Donnez un nom à l'action.")

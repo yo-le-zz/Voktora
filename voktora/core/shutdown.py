@@ -32,12 +32,18 @@ def is_enabled() -> bool:
     return _enabled
 
 
+def _hard_exit(code: int) -> None:
+    from . import safe_mode
+    safe_mode.mark_clean()                  # arrêt contrôlé (même par le garde-fou) : pas un plantage
+    os._exit(code)
+
+
 def arm(deadline: float = CLOSE_DEADLINE) -> None:
     """Appelé quand la fermeture est acceptée : garantit la fin du processus après `deadline` secondes."""
     global _watchdog
     if not _enabled or _watchdog is not None:
         return
-    _watchdog = threading.Timer(deadline, os._exit, args=(0,))
+    _watchdog = threading.Timer(deadline, _hard_exit, args=(0,))
     _watchdog.daemon = True
     _watchdog.start()
 
@@ -56,4 +62,4 @@ def finalize(code: int) -> None:
     for stream in (sys.stdout, sys.stderr):
         with contextlib.suppress(Exception):
             stream.flush()
-    os._exit(code)
+    _hard_exit(code)
