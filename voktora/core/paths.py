@@ -31,13 +31,28 @@ def get_app_dir() -> Path:
         return Path(__file__).resolve().parent.parent
 
 
-@functools.cache
-def get_data_dir() -> Path:
+def portable_requested() -> bool:
+    return os.environ.get("VOKTORA_PORTABLE") == "1" or (get_app_dir() / "portable.flag").exists()
+
+
+def _resolve_data_dir() -> Path:
     override = os.environ.get("VOKTORA_DATA_DIR")        # mode live (live.py) ou installation portable
     if override:
         d = Path(override)
         d.mkdir(parents=True, exist_ok=True)
         return d
+    # Mode portable : `portable.flag` à côté de l'exécutable, ou VOKTORA_PORTABLE=1 → données dans « data/ » à côté de
+    # l'exécutable (clé USB, dossier synchronisé…), même pour une installation système.
+    if portable_requested():
+        d = get_app_dir() / "data"
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            if os.access(d, os.W_OK):
+                return d
+        except OSError:
+            pass
+        print("Voktora : mode portable demandé mais le dossier de l'application n'est pas inscriptible ; "
+              "dossier de données habituel utilisé.", file=sys.stderr)
     # Sur Linux, si l'app est installée dans /opt ou /usr (non accessible en écriture),
     # on utilise le répertoire XDG standard : ~/.local/share/voktora/
     if constants.IS_LINUX:
@@ -53,6 +68,9 @@ def get_data_dir() -> Path:
     d = get_app_dir() / "data"
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+get_data_dir = functools.cache(_resolve_data_dir)
 
 
 @functools.cache

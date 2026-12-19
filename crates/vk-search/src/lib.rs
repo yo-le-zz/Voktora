@@ -55,43 +55,59 @@ fn read_small(path: &Path, max: u64) -> Option<Vec<u8>> {
     Some(data)
 }
 
-fn search_file(root: &Path, path: &Path, needle: &str, content: bool, max: u64) -> Vec<Hit> {
+/// Chemin relatif à `root`, avec des `/` quelle que soit la plateforme.
+pub fn relative_of(root: &Path, path: &Path) -> String {
     let relative = path.strip_prefix(root).unwrap_or(path).to_string_lossy();
-    let relative = if cfg!(windows) {
+    if cfg!(windows) {
         relative.replace('\\', "/")
     } else {
         relative.into_owned()
-    };
-    let mut hits = Vec::new();
-    let named = path
-        .file_name()
-        .is_some_and(|n| n.to_string_lossy().to_lowercase().contains(needle));
-    if named {
-        hits.push((relative.clone(), 0, String::new()));
     }
-    if !content {
-        return hits;
-    }
+}
+
+/// Le nom du fichier (sans son dossier) contient-il `needle` (déjà en minuscules) ?
+pub fn name_matches(path: &Path, needle: &str) -> bool {
+    path.file_name()
+        .is_some_and(|n| n.to_string_lossy().to_lowercase().contains(needle))
+}
+
+/// Un fichier contenant un octet nul dans ses premiers 4 Kio est considéré comme binaire.
+pub fn looks_binary(data: &[u8]) -> bool {
+    data.iter().take(4096).any(|&b| b == 0)
+}
+
+/// Lignes de contenu contenant `needle` (au plus `PER_FILE`) ; vide pour un fichier binaire, illisible ou trop gros.
+pub fn content_hits(path: &Path, relative: &str, needle: &str, max: u64) -> Vec<Hit> {
     let Some(data) = read_small(path, max) else {
-        return hits;
+        return Vec::new();
     };
-    if data.iter().take(4096).any(|&b| b == 0) {
-        return hits;
+    if looks_binary(&data) {
+        return Vec::new();
     }
-    let found = String::from_utf8_lossy(&data)
+    String::from_utf8_lossy(&data)
         .lines()
         .enumerate()
         .filter(|(_, line)| line.to_lowercase().contains(needle))
         .take(PER_FILE)
         .map(|(i, line)| {
             (
-                relative.clone(),
+                relative.to_string(),
                 i + 1,
                 line.trim().chars().take(TEXT_CHARS).collect(),
             )
         })
-        .collect::<Vec<Hit>>();
-    hits.extend(found);
+        .collect()
+}
+
+fn search_file(root: &Path, path: &Path, needle: &str, content: bool, max: u64) -> Vec<Hit> {
+    let relative = relative_of(root, path);
+    let mut hits = Vec::new();
+    if name_matches(path, needle) {
+        hits.push((relative.clone(), 0, String::new()));
+    }
+    if content {
+        hits.extend(content_hits(path, &relative, needle, max));
+    }
     hits
 }
 

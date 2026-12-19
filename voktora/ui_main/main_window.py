@@ -86,6 +86,8 @@ class MainWindow(QMainWindow):
         """`deferred` : la fenêtre est construite vide ; l'appelant l'affiche puis appelle `finish_startup()`."""
         super().__init__()
         self._started = False
+        self._watcher = None
+        self._watch_cooldown: dict[str, float] = {}
         self.setWindowTitle("Voktora — Project Manager")
         import live
         if live.active():
@@ -804,6 +806,28 @@ class MainWindow(QMainWindow):
         root_v.addWidget(self._sidebar_splitter)
         return sb
 
+    # ── Surveillance des projets (racine + .git) ──────────────────────────────
+
+    WATCH_COOLDOWN_MS = 2500        # temps pendant lequel un projet qu'on vient de rafraîchir n'est pas rafraîchi à nouveau
+
+    def _sync_watcher(self, paths: list[str]) -> None:
+        from core import watcher
+        if self._watcher is None:
+            self._watcher = watcher.ProjectWatcher(self)
+            self._watcher.changed.connect(self._on_project_changed)
+        self._watcher.set_projects(paths)
+
+    def _on_project_changed(self, path: str) -> None:
+        import time as _time
+        if getattr(self, "_closing", False):
+            return
+        now = _time.monotonic()
+        if now - self._watch_cooldown.get(path, 0.0) < self.WATCH_COOLDOWN_MS / 1000:
+            return                                   # probablement la conséquence de notre propre lecture Git
+        self._watch_cooldown[path] = now
+        if self._sel_path and str(self._sel_path) == path and self._right_stack.currentIndex() == 1:
+            self._project_panel.refresh_status()
+
     def _refresh_sidebar_stats(self) -> None:
         """Met à jour les compteurs de la zone stats de la sidebar."""
         try:
@@ -830,6 +854,7 @@ class MainWindow(QMainWindow):
         generation = self._stats_generation
         try:
             paths = [e["path"] for e in core.list_projects() if e.get("path")]
+            self._sync_watcher(paths)
         except Exception:
             paths = []
         if not paths:
@@ -1455,6 +1480,8 @@ class MainWindow(QMainWindow):
             return
         from core import shutdown
         self._closing = True                     # les rappels différés (plugins, diagnostic…) deviennent sans effet
+        if self._watcher is not None:
+            self._watcher.close()
         shutdown.arm()                           # filet de sécurité : le processus se termine toujours
         # Image et taille de fenêtre mémorisées seulement dans l'application réelle (pas dans les tests).
         real_app = shutdown.is_enabled()
@@ -1463,6 +1490,8 @@ class MainWindow(QMainWindow):
             from core import startup_cache
             geometry = bytes(self.saveGeometry().toBase64()).decode("ascii")
             state = {"geometry": geometry}
+            if hasattr(self, "_project_panel"):
+                state["tabs"] = self._project_panel.tab_memory()
             width = self._project_panel.journal_width() if hasattr(self, "_project_panel") else 0
             if width:
                 state["journal_width"] = width

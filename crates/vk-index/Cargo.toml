@@ -1,0 +1,13 @@
+[package]
+name = "vk-index"
+description = "Index de recherche persistant : noms de fichiers et filtres de trigrammes pour le contenu."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true
+crc32fast.workspace = true
+vk-search = { path = "../vk-search" }

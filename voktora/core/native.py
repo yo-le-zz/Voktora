@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import threading
 import zlib
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -209,3 +210,75 @@ def search_tree(root: Path | str, query: str, skip: set[str], limit: int, conten
     if _native is None or not hasattr(_native, "search_tree"):
         return None
     return _native.search_tree(os.fspath(root), query, sorted(skip), max(0, limit), content, max_file, cancel)
+
+
+def index_available() -> bool:
+    return _native is not None and hasattr(_native, "index_search")
+
+
+def _index_file(root: Path | str) -> Path:
+    from . import paths
+    # même nom que `vk_index::index_file_name` : CRC32 du chemin
+    name = f"{zlib.crc32(os.fspath(root).encode('utf-8', 'surrogateescape')):08x}.vkidx"
+    return paths.get_data_dir() / "cache" / "index" / name
+
+
+_building: set[str] = set()
+_building_lock = threading.Lock()
+
+
+def _build_in_background(root: str, index_path: Path, skip: set[str]) -> None:
+    with _building_lock:
+        if root in _building:
+            return
+        _building.add(root)
+
+    def work() -> None:
+        try:
+            _native.index_refresh(os.fspath(index_path), root, sorted(skip))
+        except Exception:                                  # noqa: BLE001 — sans index, on cherche simplement sans lui
+            pass
+        finally:
+            with _building_lock:
+                _building.discard(root)
+
+    threading.Thread(target=work, name="voktora-index", daemon=True).start()
+
+
+def index_ready(root: Path | str) -> bool:
+    return index_available() and _index_file(root).exists()
+
+
+def index_search(root: Path | str, query: str, skip: set[str], limit: int, content: bool, max_file: int,
+                 cancel: CancelCheck | None = None, wait_for_build: bool = True) -> list[tuple[str, int, str]] | None:
+    """Comme `search_tree`, avec un index persistant (filtres de trigrammes) : la recherche de contenu ne relit que les
+    fichiers qui peuvent correspondre. Résultat identique. None sans l'extension, ou — si `wait_for_build` est faux —
+    tant que l'index n'existe pas (sa construction démarre alors en arrière-plan) : l'appelant utilise `search_tree`."""
+    if not index_available():
+        return None
+    index_path = _index_file(root)
+    try:
+        index_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    except OSError:
+        return None
+    if not wait_for_build and not index_path.exists():
+        _build_in_background(os.fspath(root), index_path, skip)
+        return None
+    return _native.index_search(os.fspath(index_path), os.fspath(root), query, sorted(skip), max(0, limit), content,
+                                max_file, cancel)
+
+
+def watcher_available() -> bool:
+    return _native is not None and hasattr(_native, "Watcher")
+
+
+def make_watcher(paths: Sequence[Path | str], callback: Callable[[list[str]], None], debounce_ms: int = 400):
+    """Surveillance non récursive de dossiers ; `callback(dossiers)` est appelé depuis un thread, après `debounce_ms`
+    de calme. None sans l'extension (ou si un dossier est inaccessible)."""
+    if not watcher_available():
+        return None
+    try:
+        return _native.Watcher([os.fspath(p) for p in paths], callback, debounce_ms)
+    except OSError:
+        return None
+

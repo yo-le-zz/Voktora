@@ -83,6 +83,7 @@ def _btn(label: str, obj_name: str = "", tooltip: str = "") -> QPushButton:
 # ─────────────────────────────────────────────────────────────────────────────
 
 LOG_MAX_ENTRIES = 2000       # au-delà, les plus anciens messages sont oubliés (mémoire bornée)
+TAB_MEMORY_MAX = 200         # nombre de projets dont l'onglet actif est mémorisé
 JOURNAL_MIN_WIDTH = 180
 JOURNAL_DEFAULT_WIDTH = 360
 TABS_MIN_WIDTH = 320
@@ -141,6 +142,8 @@ class ProjectPanel(QWidget):
         splitter.handle(1).setCursor(Qt.SplitHCursor)
         splitter.handle(1).setToolTip("Glisser pour redimensionner le journal")
         self._journal_width_wanted = self._saved_journal_width()
+        self._tab_memory: dict[str, int] = self._saved_tabs()
+        self._tabs.currentChanged.connect(self._remember_tab)
 
         root.addWidget(splitter, stretch=1)
 
@@ -154,6 +157,33 @@ class ProjectPanel(QWidget):
         except Exception:                                    # noqa: BLE001 — jamais bloquant pour l'affichage
             return 0
         return value if type(value) is int and JOURNAL_MIN_WIDTH <= value <= 4000 else 0
+
+    @staticmethod
+    def _saved_tabs() -> dict[str, int]:
+        try:
+            from core import startup_cache
+            raw = startup_cache.read_state(core.get_data_dir()).get("tabs")
+        except Exception:                                    # noqa: BLE001
+            return {}
+        if not isinstance(raw, dict):
+            return {}
+        return {k: v for k, v in raw.items() if isinstance(k, str) and type(v) is int and 0 <= v < 50}
+
+    def _remember_tab(self, index: int) -> None:
+        path = getattr(self, "_path", None)
+        if path is not None and index >= 0:
+            self._tab_memory[str(path)] = index
+            while len(self._tab_memory) > TAB_MEMORY_MAX:          # les plus anciens sont oubliés
+                self._tab_memory.pop(next(iter(self._tab_memory)))
+
+    def tab_memory(self) -> dict[str, int]:
+        return dict(self._tab_memory)
+
+    def refresh_status(self) -> None:
+        """Rafraîchit l'en-tête et les détails (état Git…) du projet affiché, sans tout recharger."""
+        if getattr(self, "_path", None):
+            self._refresh_header()
+            self._refresh_details()
 
     def journal_width(self) -> int:
         return self._log.width() if self._log.isVisible() else 0
@@ -585,6 +615,11 @@ class ProjectPanel(QWidget):
         """
         self._path     = Path(path)
         self._on_action = on_action
+        wanted = self._tab_memory.get(str(self._path))          # même onglet qu'à la dernière visite de ce projet
+        if wanted is not None and 0 <= wanted < self._tabs.count():
+            self._tabs.blockSignals(True)
+            self._tabs.setCurrentIndex(wanted)
+            self._tabs.blockSignals(False)
 
         self._refresh_header()
         self._refresh_details()
