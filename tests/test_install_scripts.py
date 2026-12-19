@@ -1,4 +1,4 @@
-"""Scripts d'installation en une commande (1.2.0)."""
+"""Scripts d'installation en une commande (1.3.0)."""
 
 import os
 import subprocess
@@ -13,22 +13,22 @@ SH = ROOT / "Installers" / "install.sh"
 def run(tmp_path, ident, like="", os_name="Linux", arch="x86_64"):
     rel = tmp_path / "os-release"
     rel.write_text(f'ID={ident}\nID_LIKE="{like}"\n')
-    env = {**os.environ, "VOKTORA_OS_RELEASE": str(rel), "VOKTORA_VERSION": "1.2.0", "VOKTORA_DRY_RUN": "1",
+    env = {**os.environ, "VOKTORA_OS_RELEASE": str(rel), "VOKTORA_VERSION": "1.3.0", "VOKTORA_DRY_RUN": "1",
            "VOKTORA_FORCE_OS": os_name, "VOKTORA_FORCE_ARCH": arch}
     return subprocess.run(["sh", str(SH)], capture_output=True, text=True, env=env, check=False)
 
 
 @pytest.mark.parametrize("ident,like,asset,tool", [
-    ("ubuntu", "debian", "voktora_1.2.0_amd64.deb", "apt-get"),
-    ("fedora", "", "voktora-1.2.0-1.x86_64.rpm", "dnf"),
-    ("nobara", "fedora", "voktora-1.2.0-1.x86_64.rpm", "dnf"),
-    ("opensuse-tumbleweed", "suse", "voktora-1.2.0-1.x86_64.rpm", "zypper"),
-    ("endeavouros", "arch", "voktora-1.2.0-1-x86_64.pkg.tar.zst", "pacman"),
+    ("ubuntu", "debian", "voktora_1.3.0_amd64.deb", "apt-get"),
+    ("fedora", "", "voktora-1.3.0-1.x86_64.rpm", "dnf"),
+    ("nobara", "fedora", "voktora-1.3.0-1.x86_64.rpm", "dnf"),
+    ("opensuse-tumbleweed", "suse", "voktora-1.3.0-1.x86_64.rpm", "zypper"),
+    ("endeavouros", "arch", "voktora-1.3.0-1-x86_64.pkg.tar.zst", "pacman"),
 ])
 def test_linux_distribution_detected(tmp_path, ident, like, asset, tool):
     r = run(tmp_path, ident, like)
     assert r.returncode == 0, r.stderr
-    assert f"asset={asset}" in r.stdout and tool in r.stdout and f"/download/v1.2.0/{asset}" in r.stdout
+    assert f"asset={asset}" in r.stdout and tool in r.stdout and f"/download/v1.3.0/{asset}" in r.stdout
 
 
 def test_unknown_distro_and_arch_refused(tmp_path):
@@ -38,13 +38,13 @@ def test_unknown_distro_and_arch_refused(tmp_path):
 
 def test_macos_dmg(tmp_path):
     r = run(tmp_path, "x", os_name="Darwin")
-    assert r.returncode == 0 and "Voktora_1.2.0_x86_64.dmg" in r.stdout
+    assert r.returncode == 0 and "Voktora_1.3.0_x86_64.dmg" in r.stdout
 
 
 @pytest.mark.parametrize("arch,expected", [("arm64", "arm64"), ("aarch64", "arm64"), ("x86_64", "x86_64")])
 def test_macos_dmg_follows_architecture(tmp_path, arch, expected):
     r = run(tmp_path, "x", os_name="Darwin", arch=arch)
-    assert r.returncode == 0 and f"Voktora_1.2.0_{expected}.dmg" in r.stdout
+    assert r.returncode == 0 and f"Voktora_1.3.0_{expected}.dmg" in r.stdout
 
 
 def test_scripts_verify_sha_and_site_copies_in_sync():

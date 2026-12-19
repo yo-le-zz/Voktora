@@ -1,0 +1,11 @@
+[package]
+name = "vk-watch"
+description = "Surveillance de dossiers (inotify, FSEvents, ReadDirectoryChangesW) avec regroupement des événements."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+notify = { version = "8", default-features = false, features = ["macos_fsevent"] }

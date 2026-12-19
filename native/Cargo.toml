@@ -17,3 +17,5 @@ rayon.workspace = true
 vk-fs = { path = "../crates/vk-fs" }
 vk-hash = { path = "../crates/vk-hash" }
 vk-search = { path = "../crates/vk-search" }
+vk-index = { path = "../crates/vk-index" }
+vk-watch = { path = "../crates/vk-watch" }

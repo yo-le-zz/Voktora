@@ -224,8 +224,13 @@ def search(query: str, projects: Iterable[tuple[str, str]] | None = None, limit:
 def _name_search(name: str, root: Path, low: str, room: int, cancel, names_only: bool = False,
                  content: bool = False, query: str = "") -> list[Hit]:
     out: list[Hit] = []
-    found = native.search_tree(root, query or low, SKIP_DIRS, room, content and not names_only,
-                               MAX_SEARCH_FILE, cancel)
+    deep = content and not names_only
+    found = None
+    if deep:                         # contenu : l'index persistant évite de relire les fichiers qui ne peuvent pas correspondre
+        found = native.index_search(root, query or low, SKIP_DIRS, room, True, MAX_SEARCH_FILE, cancel,
+                                    wait_for_build=False)
+    if found is None:
+        found = native.search_tree(root, query or low, SKIP_DIRS, room, deep, MAX_SEARCH_FILE, cancel)
     if found is not None:
         for rel, line, text in found:
             out.append(Hit(name, rel, "contenu", line, text) if line else Hit(name, rel, "fichier"))

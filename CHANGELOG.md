@@ -5,6 +5,20 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.3.0] — 2026-12-18
+
+### 🦀 Rust
+- **`vk-index` — index de recherche persistant** : chaque fichier texte reçoit un filtre de Bloom de trigrammes (de 32 octets à 4 Kio selon sa taille). La recherche de contenu ne relit que les fichiers dont le filtre peut correspondre, puis **vérifie chaque candidat** : le résultat est identique à une recherche complète (testé). Mise à jour incrémentale, fichier protégé par CRC32 et écrit de façon atomique, reconstruction automatique s'il est illisible. Sur 6 000 fichiers (151 Mo, cache disque chaud) : 223 → 34 ms ; l'index pèse environ 16 % du contenu. Sa construction (quelques secondes) se fait en arrière-plan : la première recherche utilise le balayage complet.
+- **`vk-watch` — surveillance de fichiers** : la racine de chaque projet et son dossier `.git` (non récursif, donc 2 surveillances par projet), événements regroupés, fichiers `*.lock` et simples lectures ignorés pour éviter toute boucle. Le panneau du projet affiché se rafraîchit seul après un commit, un changement de branche ou un ajout de fichier à la racine (`VOKTORA_NO_WATCH=1` pour désactiver).
+
+### ✨ Nouveautés
+- **Mode portable** : un fichier `portable.flag` à côté de l'exécutable, ou `VOKTORA_PORTABLE=1`, place les données dans `data/` à côté de l'application (clé USB, dossier partagé), même pour une installation système.
+- **Onglet actif mémorisé par projet** (200 projets).
+
+### 🧰 Tests
+- Test de charge : 500 projets, démarrage et fermeture du vrai programme.
+- 13 tests Rust pour les deux nouvelles crates, plus les tests de parité Python.
+
 ## [1.2.0] — 2026-12-17
 
 ### 🦀 Rust

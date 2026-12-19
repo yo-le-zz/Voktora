@@ -10,6 +10,8 @@
 //!   * `crc32_files(paths, threads)`           -> [crc32 | None, …]            vk-hash
 //!   * `sha256_files(paths, cancel, progress)` -> [sha256 hex | None, …]       vk-hash
 //!   * `search_tree(...)`                      -> [(chemin, ligne, texte)]     vk-search
+//!   * `index_search(...)`                     -> [(chemin, ligne, texte)]     vk-index (index persistant)
+//!   * `Watcher(paths, callback, debounce_ms)` -> surveillance de dossiers      vk-watch
 //!   * `copy_tree(src, dst, callback, threads)`-> (nb_fichiers, octets) | None copie parallèle (ici)
 //!
 //! Le GIL est relâché pendant tout le travail ; il n'est repris que pour appeler les fonctions de
@@ -366,6 +368,126 @@ fn search_tree(
     Ok(hits)
 }
 
+/// Recherche avec index persistant : met l'index à jour (seuls les fichiers modifiés sont relus), l'enregistre s'il a
+/// changé, puis ne relit que les fichiers dont le filtre de trigrammes peut correspondre. Résultat identique à
+/// `search_tree`. Un index illisible ou d'un autre dossier est reconstruit.
+#[pyfunction]
+#[pyo3(signature = (index_path, root, query, skip, limit, content, max_file, cancel=None))]
+#[allow(clippy::too_many_arguments)]
+fn index_search(
+    py: Python<'_>,
+    index_path: PathBuf,
+    root: PathBuf,
+    query: &str,
+    skip: Vec<String>,
+    limit: usize,
+    content: bool,
+    max_file: u64,
+    cancel: Option<Py<PyAny>>,
+) -> PyResult<Vec<vk_search::Hit>> {
+    let needle = query.to_lowercase();
+    let skip: HashSet<String> = skip.into_iter().collect();
+    let pool = build_pool(0)?;
+    let mut index = vk_index::Index::load(&index_path, &root, &skip)
+        .unwrap_or_else(|| vk_index::Index::empty(&root, &skip));
+    let stats = py.detach(|| pool.install(|| index.refresh(&root, &skip)));
+    if stats.changed() {
+        let _ = py.detach(|| index.save(&index_path)); // un disque en lecture seule ne doit pas empêcher de chercher
+    }
+    let mut hits = Vec::new();
+    let mut start = 0;
+    while start < index.len() && hits.len() < limit {
+        if let Some(cancel) = &cancel {
+            if cancel.call0(py)?.is_truthy(py)? {
+                break;
+            }
+        }
+        let end = start + vk_index::BATCH;
+        hits.extend(py.detach(|| {
+            pool.install(|| index.query_range(&root, start..end, &needle, content, max_file))
+        }));
+        start = end;
+    }
+    hits.truncate(limit);
+    Ok(hits)
+}
+
+/// Construit ou met à jour l'index d'un dossier sans rien chercher (pour le faire en arrière-plan).
+/// Renvoie le nombre de fichiers indexés.
+#[pyfunction]
+fn index_refresh(
+    py: Python<'_>,
+    index_path: PathBuf,
+    root: PathBuf,
+    skip: Vec<String>,
+) -> PyResult<usize> {
+    let skip: HashSet<String> = skip.into_iter().collect();
+    let pool = build_pool(0)?;
+    let mut index = vk_index::Index::load(&index_path, &root, &skip)
+        .unwrap_or_else(|| vk_index::Index::empty(&root, &skip));
+    let stats = py.detach(|| pool.install(|| index.refresh(&root, &skip)));
+    if stats.changed() {
+        py.detach(|| index.save(&index_path))
+            .map_err(|e| PyOSError::new_err(format!("index : {e}")))?;
+    }
+    Ok(index.len())
+}
+
+/// Surveillance de dossiers (non récursive) : `callback(liste_de_dossiers)` après `debounce_ms` de calme.
+#[pyclass]
+struct Watcher {
+    handle: Option<vk_watch::WatchHandle>,
+}
+
+#[pymethods]
+impl Watcher {
+    #[new]
+    #[pyo3(signature = (paths, callback, debounce_ms=400))]
+    fn new(paths: Vec<PathBuf>, callback: Py<PyAny>, debounce_ms: u64) -> PyResult<Self> {
+        let handle = vk_watch::watch(
+            &paths,
+            std::time::Duration::from_millis(debounce_ms),
+            move |changed| {
+                Python::attach(|py| {
+                    let names: Vec<String> = changed
+                        .iter()
+                        .map(|p| p.to_string_lossy().into_owned())
+                        .collect();
+                    if let Err(err) = callback.call1(py, (names,)) {
+                        err.print(py);
+                    }
+                });
+            },
+        )
+        .map_err(|e| PyOSError::new_err(e.to_string()))?;
+        Ok(Watcher {
+            handle: Some(handle),
+        })
+    }
+
+    fn add(&self, path: PathBuf) -> PyResult<()> {
+        match &self.handle {
+            Some(handle) => handle
+                .add(&path)
+                .map_err(|e| PyOSError::new_err(e.to_string())),
+            None => Ok(()),
+        }
+    }
+
+    fn remove(&self, path: PathBuf) {
+        if let Some(handle) = &self.handle {
+            handle.remove(&path);
+        }
+    }
+
+    /// Arrête la surveillance (le GIL est relâché pendant l'attente du thread).
+    fn close(&mut self, py: Python<'_>) {
+        if let Some(mut handle) = self.handle.take() {
+            py.detach(move || handle.close());
+        }
+    }
+}
+
 #[pyfunction]
 fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
@@ -380,6 +502,9 @@ fn voktora_native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(search_tree, m)?)?;
     m.add_function(wrap_pyfunction!(disk_usage, m)?)?;
     m.add_function(wrap_pyfunction!(sha256_files, m)?)?;
+    m.add_function(wrap_pyfunction!(index_search, m)?)?;
+    m.add_function(wrap_pyfunction!(index_refresh, m)?)?;
+    m.add_class::<Watcher>()?;
     Ok(())
 }
 
