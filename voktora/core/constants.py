@@ -24,7 +24,7 @@ Windows + Linux compatible
 # ──────────────────────────────────────────────
 
 APP_NAME              = "Voktora"
-APP_VERSION           = "1.3.0"
+APP_VERSION           = "1.4.0"
 CONTAINER_NAME        = "Voktora"
 PROJECTS_DIR          = "Projects"
 PROJECT_BUILDER       = r"D:\my programme\Project_builder\ProjectsBuilder.exe"

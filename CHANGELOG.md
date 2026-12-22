@@ -5,6 +5,32 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.4.0] — 2026-12-19
+
+### 🔐 Partage chiffré entre utilisateurs (nouveau, `doc/P2P.md`)
+- **Identité à clé publique** (Ed25519) : chaîne `voktora-id1:…` à échanger, **nombre de sécurité** de 30 chiffres à comparer.
+- **Canal chiffré de bout en bout** : poignée de main authentifiée mutuellement avec confidentialité persistante (X25519 +
+  signatures), puis AES-256-GCM avec compteurs (aucun rejeu, réordonnancement ni modification). Seuls vos contacts peuvent se connecter.
+  *Primitives standard, protocole non audité par un tiers.*
+- **Discussion** chiffrée, uniquement quand les deux sont connectés (rien n'est mis en attente).
+- **Synchronisation d'un projet**, sur demande ou automatique : **sauvegarde avant toute modification** (la précédente est écrasée,
+  sauf synchronisation inachevée), fichiers temporaires vérifiés puis remplacés un à un, journal et **reprise**, signalement
+  « INCOMPLÈTE » (liste, journal, fenêtre au démarrage), **retour arrière** en un clic, confirmation du plan avant de commencer,
+  fichiers modifiés pendant la synchronisation jamais écrasés, suppressions massives confirmées, espace disque vérifié.
+- **7 stratégies de conflit**, personnelles à chaque côté : demander, garder le mien, prendre le leur, la plus récente,
+  garder les deux, fusionner (texte, 3 voies), ne pas toucher.
+- Défenses contre un pair malveillant : chemins validés (`..`, absolus, `.git/hooks`, liens symboliques refusés), tailles bornées, contenu vérifié par SHA-256.
+
+### 🧩 Plugins WebAssembly (socle, `doc/WASM_PLUGINS.md`)
+- Nouvel hôte `lang: "wasm"` (moteur `wasmtime`, groupe optionnel `wasm`) : mémoire plafonnée, carburant et délai par appel,
+  aucun accès disque/réseau/processus par défaut, dossiers accordables explicitement (`sandbox.fs`), imports contrôlés ; toute
+  action sur Voktora passe par le pont existant, donc par les mêmes permissions.
+- **Suite prévue en 1.5** : les trois langages (modèles et SDK), permissions plus fines, empaquetage, marketplace.
+
+### 🛠️ CI
+- Le job `smoke` échouait depuis l'espace de travail Rust (`version.workspace = true` dans `native/`) : il vérifie désormais la
+  version dans le `Cargo.toml` racine et dans chaque crate.
+
 ## [1.3.0] — 2026-12-18
 
 ### 🦀 Rust

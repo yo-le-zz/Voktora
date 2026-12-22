@@ -861,6 +861,10 @@ def _validate_requirements(info: PluginInfo) -> str:
         return "plugin.json : « requires » exige la permission « libs »."
     if info.lang == "rust" and "native" not in info.permissions:
         return "Plugin Rust : la permission « native » doit être déclarée (code natif, sans bac à sable)."
+    if info.lang == "wasm":
+        from . import wasm_host
+        if not wasm_host.available():
+            return "Plugin WebAssembly : le moteur (wasmtime) n'est pas installé dans cette version de Voktora."
     return ""
 
 
@@ -912,12 +916,15 @@ def _load_into(info: PluginInfo) -> None:
             _prepare_async(info, lambda out: rust_host.build(info, out), "Compilation du plugin Rust")
             return
     try:
-        if info.lang in ("js", "rust"):
+        if info.lang in ("js", "rust", "wasm"):
             api = PluginAPI(info)
             with pylibs.scope(info.id):
                 if info.lang == "js":
                     from . import js_host
                     js_host.load(info, api)
+                elif info.lang == "wasm":
+                    from . import wasm_host
+                    wasm_host.load(info, api)
                 else:
                     from . import rust_host
                     rust_host.load(info, api)

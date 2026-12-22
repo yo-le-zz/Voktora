@@ -1,7 +1,7 @@
 # Voktora — installation Windows en UNE commande (PowerShell). NON TESTÉ sous Windows.
 #   irm https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/install.ps1 | iex
 # Télécharge le .msi de la dernière release, VÉRIFIE son empreinte SHA-256 (SHA256SUMS de la release), puis l'installe.
-# Variable : $env:VOKTORA_VERSION = '1.3.0' (défaut : dernière release).
+# Variable : $env:VOKTORA_VERSION = '1.4.0' (défaut : dernière release).
 $ErrorActionPreference = 'Stop'
 $repo = 'yo-le-zz/Voktora'
 $ver = $env:VOKTORA_VERSION

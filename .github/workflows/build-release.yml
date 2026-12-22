@@ -40,7 +40,7 @@ jobs:
             libopengl0 libxcb-cursor0
 
       - name: Installer les dépendances (uv.lock)
-        run: uv sync --frozen --group native
+        run: uv sync --frozen --group native --group wasm
 
       # Extension Rust optionnelle (voktora_native) : testée avec ET sans.
       - uses: dtolnay/rust-toolchain@stable
