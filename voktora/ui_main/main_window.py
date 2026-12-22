@@ -137,6 +137,9 @@ class MainWindow(QMainWindow):
         self._started = True
         self._refresh_all()
         QTimer.singleShot(0, self._load_plugins)
+        from core import shutdown
+        if shutdown.is_enabled():                       # application réelle seulement (pas dans les tests)
+            QTimer.singleShot(400, self._start_p2p)
 
         # Fin de l'ancienne séparation Instances / Intents (1.0.5) : avant tout le reste,
         # car la migration peut changer les chemins des projets.
@@ -516,6 +519,9 @@ class MainWindow(QMainWindow):
         act_sync = QAction("🔄 Synchronisation entre PC...", self)
         act_sync.triggered.connect(self.act_sync)
         menu_tools.addAction(act_sync)
+        act_p2p = QAction("🔐 Partage chiffré entre utilisateurs…", self)
+        act_p2p.triggered.connect(self.act_p2p)
+        menu_tools.addAction(act_p2p)
         act_ai = QAction("💬 Assistant IA…", self)
         import shortcuts as _sc
         _sc.register("ai_chat", act_ai)
@@ -827,6 +833,42 @@ class MainWindow(QMainWindow):
         self._watch_cooldown[path] = now
         if self._sel_path and str(self._sel_path) == path and self._right_stack.currentIndex() == 1:
             self._project_panel.refresh_status()
+
+    # ── Partage chiffré entre utilisateurs (p2p) ──────────────────────────────
+
+    def _p2p_bridge(self):
+        if getattr(self, "_p2p", None) is None:
+            from ui_main.p2p_bridge import P2PBridge
+            self._p2p = P2PBridge(self)
+            self._p2p.notice.connect(lambda text: self._log(f"🔐 {text}"))
+        return self._p2p
+
+    def _start_p2p(self) -> None:
+        """Au démarrage : écoute si elle est activée, et signale toute synchronisation restée incomplète."""
+        from core import safe_mode
+        if safe_mode.active() or getattr(self, "_closing", False):
+            return
+        try:
+            bridge = self._p2p_bridge()
+            if bridge.store.settings()["enabled"]:
+                bridge.start()
+            broken = bridge.service.incomplete_shares()
+        except Exception as exc:                                  # noqa: BLE001 — le P2P ne doit jamais empêcher de démarrer
+            self._log(f"🔐 Partage chiffré indisponible : {exc}")
+            return
+        if broken:
+            names = ", ".join(f"« {s.name} »" for s in broken)
+            self._log(f"⚠ Synchronisation chiffrée INCOMPLÈTE : {names}. Ouvrez Outils → Partage chiffré pour reprendre ou restaurer.")
+            QTimer.singleShot(1200, lambda: QMessageBox.warning(
+                self, "Synchronisation non terminée",
+                f"La dernière synchronisation de {names} n'a pas fini : le projet peut être dans un état mixte.\n\n"
+                "Ouvrez Outils → Partage chiffré entre utilisateurs pour la reprendre (quand le contact est en ligne) "
+                "ou pour restaurer la sauvegarde d'avant."))
+
+    def act_p2p(self) -> None:
+        from ui_dialogs.p2p_dialog import P2PDialog
+        dialog = P2PDialog(self._p2p_bridge(), self)
+        dialog.exec()
 
     def _refresh_sidebar_stats(self) -> None:
         """Met à jour les compteurs de la zone stats de la sidebar."""
@@ -1482,6 +1524,8 @@ class MainWindow(QMainWindow):
         self._closing = True                     # les rappels différés (plugins, diagnostic…) deviennent sans effet
         if self._watcher is not None:
             self._watcher.close()
+        if getattr(self, "_p2p", None) is not None:
+            self._p2p.stop()
         shutdown.arm()                           # filet de sécurité : le processus se termine toujours
         # Image et taille de fenêtre mémorisées seulement dans l'application réelle (pas dans les tests).
         real_app = shutdown.is_enabled()

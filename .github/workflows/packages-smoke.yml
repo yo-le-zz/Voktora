@@ -4,7 +4,7 @@ name: Packages smoke test
 # syntaxe des scripts, version identique partout. Les vrais builds restent dans build-release.yml.
 on:
   pull_request:
-    paths: ["Installers/**", "pyproject.toml", "native/**", "voktora/version.txt"]
+    paths: ["Installers/**", "pyproject.toml", "Cargo.toml", "Cargo.lock", "native/**", "crates/**", "voktora/version.txt"]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,12 @@ jobs:
         run: |
           v=$(tr -d 'v\n' < voktora/version.txt)
           grep -q "^version = \"$v\"" pyproject.toml
-          grep -q "^version = \"$v\"" native/Cargo.toml
+          # Rust : la version est déclarée une seule fois, dans l'espace de travail ; chaque crate en hérite.
+          grep -q "^version = \"$v\"" Cargo.toml
+          grep -q "^version = \"$v\"" native/pyproject.toml
+          for crate in native crates/*; do
+            grep -q "^version.workspace = true" "$crate/Cargo.toml" || { echo "$crate ne suit pas la version de l'espace de travail"; exit 1; }
+          done
           grep -q "^pkgver=$v" "Installers/Arch installer/PKGBUILD"
           echo "OK : $v"
       - name: PKGBUILD valide (makepkg --printsrcinfo)
