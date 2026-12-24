@@ -901,6 +901,21 @@ def _install_libs_async(info: PluginInfo) -> None:
                    "Installation des bibliothèques Python du plugin")
 
 
+def _needs_engine(info: PluginInfo) -> bool:
+    """Première compilation d'un moteur JavaScript/Python (plusieurs secondes) : jamais sur le fil graphique."""
+    if _ui_host is None:
+        return False
+    from . import manifest, wasm_host, wasm_runtimes
+    try:
+        runtime = manifest.load(info.path).runtime
+    except manifest.ManifestError:
+        return False                                       # l'erreur sera affichée par le chargement
+    if runtime == "module" or wasm_host.is_warm(runtime) or not wasm_runtimes.engine_path(runtime).is_file():
+        return False
+    _prepare_async(info, lambda out: wasm_host.warm(runtime), "Préparation du moteur du plugin")
+    return True
+
+
 def _load_into(info: PluginInfo) -> None:
     info.error = ""
     problem = _validate_requirements(info)
@@ -915,7 +930,13 @@ def _load_into(info: PluginInfo) -> None:
         if not rust_host.is_built(info):
             _prepare_async(info, lambda out: rust_host.build(info, out), "Compilation du plugin Rust")
             return
+    if info.lang == "wasm" and _needs_engine(info):
+        return                                             # moteur préparé en arrière-plan, puis rechargement
     try:
+        if info.lang == "wasm" and info.origin == "market":
+            _check_trust(info)                             # fichiers, analyse et retrait revérifiés avant exécution
+            if info.error:
+                return
         if info.lang in ("js", "rust", "wasm"):
             api = PluginAPI(info)
             with pylibs.scope(info.id):

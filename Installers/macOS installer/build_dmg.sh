@@ -36,6 +36,7 @@ APP="$(find "$DIST/nuitka_out" -maxdepth 1 -name '*.app' | head -n1)"
 BIN="$APP/Contents/MacOS"
 cp -r "$ROOT/voktora/themes" "$BIN/themes"; cp -r "$ROOT/assets" "$BIN/assets"
 cp "$ROOT/voktora/version.txt" "$BIN/version.txt"; cp "$ROOT/voktora/trusted_keys.json" "$BIN/trusted_keys.json"
+"${UV[@]}" python "$ROOT/tools/bundle_wasm.py" "$BIN"   # avant la signature de l'application
 
 # Les fichiers ajoutés invalident la signature ad hoc : sans re-signature, Apple Silicon refuse de lancer l'application.
 codesign --force --deep --sign - "$APP"

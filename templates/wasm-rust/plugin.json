@@ -1,0 +1,9 @@
+{
+  "id": "mon-plugin",
+  "name": "Mon plugin",
+  "version": "1.0.0",
+  "author": "moi",
+  "lang": "wasm",
+  "entry": "plugin.wasm",
+  "permissions": ["ui"]
+}

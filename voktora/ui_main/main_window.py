@@ -125,6 +125,9 @@ class MainWindow(QMainWindow):
         # Plugins : chargés juste après l'affichage de la fenêtre (ne retardent pas le démarrage).
         self._ui_host = UIHost(self)
         plugins.set_ui_host(self._ui_host)
+        from ui_main.wasm_ask import WasmAsk
+        self._wasm_ask = WasmAsk(self)
+        self._wasm_ask.install()
         self._browser.extra_actions = self._ui_host.context_actions
 
         if not deferred:
@@ -1555,6 +1558,7 @@ class MainWindow(QMainWindow):
             plugins.fire_hook("on_quit", log_cb=None)
         if plugins.get_ui_host() is getattr(self, "_ui_host", None):
             plugins.set_ui_host(None)            # pas de référence à une fenêtre fermée
+        self._wasm_ask.uninstall()
         super().closeEvent(event)
 
     def _show_welcome(self) -> None:

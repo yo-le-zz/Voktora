@@ -5,6 +5,22 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.5.0] — 2026-12-24
+
+### 🧩 Plugins WebAssembly complets (`doc/WASM_PLUGINS.md`)
+- **Trois langages** : Rust (SDK `crates/voktora-plugin`), JavaScript (QuickJS-NG) et Python (CPython 3.14) dans le même bac à sable ;
+  modèles (`tools/plugin_tool.py new <id> --lang wasm-rust|wasm-js|wasm-python`) et commande `voktora plugin build <dossier>`.
+- **Permissions fines** : hôtes réseau autorisés, fichiers du projet par motif et par mode avec confirmation, quotas,
+  permissions optionnelles demandées à l'exécution.
+- **Marketplace et interface** : droits affichés avant installation, journal, consommation, bouton « Arrêter », signature Ed25519
+  des plugins (obligatoire avec le réglage `plugins.require_signed_wasm`), fichiers revérifiés avant chaque chargement.
+- **Paquets** : `wasmtime` et les moteurs sont embarqués (environ 46 Mo de plus sous Linux x86_64, avant compression).
+
+### 🔒 Corrections du socle 1.4.0
+- Les réglages et les journaux ne sont plus visibles du module : le dossier `data` accordé devient `data/files`.
+  **Incompatibilité** avec un plugin qui lisait ces fichiers directement.
+- Le délai d'un appel n'est plus remis à zéro par chaque appel à l'hôte ; un rappel imbriqué est lui aussi limité.
+
 ## [1.4.0] — 2026-12-19
 
 ### 🔐 Partage chiffré entre utilisateurs (nouveau, `doc/P2P.md`)

@@ -30,7 +30,6 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 API_VERSION = 5                       # version de l'API de plugins fournie par cette version de Voktora
 MANIFEST_NAME = "plugin.json"
@@ -77,53 +76,22 @@ REQUIRES_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,60}(\[[A-Za-z0-9,._-]{1,
 RANGE_RE = re.compile(r"^(\*|(>=|<=|==|>|<|\^|~)?\s*\d+(\.\d+){0,2})(\s*,\s*(>=|<=|==|>|<)\s*\d+(\.\d+){0,2})*$")
 RUST_ENTRY = "Cargo.toml"
 WASM_ENTRY_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_./-]{0,80}\.wasm$")
-# Plugins « wasm » : limites par défaut, bornes et dossiers accordables (voir wasm_host.py)
-SANDBOX_DEFAULTS = {"memory_mb": 64, "fuel": 2_000_000_000, "timeout_ms": 5000}
-SANDBOX_BOUNDS = {"memory_mb": (1, 512), "fuel": (1_000_000, 10**12), "timeout_ms": (100, 60_000)}
-SANDBOX_FS_DIRS = {"data": "plugin-data", "assets": "plugin"}
-SANDBOX_MAX_GRANTS = 4
-
 
 MAX_NAME = 60
 MAX_DESCRIPTION = 400
 
 
-def validate_sandbox(sandbox: Any) -> tuple[dict, list[str]]:
-    """(sandbox normalisé, erreurs). Sert au manifeste ET à l'hôte : une seule définition des règles."""
-    errors: list[str] = []
-    if sandbox in (None, {}):
-        return {}, errors
-    if not isinstance(sandbox, dict):
-        return {}, ["« sandbox » doit être un objet."]
-    clean: dict = {}
-    for key in sandbox:
-        if key not in (*SANDBOX_DEFAULTS, "fs"):
-            errors.append(f"sandbox : option inconnue « {key} ».")
-    for key, (low, high) in SANDBOX_BOUNDS.items():
-        if key in sandbox:
-            value = sandbox[key]
-            if type(value) is not int or not low <= value <= high:
-                errors.append(f"sandbox.{key} doit être un entier entre {low} et {high}.")
-            else:
-                clean[key] = value
-    grants = sandbox.get("fs", [])
-    if not isinstance(grants, list) or len(grants) > SANDBOX_MAX_GRANTS:
-        errors.append(f"sandbox.fs doit être une liste de {SANDBOX_MAX_GRANTS} éléments au plus.")
-    else:
-        seen, normalized = set(), []
-        for grant in grants:
-            if (not isinstance(grant, dict) or set(grant) - {"dir", "mode"} or grant.get("dir") not in SANDBOX_FS_DIRS
-                    or grant.get("mode", "read") not in ("read", "write") or grant.get("dir") in seen):
-                errors.append("sandbox.fs : éléments {\"dir\": \"data\"|\"assets\", \"mode\": \"read\"|\"write\"}, sans doublon.")
-                break
-            if grant["dir"] == "assets" and grant.get("mode") == "write":
-                errors.append("sandbox.fs : le dossier « assets » (le plugin lui-même) est en lecture seule.")
-                break
-            seen.add(grant["dir"])
-            normalized.append({"dir": grant["dir"], "mode": grant.get("mode", "read")})
-        if normalized and not errors:
-            clean["fs"] = normalized
-    return ({} if errors else clean), errors
+try:                                                            # schéma du champ « sandbox » (plugins WebAssembly)
+    from .sandbox_schema import validate_sandbox
+except ImportError:                                             # chargé à part par tools/plugin_tool.py (sans paquet)
+    import importlib.util as _ilu
+
+    _spec = _ilu.spec_from_file_location("_voktora_sandbox_schema", Path(__file__).with_name("sandbox_schema.py"))
+    _schema = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(_schema)
+    validate_sandbox = _schema.validate_sandbox
+
+RUNTIMES = ("module", "quickjs", "cpython")           # moteur d'un plugin « wasm » : module .wasm, JavaScript, Python
 
 
 class ManifestError(ValueError):
@@ -147,7 +115,8 @@ class Manifest:
     requires: list[str] = field(default_factory=list)          # bibliothèques PyPI propres au plugin
     dependencies: dict[str, str] = field(default_factory=dict)  # autres plugins : {id: « >=1.0.0 »}
     auto_permissions: bool = False                              # permissions détectées depuis le code
-    sandbox: dict = field(default_factory=dict)                 # plugins « wasm » : limites et dossiers accordés
+    sandbox: dict = field(default_factory=dict)                 # plugins « wasm » : limites, réseau, fichiers, quotas
+    runtime: str = "module"                                     # plugins « wasm » : module | quickjs | cpython
 
     def to_dict(self) -> dict:
         return {
@@ -157,6 +126,7 @@ class Manifest:
             "homepage": self.homepage, "min_voktora": self.min_voktora, "lang": self.lang,
             "requires": list(self.requires), "dependencies": dict(self.dependencies),
             **({"sandbox": dict(self.sandbox)} if self.sandbox else {}),
+            **({"runtime": self.runtime} if self.runtime != "module" else {}),
         }
 
 
@@ -245,13 +215,22 @@ def validate(data: object) -> tuple[Manifest | None, list[str]]:
         errors.append(f"« lang » doit valoir : {', '.join(LANGS)}.")
         lang = "python"
     default_entry = {"python": "main.py", "js": "main.js", "rust": RUST_ENTRY, "wasm": "plugin.wasm"}[lang]
+    runtime = data.get("runtime", "module")
+    if runtime not in RUNTIMES or (runtime != "module" and lang != "wasm"):
+        errors.append(f"« runtime » (plugins « wasm » uniquement) : {', '.join(RUNTIMES)}.")
+        runtime = "module"
+    if lang == "wasm":
+        default_entry = {"module": "plugin.wasm", "quickjs": "main.js", "cpython": "main.py"}[runtime]
     entry = data.get("entry", default_entry)
     if lang == "rust":
         if entry != RUST_ENTRY:
             errors.append(f"Un plugin Rust a pour « entry » {RUST_ENTRY!r}.")
     elif lang == "wasm":
-        if not isinstance(entry, str) or not WASM_ENTRY_RE.match(entry) or ".." in entry.split("/"):
-            errors.append("Un plugin WebAssembly a pour « entry » un fichier .wasm (ex. « plugin.wasm »).")
+        suffix = Path(default_entry).suffix
+        pattern = WASM_ENTRY_RE if runtime == "module" else ENTRY_RE
+        if (not isinstance(entry, str) or not pattern.match(entry) or not entry.endswith(suffix)
+                or ".." in entry.split("/")):
+            errors.append(f"Avec « runtime » {runtime!r}, « entry » est un fichier {suffix} (ex. « {default_entry} »).")
     elif not isinstance(entry, str) or not ENTRY_RE.match(entry) or ".." in entry.split("/"):
         errors.append("« entry » doit être un fichier .py/.js relatif au dossier du plugin (ex. « main.py »).")
         entry = default_entry
@@ -302,7 +281,7 @@ def validate(data: object) -> tuple[Manifest | None, list[str]]:
         api=api, entry=entry, permissions=sorted(set(permissions)), tags=list(tags),
         homepage=homepage, min_voktora=min_voktora, lang=lang,
         requires=[r.strip() for r in requires], dependencies={k: v.strip() for k, v in dependencies.items()},
-        auto_permissions=auto, sandbox=sandbox,
+        auto_permissions=auto, sandbox=sandbox, runtime=runtime,
     ), []
 
 

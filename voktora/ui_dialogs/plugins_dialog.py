@@ -54,6 +54,30 @@ def _permission_lines(permissions: list[str]) -> str:
     return "\n".join(f"• {PERMISSIONS.get(p, p)}  ({p})" for p in permissions)
 
 
+def _escape(text: str) -> str:
+    return (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _sandbox_lines(sandbox: dict) -> list[str]:
+    from plugins.sandbox_schema import describe
+    return describe(sandbox)
+
+
+def _wasm_details(info) -> str:
+    """Droits, consommation et journal d'un plugin WebAssembly chargé (tout texte du plugin est échappé)."""
+    host = getattr(info, "wasm", None)
+    if host is None:
+        return ""
+    s = host.stats()
+    lines = "".join(f"<li>{_escape(line)}</li>" for line in _sandbox_lines(host.broker.sandbox))
+    journal = "\n".join(text for _time, _level, text in list(host.logs)[-30:])
+    return (f"<p><b>Bac à sable WebAssembly</b>{' — arrêté' if s['stopped'] else ''}</p><ul>{lines}</ul>"
+            f"<p>{s['calls']} appel(s), {s['traps']} erreur(s) fatale(s), mémoire {s['memory_bytes'] / 1048576:.1f} / "
+            f"{s['memory_limit'] >> 20} Mo, dernier appel {s['fuel_last'] / 1e6:.0f} M d'instructions.<br>"
+            f"{s['net_requests']} requête(s) réseau, {s['net_bytes'] // 1024} Ko ; {s['write_bytes'] // 1024} Ko écrits.</p>"
+            + (f"<p><b>Journal</b></p><pre>{_escape(journal[-3000:])}</pre>" if journal else ""))
+
+
 def _details_html(title: str, version: str, author: str, description: str, permissions: list[str],
                   extra: str = "") -> str:
     perms = "".join(f"<li>{PERMISSIONS.get(p, p)} <code>{p}</code></li>" for p in permissions) \
@@ -131,13 +155,17 @@ class PluginsDialog(QDialog):
         self._btn_toggle.clicked.connect(self._toggle_selected)
         self._btn_remove = QPushButton("Désinstaller")
         self._btn_remove.clicked.connect(self._remove_selected)
+        self._btn_stop = QPushButton("Arrêter")
+        self._btn_stop.setToolTip("Interrompt immédiatement un plugin WebAssembly (jusqu'au prochain rechargement)")
+        self._btn_stop.clicked.connect(self._stop_selected)
+        self._btn_stop.setVisible(False)
         btn_reload = QPushButton("Recharger")
         btn_reload.clicked.connect(self._reload)
         btn_local = QPushButton("Installer depuis un fichier…")
         btn_local.clicked.connect(self._install_local)
         btn_open = QPushButton("Ouvrir le dossier")
         btn_open.clicked.connect(self._open_dir)
-        for button in (self._btn_toggle, self._btn_remove, btn_reload, btn_local, btn_open):
+        for button in (self._btn_toggle, self._btn_remove, self._btn_stop, btn_reload, btn_local, btn_open):
             button.setMinimumHeight(34)
             row.addWidget(button)
         row.addStretch()
@@ -184,6 +212,9 @@ class PluginsDialog(QDialog):
         info = self._selected_info()
         self._btn_toggle.setEnabled(info is not None)
         self._btn_remove.setEnabled(info is not None)
+        host = getattr(info, "wasm", None)
+        self._btn_stop.setVisible(host is not None and info.loaded)
+        self._btn_stop.setEnabled(host is not None and not host.stats()["stopped"])
         if info is None:
             return
         self._btn_toggle.setText("Activer" if not info.enabled else "Désactiver")
@@ -197,15 +228,24 @@ class PluginsDialog(QDialog):
                       + f"</b> : fichiers verrouillés (SHA-256 vérifié à chaque démarrage){where}</p>")
         elif not info.legacy:
             extra += "<p><b>Installé localement</b> : non vérifié par le marketplace.</p>"
+        extra += _wasm_details(info)
         if info.slow:
             extra += "<p><b>Lent :</b> " + ", ".join(info.slow) + "</p>"
         if info.error:
-            extra += f"<p><b>Erreur de chargement :</b></p><pre>{info.error}</pre>"
+            extra += f"<p><b>Erreur de chargement :</b></p><pre>{_escape(info.error)}</pre>"
         elif info.errors:
-            extra += f"<p><b>Dernière erreur :</b></p><pre>{info.errors[-1][-900:]}</pre>"
+            extra += f"<p><b>Dernière erreur :</b></p><pre>{_escape(info.errors[-1][-900:])}</pre>"
         self._installed_details.setHtml(_details_html(
             info.name, info.version, info.author, info.description,
             ["ui", "projects.read", "files", "network", "shell"] if info.legacy else info.permissions, extra))
+
+    def _stop_selected(self) -> None:
+        info = self._selected_info()
+        host = getattr(info, "wasm", None)
+        if host is not None:
+            host.stop()
+            self._on_installed_selected(None, None)
+            self._status.setText(f"« {info.name} » arrêté. « Recharger » le relance.")
 
     def _toggle_selected(self) -> None:
         info = self._selected_info()
@@ -262,7 +302,8 @@ class PluginsDialog(QDialog):
         except market.MarketError as exc:
             QMessageBox.warning(self, "Plugin invalide", str(exc))
             return
-        if not self._confirm_install(man.name, man.version, man.author, man.permissions, local=True):
+        rights = "\n\n" + "\n".join(_sandbox_lines(man.sandbox)) if man.lang == "wasm" else ""
+        if not self._confirm_install(man.name, man.version, man.author, man.permissions, local=True, extra=rights):
             return
         try:
             market.install_from_path(Path(name))
@@ -600,7 +641,8 @@ class PluginsDialog(QDialog):
         if entry.requires:
             extra += "<p>Bibliothèques Python : " + ", ".join(entry.requires) + "</p>"
         if entry.lang != "python":
-            extra += f"<p>Langage : <b>{entry.lang}</b></p>"
+            level = {"wasm": " — 🧱 bac à sable", "rust": " — ⚠ code natif, sans bac à sable"}.get(entry.lang, "")
+            extra += f"<p>Langage : <b>{entry.lang}</b>{level}</p>"
         if entry.tags:
             extra += "<p>Mots-clés : " + ", ".join(entry.tags) + "</p>"
         if not entry.compatible:
@@ -639,6 +681,8 @@ class PluginsDialog(QDialog):
                          + "\n  • ".join(entry.requires))
         if entry.lang == "rust":
             parts.append("CODE NATIF (Rust) : Voktora ne peut pas le restreindre.")
+        elif entry.lang == "wasm":
+            parts.append("BAC À SABLE (WebAssembly) :\n" + "\n".join(_sandbox_lines(entry.sandbox)))
         elif entry.lang == "js":
             parts.append("Plugin JavaScript (moteur isolé, uniquement l'API Voktora).")
         return ("\n\n" + "\n\n".join(parts)) if parts else ""

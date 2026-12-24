@@ -93,6 +93,8 @@ class MarketEntry:
     lang: str = "python"
     requires: list[str] = field(default_factory=list)
     dependencies: dict[str, str] = field(default_factory=dict)
+    runtime: str = "module"                          # plugins « wasm » : module | quickjs | cpython
+    sandbox: dict = field(default_factory=dict)      # plugins « wasm » : droits affichés avant installation
 
     @property
     def community(self) -> bool:
@@ -187,6 +189,7 @@ def parse_entry(raw: object) -> MarketEntry:
         tags=list(manifest.tags), homepage=manifest.homepage, path=folder, files=clean,
         min_voktora=manifest.min_voktora, tier=tier, repo=repo, commit=commit,
         lang=manifest.lang, requires=list(manifest.requires), dependencies=dict(manifest.dependencies),
+        runtime=manifest.runtime, sandbox=dict(manifest.sandbox),
     )
 
 

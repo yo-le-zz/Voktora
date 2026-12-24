@@ -24,6 +24,11 @@ propriétaires respectifs ; leur citation n'implique aucun partenariat ni parrai
 
 | Composant | Rôle | Licence |
 |-----------|------|---------|
+| [wasmtime](https://github.com/bytecodealliance/wasmtime-py) | Bac à sable des plugins WebAssembly | Apache-2.0 avec exception LLVM |
+| [QuickJS-NG](https://github.com/quickjs-ng/quickjs) 0.18.0 (`plugins/engines/quickjs.wasm`) | Plugins JavaScript isolés | MIT (`LICENSE.quickjs`) |
+| [CPython](https://github.com/python/cpython) 3.14.11 (`plugins/engines/python.wasm`, `stdlib.zip`) | Plugins Python isolés | PSF (`LICENSE.cpython`) |
+| [wasi-libc](https://github.com/WebAssembly/wasi-libc), bibliothèques d'exécution de wasi-sdk 27 (liées aux moteurs) | Bibliothèque C des moteurs | MIT / Apache-2.0 avec exception LLVM |
+| [serde_json](https://github.com/serde-rs/json) | SDK Rust des plugins | MIT ou Apache-2.0 |
 | [PySide6 / Qt for Python](https://doc.qt.io/qtforpython-6/) | Interface graphique | LGPL-3.0 (ou GPL / commerciale) |
 | [cryptography](https://github.com/pyca/cryptography) | Chiffrement (Fernet, AES-GCM, scrypt) | Apache-2.0 ou BSD-3-Clause |
 | [QtAwesome](https://github.com/spyder-ide/qtawesome) | Chargement des icônes | MIT |

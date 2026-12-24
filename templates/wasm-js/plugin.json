@@ -1,0 +1,10 @@
+{
+  "id": "mon-plugin",
+  "name": "Mon plugin",
+  "version": "1.0.0",
+  "author": "moi",
+  "lang": "wasm",
+  "runtime": "quickjs",
+  "entry": "main.js",
+  "permissions": ["ui"]
+}

@@ -5,16 +5,17 @@
 #   crates/vk-search  recherche de noms de fichiers et de contenu, en parallèle
 #   crates/vk-index   index persistant (filtres de trigrammes) : la recherche de contenu ne relit que les candidats
 #   crates/vk-watch   surveillance de dossiers (racine de projet + .git), événements regroupés
+#   crates/voktora-plugin  SDK des plugins WebAssembly écrits en Rust
 #   native/           liaisons PyO3 (`voktora_native`) : copie avec progression + adaptation Python des crates ci-dessus
 #
 # Chaque fonction a un équivalent en Python pur (voktora/core/native.py) utilisé quand l'extension est absente.
 
 [workspace]
-members = ["native", "crates/vk-fs", "crates/vk-hash", "crates/vk-search", "crates/vk-index", "crates/vk-watch"]
+members = ["native", "crates/vk-fs", "crates/vk-hash", "crates/vk-search", "crates/vk-index", "crates/vk-watch", "crates/voktora-plugin"]
 resolver = "2"
 
 [workspace.package]
-version = "1.4.0"
+version = "1.5.0"
 edition = "2021"
 authors = ["yolezz"]
 license = "MIT"

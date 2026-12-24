@@ -44,6 +44,9 @@ jobs:
 
       # Extension Rust optionnelle (voktora_native) : testée avec ET sans.
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown   # modèle de plugin Rust compilé par les tests
+          components: rustfmt, clippy
 
       - name: Compiler l'extension native (Rust)
         run: uv run --frozen --group native maturin develop --release --manifest-path native/Cargo.toml

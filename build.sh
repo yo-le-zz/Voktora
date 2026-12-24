@@ -56,6 +56,7 @@ if [[ "$OS" == Darwin ]]; then BIN_DIR="$(find "$OUT/nuitka" -maxdepth 1 -name '
 else BIN_DIR="$OUT/nuitka/main.dist"; RUN="\"$BIN_DIR/voktora\""; fi
 cp -r voktora/themes "$BIN_DIR/themes"; cp -r assets "$BIN_DIR/assets"
 cp voktora/version.txt voktora/trusted_keys.json "$BIN_DIR/"
+uv run --project "$ROOT" --group build python tools/bundle_wasm.py "$BIN_DIR"
 echo ">>> OK : $BIN_DIR"; echo ">>> Lancer : $RUN"
 [[ "$MODE" == run ]] && eval "$RUN"
 exit 0

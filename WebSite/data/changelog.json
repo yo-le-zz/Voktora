@@ -1,6 +1,58 @@
 {
  "versions": [
   {
+   "version": "1.5.0",
+   "date": "2026-12-24",
+   "sections": [
+    {
+     "title": "Plugins WebAssembly complets (`doc/WASM_PLUGINS.md`)",
+     "items": [
+      "**Trois langages** : Rust (SDK `crates/voktora-plugin`), JavaScript (QuickJS-NG) et Python (CPython 3.14) dans le même bac à sable ; modèles (`tools/plugin_tool.py new <id> --lang wasm-rust|wasm-js|wasm-python`) et commande `voktora plugin build <dossier>`.",
+      "**Permissions fines** : hôtes réseau autorisés, fichiers du projet par motif et par mode avec confirmation, quotas, permissions optionnelles demandées à l'exécution.",
+      "**Marketplace et interface** : droits affichés avant installation, journal, consommation, bouton « Arrêter », signature Ed25519 des plugins (obligatoire avec le réglage `plugins.require_signed_wasm`), fichiers revérifiés avant chaque chargement.",
+      "**Paquets** : `wasmtime` et les moteurs sont embarqués (environ 46 Mo de plus sous Linux x86_64, avant compression)."
+     ]
+    },
+    {
+     "title": "Corrections du socle 1.4.0",
+     "items": [
+      "Les réglages et les journaux ne sont plus visibles du module : le dossier `data` accordé devient `data/files`. **Incompatibilité** avec un plugin qui lisait ces fichiers directement.",
+      "Le délai d'un appel n'est plus remis à zéro par chaque appel à l'hôte ; un rappel imbriqué est lui aussi limité."
+     ]
+    }
+   ]
+  },
+  {
+   "version": "1.4.0",
+   "date": "2026-12-19",
+   "sections": [
+    {
+     "title": "Partage chiffré entre utilisateurs (nouveau, `doc/P2P.md`)",
+     "items": [
+      "**Identité à clé publique** (Ed25519) : chaîne `voktora-id1:…` à échanger, **nombre de sécurité** de 30 chiffres à comparer.",
+      "**Canal chiffré de bout en bout** : poignée de main authentifiée mutuellement avec confidentialité persistante (X25519 + signatures), puis AES-256-GCM avec compteurs (aucun rejeu, réordonnancement ni modification). Seuls vos contacts peuvent se connecter. *Primitives standard, protocole non audité par un tiers.*",
+      "**Discussion** chiffrée, uniquement quand les deux sont connectés (rien n'est mis en attente).",
+      "**Synchronisation d'un projet**, sur demande ou automatique : **sauvegarde avant toute modification** (la précédente est écrasée, sauf synchronisation inachevée), fichiers temporaires vérifiés puis remplacés un à un, journal et **reprise**, signalement « INCOMPLÈTE » (liste, journal, fenêtre au démarrage), **retour arrière** en un clic, confirmation du plan avant de commencer, fichiers modifiés pendant la synchronisation jamais écrasés, suppressions massives confirmées, espace disque vérifié.",
+      "**7 stratégies de conflit**, personnelles à chaque côté : demander, garder le mien, prendre le leur, la plus récente, garder les deux, fusionner (texte, 3 voies), ne pas toucher.",
+      "Défenses contre un pair malveillant : chemins validés (`..`, absolus, `.git/hooks`, liens symboliques refusés), tailles bornées, contenu vérifié par SHA-256."
+     ]
+    },
+    {
+     "title": "Plugins WebAssembly (socle, `doc/WASM_PLUGINS.md`)",
+     "items": [
+      "Nouvel hôte `lang: \"wasm\"` (moteur `wasmtime`, groupe optionnel `wasm`) : mémoire plafonnée, carburant et délai par appel, aucun accès disque/réseau/processus par défaut, dossiers accordables explicitement (`sandbox.fs`), imports contrôlés ; toute action sur Voktora passe par le pont existant, donc par les mêmes permissions.",
+      "**Suite prévue en 1.5** : les trois langages (modèles et SDK), permissions plus fines, empaquetage, marketplace."
+     ]
+    },
+    {
+     "title": "CI",
+     "items": [
+      "Le job `smoke` échouait depuis l'espace de travail Rust (`version.workspace = true` dans `native/`) : il vérifie désormais la version dans le `Cargo.toml` racine et dans chaque crate."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.3.0",
    "date": "2026-12-18",
    "sections": [
@@ -378,79 +430,6 @@
      "title": "Corrections",
      "items": [
       "Icône de l'espace disque des projets."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.0",
-   "date": "2026-11-09",
-   "sections": [
-    {
-     "title": "Synchronisation",
-     "items": [
-      "**Vérification rapide « déjà à jour »** : à la fin de chaque synchro réussie, Voktora garde une empreinte (noms + tailles + dates, **aucun contenu lu**) de chaque espace sur les deux PC. À la synchro suivante, si rien n'a bougé, c'est terminé en une fraction de seconde au lieu d'une analyse complète. Analyse complète quand même si un réglage de contenu change, si quelque chose a bougé, ou toutes les 12 h (réglable) ; bouton **Vérification complète** pour la forcer.",
-      "**Simuler** (dry-run) : montre ce qui serait reçu / envoyé / supprimé sans rien modifier.",
-      "**Historique** : onglet dédié (date, PC, résumé, détails des fichiers, erreurs) ; les suppressions restent 30 jours en corbeille.",
-      "**`.voktoraignore`** : fichier à la racine d'un projet, un motif par ligne (`big/`, `*.tmp`), exclut des fichiers/dossiers de la synchro.",
-      "**Beaucoup plus de configuration synchronisée** : fournisseurs IA et permissions de l'assistant (**sans les clés d'API**, qui restent propres à chaque PC), identité du compte GitHub et nom affiché, comptes GitLab/Forgejo (libellés ; **jamais les jetons**), thèmes personnalisés, profils de projets. Les nouvelles catégories se règlent dans l'onglet *Contenu*."
-     ]
-    },
-    {
-     "title": "Assistant IA avec outils",
-     "items": [
-      "Nouvelle fenêtre **Assistant IA** (Ctrl+Maj+A) : discussion avec le fournisseur actif (Ollama, OmniRoute, compatible OpenAI) qui peut **utiliser les outils de Voktora** : lister projets, lire/modifier les infos d'un projet, rechercher, état Git global, dépôts du compte, cloner, compte GitHub/forges, synchronisation (état/lancement), plugins (lister, installer, désinstaller, activer/désactiver), réglages (lire/modifier), commandes dans un projet.",
-      "**Permissions** par outil : *désactivé* (l'outil n'est même pas présenté au modèle), *demander*, *automatique* (lecture seule uniquement). Toute action qui modifie demande **toujours** confirmation. Jetons/clés/coffre jamais renvoyés au modèle ; commandes sans shell, avec délai ; boucle limitée à 6 outils par message."
-     ]
-    },
-    {
-     "title": "Gérer 100+ projets",
-     "items": [
-      "**Vue d'ensemble** : état Git de tous les projets en un tableau (modifications, retard, à pousser, sans distant, sans Git, dossier manquant) avec filtres, **actions groupées** `fetch` et `pull --ff-only` (jamais de push ni de commit).",
-      "**Recherche globale** dans les noms de projets, de fichiers et leur contenu (ripgrep si présent).",
-      "**Projets orphelins** (dossiers non enregistrés) et **Tickets / demandes de fusion / CI** d'un projet (GitHub, GitLab, Forgejo, lecture seule).",
-      "**Palette de commandes** (Ctrl+K) : toutes les actions des menus et l'ouverture d'un projet."
-     ]
-    },
-    {
-     "title": "Plugins — API 4",
-     "items": [
-      "Nouveaux événements `on_sync_start`, `on_sync_done` ; nouvelles méthodes `fleet_states()`, `search_projects()`, `project_update()` (confirmé), `ai_ask()` (confirmé) ; permissions `fleet`, `projects.write`, `ai`."
-     ]
-    },
-    {
-     "title": "Fiabilité",
-     "items": [
-      "Sauvegarde automatique de `config.json` à chaque changement de version (`config.backup-<ancienne>.json`, 5 conservées).",
-      "CI : workflow `packages-smoke` (syntaxe des scripts d'installation, version identique, `makepkg --printsrcinfo`)."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.0.9",
-   "date": "2026-11-08",
-   "sections": [
-    {
-     "title": "Synchronisation : journal maîtrisé, PC modestes, entrées au fil de l'eau, vraie reprise",
-     "items": [
-      "**Journal** : peut être **vidé** (bouton) ou **désactivé**, et a trois niveaux — *Essentiel*, *Par projet* (défaut), *Détaillé* (chaque fichier). Plus de gel de l'interface : le journal n'est plus réécrit en entier à chaque mise à jour (seules les nouvelles lignes sont ajoutées), les rafraîchissements sont regroupés (250-800 ms selon le PC) et les widgets des appareils sont mis à jour sur place au lieu d'être recréés.",
-      "**PC peu puissants** : réglage **Charge sur ce PC** (Automatique / Économe / Normal / Rapide). En économe : une seule analyse à la fois, pauses proportionnelles pendant le calcul des empreintes, threads de synchro en priorité basse (`nice`), peu de rafraîchissements d'interface. « Automatique » choisit selon le nombre de cœurs.",
-      "**Les entrées apparaissent pendant la synchro** : réglages et liste des projets d'abord, puis chaque projet est validé dès qu'il est terminé ; la liste des projets se rafraîchit toutes les 5 s au plus pendant la synchro (avant : seulement à la fin).",
-      "**Reprise exacte après interruption** : un fichier de reprise (`resume-<pc>.json`) est mis à jour toutes les 10 actions / 3 s. Au retour de l'autre PC, seul ce qui reste est refait, le pourcentage repart d'où il était, le choix de source déjà fait au premier échange n'est pas redemandé, et les fichiers partiels (`.part`) périmés sont nettoyés. La fenêtre indique « Interrompue à N % : elle reprendra exactement à cet endroit »."
-     ]
-    },
-    {
-     "title": "GitHub",
-     "items": [
-      "**Renommer le compte** : le nom affiché peut être corrigé (carte GitHub ✏️, menu Forges, fenêtre Forges) ; il survit aux reconnexions ; vide = retour au nom de GitHub. Les comptes GitLab / Forgejo ont aussi un bouton **Renommer**.",
-      "**Organisations manquantes** : la liste est maintenant paginée en entier et complétée par les adhésions actives (`/user/memberships/orgs`) ; la connexion demande le droit `read:org` (sans lui GitHub cache les organisations privées — reconnectez-vous une fois). Nouveau bouton **🏢 Recharger les organisations** (sélecteur de dépôts et fenêtre « Compte & organisations »), avec message d'aide si le droit manque."
-     ]
-    },
-    {
-     "title": "Interface",
-     "items": [
-      "L'icône du mode **lignes** (liste) des projets était vide sur certaines polices : les icônes liste/grille sont désormais dessinées (indépendantes de la police)."
      ]
     }
    ]

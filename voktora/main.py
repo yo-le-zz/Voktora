@@ -1,3 +1,9 @@
+# Options Nuitka du moteur WebAssembly (copié ensuite par tools/bundle_wasm.py).
+# nuitka-project: --nofollow-import-to=wasmtime
+# nuitka-project: --no-deployment-flag=excluded-module-usage
+# nuitka-project: --include-module=ctypes.util
+# nuitka-project: --include-package=ctypes
+# nuitka-project: --include-module=platform
 """
 Voktora — main.py
 Point d'entrée de l'application.
@@ -50,6 +56,9 @@ def main() -> None:
         from core import report
         sys.stdout.write(report.build_report())
         return
+    if sys.argv[1:2] == ["plugin"]:                 # `voktora plugin build <dossier>`
+        from plugins import wasm_build
+        raise SystemExit(wasm_build.main(sys.argv[2:]))
     # Indispensable pour les processus de calcul (core.parallel) dans la version compilée ; sans effet sinon.
     multiprocessing.freeze_support()
     from core import shutdown, tls
