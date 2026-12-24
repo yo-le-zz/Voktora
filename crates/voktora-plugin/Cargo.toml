@@ -1,0 +1,11 @@
+[package]
+name = "voktora-plugin"
+description = "SDK des plugins WebAssembly de Voktora (ABI « wasm1 »)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json = "1"

@@ -409,6 +409,41 @@ voktora-plugin = {{ path = "../voktora-sdk" }}
 """
 
 
+def _new_wasm(args: argparse.Namespace, folder: Path, name: str) -> int:
+    kind = args.lang.removeprefix("wasm-")
+    source = ROOT / "templates" / f"wasm-{kind}"
+    if not source.is_dir():
+        source = CODE_ROOT / "templates" / f"wasm-{kind}"
+    shutil.copytree(source, folder, ignore=shutil.ignore_patterns("target", "*.wasm", "Cargo.lock"))
+    data = json.loads((folder / "plugin.json").read_text(encoding="utf-8"))
+    data.update(id=args.id, name=name, author=args.author)
+    (folder / "plugin.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    cargo = folder / "Cargo.toml"
+    if cargo.is_file():
+        cargo.write_text(cargo.read_text(encoding="utf-8").replace('"mon-plugin"', f'"{args.id}"'), encoding="utf-8")
+    print(f"Plugin créé : {_show(folder)}\nConstruction : « voktora plugin build {folder} »")
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    sys.path.insert(0, str(CODE_ROOT / "voktora"))
+    from plugins import wasm_build  # noqa: PLC0415
+    return wasm_build.main(["build", args.dir])
+
+
+def cmd_sign(args: argparse.Namespace) -> int:
+    key = os.environ.get("VOKTORA_SIGNING_KEY", "")
+    if not key:
+        print("Variable VOKTORA_SIGNING_KEY absente.", file=sys.stderr)
+        return 2
+    sys.path.insert(0, str(CODE_ROOT / "voktora"))
+    from plugins import wasm_sign  # noqa: PLC0415
+    folder = Path(args.dir).resolve()
+    parsed = manifest.load(folder)
+    print(f"Signature écrite : {wasm_sign.sign(folder, parsed.id, parsed.version, key)}")
+    return 0
+
+
 def cmd_new(args: argparse.Namespace) -> int:
     if not manifest.ID_RE.match(args.id):
         print("Identifiant invalide : minuscules, chiffres et tirets (ex. mon-plugin).", file=sys.stderr)
@@ -418,6 +453,8 @@ def cmd_new(args: argparse.Namespace) -> int:
         print(f"{folder} existe déjà.", file=sys.stderr)
         return 2
     name = args.name or args.id.replace("-", " ").title()
+    if args.lang.startswith("wasm-"):
+        return _new_wasm(args, folder, name)
     entry = {"python": "main.py", "js": "main.js", "rust": "Cargo.toml"}[args.lang]
     folder.mkdir(parents=True)
     permissions = ["ui", "native"] if args.lang == "rust" else ["ui"]
@@ -651,9 +688,16 @@ def main(argv: list[str] | None = None) -> int:
     p_new.add_argument("id")
     p_new.add_argument("--name", default="")
     p_new.add_argument("--author", default="votre-pseudo")
-    p_new.add_argument("--lang", choices=["python", "js", "rust"], default="python")
+    p_new.add_argument("--lang", choices=["python", "js", "rust", "wasm-rust", "wasm-js", "wasm-python"],
+                       default="python")
     p_new.add_argument("--dir", default="", help="dossier parent (par défaut marketplace/plugins)")
     p_new.set_defaults(func=cmd_new)
+    p_build = sub.add_parser("build", help="construit un plugin WebAssembly")
+    p_build.add_argument("dir")
+    p_build.set_defaults(func=cmd_build)
+    p_sign = sub.add_parser("sign", help="signe un plugin WebAssembly (clé dans VOKTORA_SIGNING_KEY)")
+    p_sign.add_argument("dir")
+    p_sign.set_defaults(func=cmd_sign)
     p_zip = sub.add_parser("zip", help="crée une archive installable")
     p_zip.add_argument("id")
     p_zip.add_argument("--out", default="")
