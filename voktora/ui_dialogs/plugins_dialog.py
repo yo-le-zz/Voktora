@@ -186,6 +186,8 @@ class PluginsDialog(QDialog):
                 status = "Erreur"
             elif not info.enabled:
                 status = "Désactivé"
+            elif getattr(info, "wasm", None) is not None and info.wasm.stats()["stopped"]:
+                status = "Arrêté"
             else:
                 status = "Actif" + (" (ancien format)" if info.legacy else "") \
                 + (" · communauté" if info.tier == "community" else "")
@@ -244,7 +246,7 @@ class PluginsDialog(QDialog):
         host = getattr(info, "wasm", None)
         if host is not None:
             host.stop()
-            self._on_installed_selected(None, None)
+            self._refresh_installed(info.id)
             self._status.setText(f"« {info.name} » arrêté. « Recharger » le relance.")
 
     def _toggle_selected(self) -> None:

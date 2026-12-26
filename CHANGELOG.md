@@ -5,6 +5,23 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.5.1] — 2026-12-25
+
+### 🔒 Plugins WebAssembly
+- **Liste d'hôtes non contournable** : `http_get`, `http_request`, `http_download` et `register_shop_source` sont refusés aux
+  plugins `wasm`. **Incompatibilité** : utiliser `net.fetch` avec `sandbox.network`.
+- Le réseau essaie toutes les adresses validées (`localhost` en IPv6 puis IPv4), sans nouvelle résolution.
+
+### 🐛 Corrections
+- Les modules `.wasm` et leur signature sont acceptés à l'installation locale et sur le marketplace.
+- `voktora plugin build` place `target/` hors du dossier du plugin.
+- Mode portable dans un dossier en lecture seule (hors Linux) : dossier de l'utilisateur au lieu d'un plantage.
+- Demandes d'accord en français (« Autoriser / Refuser ») ; un plugin arrêté est affiché « Arrêté ».
+- Tests : échecs de CI dépendant de l’ordre et de la machine ; plus aucun test n’écrit dans le dépôt.
+
+### 🧹 Dépôt
+- `.gitignore` réécrit (Rust, WebAssembly, Nuitka, paquets, secrets) ; documentation des plugins complétée.
+
 ## [1.5.0] — 2026-12-24
 
 ### 🧩 Plugins WebAssembly complets (`doc/WASM_PLUGINS.md`)

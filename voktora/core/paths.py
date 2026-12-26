@@ -66,8 +66,21 @@ def _resolve_data_dir() -> Path:
 
     # Windows ou Linux dev (dossier local) → data/ à côté de l'exe
     d = get_app_dir() / "data"
-    d.mkdir(parents=True, exist_ok=True)
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+    except OSError:                  # application dans un dossier en lecture seule (Program Files, image disque…)
+        d = _user_data_dir()
+        d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def _user_data_dir() -> Path:
+    """Dossier de données propre à l'utilisateur, toujours inscriptible."""
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "Voktora"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "Voktora"
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "voktora"
 
 
 get_data_dir = functools.cache(_resolve_data_dir)

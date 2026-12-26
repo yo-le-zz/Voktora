@@ -49,9 +49,10 @@ def test_system_install_without_flag_keeps_xdg_location(app_dir, monkeypatch, tm
 def test_read_only_app_folder_falls_back(app_dir, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("VOKTORA_PORTABLE", "1")
     monkeypatch.setattr(paths.constants, "IS_LINUX", False)
+    monkeypatch.setattr(paths, "_user_data_dir", lambda: tmp_path / "utilisateur")
     app_dir.chmod(0o500)
     try:
-        paths._resolve_data_dir()
+        assert paths._resolve_data_dir() == tmp_path / "utilisateur"
         assert "portable" in capsys.readouterr().err
     finally:
         app_dir.chmod(0o700)

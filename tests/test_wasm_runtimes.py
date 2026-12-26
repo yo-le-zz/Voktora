@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import subprocess
@@ -127,3 +128,30 @@ def test_build_and_run_the_rust_template(tmp_path):
     api.commands[0]()
     assert api.messages == ["Plugin chargé", "Bonjour depuis Rust"]
     host.close()
+
+
+@pytest.mark.parametrize("kind", ["rust", "js", "python"])
+def test_wasm_plugin_installs_from_folder_and_marketplace(tmp_path, monkeypatch, kind):
+    from plugins import market, runtime
+
+    source = tmp_path / "source" / "demo"
+    shutil.copytree(ROOT / "templates" / f"wasm-{kind}", source, ignore=shutil.ignore_patterns("target", "*.wasm"))
+    meta = json.loads((source / "plugin.json").read_text("utf-8")) | {"id": "demo"}
+    (source / "plugin.json").write_text(json.dumps(meta), encoding="utf-8")
+    if kind == "rust":
+        (source / "plugin.wasm").write_bytes(b"\0asm\1\0\0\0")          # binaire : doit passer tel quel
+    monkeypatch.setattr(runtime, "plugins_dir", lambda: tmp_path / "installed")
+
+    plugin_id, target = market.install_from_path(source)
+    assert plugin_id == "demo"
+    assert (target / meta["entry"]).read_bytes() == (source / meta["entry"]).read_bytes()
+
+    files = {p.relative_to(source).as_posix(): p.read_bytes() for p in source.rglob("*") if p.is_file()}
+    raw = meta | {"path": "plugins/demo", "tier": "official",
+                  "files": {name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}
+    entry = market.parse_entry(raw)
+    assert entry.lang == "wasm"
+    shutil.rmtree(target)
+    monkeypatch.setattr(market, "_fetch", lambda url, **_: files[url.split("plugins/demo/", 1)[1]])
+    installed = market.install(entry, base="https://example.org/market")
+    assert (installed / meta["entry"]).read_bytes() == files[meta["entry"]]

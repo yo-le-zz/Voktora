@@ -92,12 +92,18 @@ def test_host_list_port_scheme_method_and_credentials(tmp_path, server):
 
 
 def test_rebinding_connects_to_the_validated_address(tmp_path, server, monkeypatch):
-    answers = iter(["127.0.0.1", "203.0.113.9"])                # un second DNS répondrait autre chose
+    answers = iter([["127.0.0.1"], ["203.0.113.9"]])                # un second DNS répondrait autre chose
     calls = []
     monkeypatch.setattr(wasm_caps, "_resolve", lambda *a: calls.append(a) or next(answers))
     b = broker(tmp_path, {"network": {"hosts": ["rebind.test:" + str(server)], "https_only": False}})
     assert get(b, f"http://rebind.test:{server}/")["status"] == 200
     assert len(calls) == 1
+
+
+def test_next_validated_address_is_tried(tmp_path, server, monkeypatch):
+    monkeypatch.setattr(wasm_caps, "_resolve", lambda *a: ["::1", "127.0.0.1"])   # le serveur n'écoute qu'en IPv4
+    b = broker(tmp_path, {"network": {"hosts": [f"two.test:{server}"], "https_only": False}})
+    assert get(b, f"http://two.test:{server}/")["status"] == 200
 
 
 def test_redirect_is_checked_and_drops_secrets(tmp_path, server):
@@ -308,3 +314,15 @@ def test_fuzzed_replies_and_requests_never_escape_as_other_errors(tmp_path):
         args = rng.choice([[], [None], [{}], ["..", "x"], [[[]]], "x", [{"url": "http://[", "body_b64": "!"}]])
         reply = forward.request({"name": name, "args": args})
         assert reply is None or isinstance(reply, (dict, bool))
+
+
+@pytest.mark.parametrize("name", ["http_get", "httpGet", "http_request", "httpDownload", "register_shop_source"])
+def test_unfiltered_network_api_is_closed_to_wasm(tmp_path, name):
+    called = []
+
+    class Api:
+        def __getattr__(self, attr):
+            return lambda *a: called.append(attr)
+
+    reply = host(tmp_path, FORWARD, api=Api()).request({"name": name, "args": ["https://example.org"]})
+    assert "net.fetch" in reply["__error"] and not called

@@ -38,12 +38,13 @@ def test_snapshot_can_be_disabled_and_is_erased(tmp_path, monkeypatch):
     assert not startup_cache.snapshot_path(tmp_path).exists()
 
 
-def test_dialogs_are_imported_on_demand():
+def test_dialogs_are_imported_on_demand(tmp_path):
     code = ("import sys, ui_dialogs\n"
             "assert 'ui_dialogs.shop_dialog' not in sys.modules\n"
             "ui_dialogs.ShopDialog\n"
             "assert 'ui_dialogs.shop_dialog' in sys.modules\n")
-    subprocess.run([sys.executable, "-c", code], cwd=SOURCES, check=True, timeout=60)
+    env = {**os.environ, "VOKTORA_DATA_DIR": str(tmp_path / "data")}     # le sous-processus n'hérite pas du conftest
+    subprocess.run([sys.executable, "-c", code], cwd=SOURCES, env=env, check=True, timeout=60)
 
 
 def test_every_exported_dialog_resolves():

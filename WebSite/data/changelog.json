@@ -1,6 +1,35 @@
 {
  "versions": [
   {
+   "version": "1.5.1",
+   "date": "2026-12-25",
+   "sections": [
+    {
+     "title": "Plugins WebAssembly",
+     "items": [
+      "**Liste d'hôtes non contournable** : `http_get`, `http_request`, `http_download` et `register_shop_source` sont refusés aux plugins `wasm`. **Incompatibilité** : utiliser `net.fetch` avec `sandbox.network`.",
+      "Le réseau essaie toutes les adresses validées (`localhost` en IPv6 puis IPv4), sans nouvelle résolution."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "Les modules `.wasm` et leur signature sont acceptés à l'installation locale et sur le marketplace.",
+      "`voktora plugin build` place `target/` hors du dossier du plugin.",
+      "Mode portable dans un dossier en lecture seule (hors Linux) : dossier de l'utilisateur au lieu d'un plantage.",
+      "Demandes d'accord en français (« Autoriser / Refuser ») ; un plugin arrêté est affiché « Arrêté ».",
+      "Tests : échecs de CI dépendant de l’ordre et de la machine ; plus aucun test n’écrit dans le dépôt."
+     ]
+    },
+    {
+     "title": "Dépôt",
+     "items": [
+      "`.gitignore` réécrit (Rust, WebAssembly, Nuitka, paquets, secrets) ; documentation des plugins complétée."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.5.0",
    "date": "2026-12-24",
    "sections": [
@@ -386,50 +415,6 @@
      "items": [
       "L'isolation des scripts n'est pas un bac à sable de sécurité ; le déploiement SSH n'a pas été testé sur un vrai serveur ; le jeton `http_in` de Workflow Forge est stocké en clair dans les données du plugin ; les blocs Rust/JS exigent rustc/node.",
       "Reporté : synchronisation >2 PC, notifications, archivage de projets, paquets signés, import de raccourcis/thèmes, accessibilité, suggestions IA de diff/commit."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.1",
-   "date": "2026-11-11",
-   "sections": [
-    {
-     "title": "Plugins (API 5)",
-     "items": [
-      "**Plugins JavaScript** (processus isolé par plugin, `require`, `voktora.*`) et **plugins Rust** (compilés par Voktora, crates externes permises, SDK `native/sdk/voktora-plugin`). Presque aucun code de liaison.",
-      "**Permissions détectées automatiquement** dans le code (Python, JS, Rust) ; `\"permissions\": \"auto\"` pour les plugins locaux ; le marketplace exige la liste explicite.",
-      "**Options** (`api.options`) : onglet « Options » généré par Voktora pour chaque plugin.",
-      "Des dizaines de méthodes d'API en plus : fichiers privés, journal, minuteries, raccourcis, docks, palette, dialogues, presse-papiers, système, fichiers de projet, outils IA fournis par les plugins, boutiques…",
-      "**Dépendances entre plugins** (`dependencies`, `provide`/`plugin`), **bibliothèques Python par plugin** (`requires`, versions différentes d'un plugin à l'autre), **mises à jour automatiques** des plugins (jamais si nouvelle permission).",
-      "Limites réseau et de taille par plugin supprimées.",
-      "**Mode développeur** : console (tracebacks Voktora/plugin), rechargement automatique, auto-installation des imports, validation qui EXÉCUTE réellement le plugin (`plugin_tool validate --run`, `detect`, `fix-permissions`, `new --lang`).",
-      "Documentation complète : `doc/plugins/` (référence d'API et icônes générées depuis le code : `tools/gen_api_doc.py`).",
-      "Plugins fournis : api-plus, quick-note, system-monitor, dev-toolbox, theme-studio."
-     ]
-    },
-    {
-     "title": "Boutiques d'apparence",
-     "items": [
-      "Boutiques de **thèmes**, d'**icônes** et de **styles** (SHA-256, https, filtrage SVG/QSS), compatibles avec les plugins ; les thèmes néon quittent le marketplace de plugins pour la boutique de thèmes."
-     ]
-    },
-    {
-     "title": "Chat IA",
-     "items": [
-      "Vrai streaming, sans délai d'attente fixe, annulable, Markdown, interface refaite."
-     ]
-    },
-    {
-     "title": "Mise à jour de Voktora",
-     "items": [
-      "Vérification des versions `vX.Y.Z` de `yo-le-zz/Voktora` (24 h), téléchargement vérifié par SHA-256, jamais d'auto-remplacement."
-     ]
-    },
-    {
-     "title": "Corrections",
-     "items": [
-      "Icône de l'espace disque des projets."
      ]
     }
    ]

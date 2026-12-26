@@ -6,9 +6,24 @@ Les plugins ajoutent des fonctions à Voktora **sans toucher à son code** : ong
 boutons, panneaux latéraux, widgets de barre d'état, styles, thèmes, réactions aux événements.
 Ils s'installent depuis le **Marketplace** (Paramètres → Plugins) ou à la main.
 
-> ⚠ **Sécurité.** Un plugin est du code Python exécuté avec vos droits. Les *permissions* sont une
+> ⚠ **Sécurité.** Hors `lang: "wasm"`, un plugin est du code Python exécuté avec vos droits. Les *permissions* sont une
 > déclaration vérifiée par l'API et relue par le mainteneur — **pas un bac à sable**. N'installez que
 > des plugins dont vous faites confiance à l'auteur. Désactiver un plugin n'exécute plus son code.
+
+## Quel type de plugin choisir
+
+| `lang` | Isolation | Pour |
+|---|---|---|
+| `python`, `js` | aucune : code exécuté avec vos droits (permissions déclaratives) | l'API complète, les interfaces Qt |
+| `rust` | aucune : code natif | les calculs lourds |
+| `wasm` (Rust, JavaScript, Python) | **bac à sable** WebAssembly | un plugin auquel on n'a pas à faire entièrement confiance |
+
+Les plugins `wasm` n'échangent que du JSON : pas de widgets Qt. Voir [WASM_PLUGINS.md](WASM_PLUGINS.md) :
+
+```bash
+python tools/plugin_tool.py new mon-plugin --lang wasm-python     # ou wasm-js, wasm-rust
+voktora plugin build chemin/vers/mon-plugin
+```
 
 ## Utiliser les plugins
 

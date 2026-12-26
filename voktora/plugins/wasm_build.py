@@ -5,6 +5,7 @@ Voktora — plugins.wasm_build
 
 from __future__ import annotations
 
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -26,16 +27,23 @@ def local_sdk() -> Path | None:
     return path if (path / "Cargo.toml").is_file() else None
 
 
+def _target_dir(folder: Path) -> Path:
+    """Hors du plugin : sinon les gigaoctets de `target/` seraient installés, publiés et signés avec lui."""
+    import core
+    return core.get_data_dir() / "cache" / "plugin-build" / hashlib.sha256(str(folder).encode()).hexdigest()[:16]
+
+
 def _cargo_build(folder: Path, output: Path) -> None:
     cargo = shutil.which("cargo")
     if not cargo:
         raise BuildError("cargo introuvable : installez Rust (https://rustup.rs).")
-    command = [cargo, "build", "--release", "--target", TARGET, "--target-dir", str(folder / "target")]
+    target = _target_dir(folder)
+    command = [cargo, "build", "--release", "--target", TARGET, "--target-dir", str(target)]
     if sdk := local_sdk():
         command += ["--config", f'patch."{SDK_URL}".voktora-plugin.path="{sdk.as_posix()}"']
     if subprocess.run(command, cwd=folder, check=False).returncode != 0:
         raise BuildError(f"La compilation a échoué (cible installée ? `rustup target add {TARGET}`).")
-    built = sorted((folder / "target" / TARGET / "release").glob("*.wasm"))
+    built = sorted((target / TARGET / "release").glob("*.wasm"))
     if len(built) != 1:
         raise BuildError("Module .wasm introuvable : le Cargo.toml doit déclarer crate-type = [\"cdylib\"].")
     shutil.copy2(built[0], output)

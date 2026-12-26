@@ -50,7 +50,8 @@ Le modèle Rust prend le SDK sur GitHub ; depuis un clone de Voktora, `voktora p
 * `fs.read / write / list / stat / remove` : motifs relatifs au projet ouvert. `*` traverse les sous-dossiers (`src/*` couvre
   `src/a/b.py`). `.git` est toujours refusé ; un lien symbolique doit viser un fichier lui aussi accordé.
 * `permissions.request("network" | "files")` : demande un accord optionnel, refusé par défaut et mémorisé hors du plugin.
-* La liste d'hôtes limite `net.fetch` **seulement** : la permission classique `network` donne accès à `http_get` sans cette liste.
+* `net.fetch` est le **seul** accès au réseau : `http_get`, `http_request`, `http_download` et `register_shop_source` sont
+  refusés aux plugins WebAssembly, même avec la permission `network`. `open_url` reste possible, avec confirmation.
 
 ## Signature
 
