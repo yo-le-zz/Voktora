@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import bridge, manifest, sandbox_schema, wasm_caps
+from . import bridge, detect, manifest, sandbox_schema, wasm_caps
 
 ABI = "wasm1"
 MAX_MESSAGE = 4 * 1024 * 1024
@@ -102,6 +102,10 @@ def _pack(ptr: int, length: int) -> int:
 def _unpack(value: int) -> tuple[int, int]:
     value &= 0xFFFFFFFFFFFFFFFF
     return value >> 32, value & 0xFFFFFFFF
+
+
+# Accès réseau de l'API classique : ils contourneraient la liste d'hôtes du bac à sable.
+UNFILTERED_NET = frozenset({"http_get", "http_request", "http_download", "register_shop_source"})
 
 
 def data_dir_of(info: Any) -> Path:
@@ -247,7 +251,11 @@ class WasmHost:
                 except wasm_caps.CapabilityError as exc:
                     reply = json.dumps({"__error": str(exc)})
                 else:
-                    reply = self._bridge.dispatch(name, args)
+                    if detect.camel_to_snake(name) in UNFILTERED_NET:
+                        reply = json.dumps({"__error": f"« {name} » est fermé aux plugins WebAssembly : utilisez "
+                                                       "net.fetch (hôtes déclarés dans sandbox.network)."})
+                    else:
+                        reply = self._bridge.dispatch(name, args)
         finally:
             self._ctx = outer
             self._arm()

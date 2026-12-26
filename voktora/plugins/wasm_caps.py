@@ -86,29 +86,40 @@ def host_matches(pattern: str, host: str, port: int) -> bool:
     return host == name
 
 
+def _connect(ips: list[str], port: int, timeout: float) -> socket.socket:
+    """Première adresse VALIDÉE qui répond (IPv6 puis IPv4, par exemple) ; aucune nouvelle résolution."""
+    error: OSError = OSError("aucune adresse")
+    for ip in ips[:4]:
+        try:
+            return socket.create_connection((ip, port), timeout)
+        except OSError as exc:
+            error = exc
+    raise error
+
+
 class _Pinned:
     """Connexion HTTP(S) vers une adresse DÉJÀ validée : un second DNS ne peut pas rediriger vers une adresse interne."""
 
     @staticmethod
-    def make(scheme: str, host: str, port: int, ip: str, timeout: float):
+    def make(scheme: str, host: str, port: int, ips: list[str], timeout: float):
         if scheme == "https":
             context = ssl.create_default_context()
 
             class Secure(http.client.HTTPSConnection):
                 def connect(self):
-                    sock = socket.create_connection((ip, port), timeout)
+                    sock = _connect(ips, port, timeout)
                     self.sock = context.wrap_socket(sock, server_hostname=host)
 
             return Secure(host, port, timeout=timeout, context=context)
 
         class Plain(http.client.HTTPConnection):
             def connect(self):
-                self.sock = socket.create_connection((ip, port), timeout)
+                self.sock = _connect(ips, port, timeout)
 
         return Plain(host, port, timeout=timeout)
 
 
-def _resolve(host: str, port: int, allow_private: bool) -> str:
+def _resolve(host: str, port: int, allow_private: bool) -> list[str]:
     try:
         infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except OSError as exc:
@@ -120,7 +131,7 @@ def _resolve(host: str, port: int, allow_private: bool) -> str:
             raise CapabilityError(f"Adresse non publique refusée ({address}) : réglage « allow_private » requis.")
     if not addresses:
         raise CapabilityError(f"Hôte introuvable : {host}")
-    return addresses[0]
+    return list(dict.fromkeys(addresses))                  # toutes validées ci-dessus
 
 
 class Broker:
@@ -225,10 +236,10 @@ class Broker:
             if origin is not None and origin != (scheme, host, port):   # secrets jamais transmis à une autre origine
                 headers = {k: v for k, v in headers.items() if k.lower() not in ("authorization", "cookie")}
             origin = (scheme, host, port)
-            ip = _resolve(host, port, policy["allow_private"])
+            ips = _resolve(host, port, policy["allow_private"])
             self.meter.charge("net_requests", 1, "net_requests")
             self.meter.charge("net_bytes", len(body), "net_bytes")
-            conn = _Pinned.make(scheme, host, port, ip, timeout)
+            conn = _Pinned.make(scheme, host, port, ips, timeout)
             try:
                 target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
                 conn.request(method, target, body=body or None, headers=headers)

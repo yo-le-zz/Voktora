@@ -10,7 +10,7 @@ from concurrent.futures import Future
 from concurrent.futures import TimeoutError as FutureTimeout
 
 from plugins import wasm_host
-from PySide6.QtCore import QObject, QThread, Signal
+from PySide6.QtCore import QObject, Qt, QThread, Signal
 from PySide6.QtWidgets import QMessageBox, QWidget
 
 ASK_TIMEOUT = 600.0
@@ -43,10 +43,17 @@ class WasmAsk(QObject):
             return False
 
     def _dialog(self, text: str) -> bool:
-        box = QMessageBox(QMessageBox.Question, "Demande d'un plugin", text, QMessageBox.Yes | QMessageBox.No, self.window)
-        box.setTextFormat(box.textFormat().PlainText)         # le texte contient des chaînes fournies par le plugin
-        box.setDefaultButton(QMessageBox.No)
-        return box.exec() == QMessageBox.Yes
+        box = QMessageBox(self.window)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle("Demande d'un plugin")
+        box.setTextFormat(Qt.TextFormat.PlainText)            # le texte contient des chaînes fournies par le plugin
+        box.setText(text)
+        allow = box.addButton("Autoriser", QMessageBox.ButtonRole.AcceptRole)
+        refuse = box.addButton("Refuser", QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(refuse)
+        box.setEscapeButton(refuse)
+        box.exec()
+        return box.clickedButton() is allow
 
     def _answer(self, text: str, future: Future) -> None:
         answer = False

@@ -52,6 +52,7 @@ ALLOWED_SUFFIXES = frozenset({
     ".js", ".mjs", ".rs", ".toml", ".lock", ".html", ".htm", ".yaml", ".yml", ".ini", ".cfg", ".csv", ".tsv", ".xml",
     ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".ttf", ".otf", ".woff", ".woff2", ".wav", ".ogg", ".mp3", ".qml",
     ".ui", ".po", ".pyi", ".rst", ".license", ".typed",
+    ".wasm", ".sig",                       # module WebAssembly (exécuté seulement dans le bac à sable) et signature
 })
 MAX_FILES = 500                       # 1.1.1 : plugins à nombreux fichiers (plugins de plusieurs modules)
 MAX_FILE_BYTES = 32 * 1024 * 1024

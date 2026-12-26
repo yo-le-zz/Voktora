@@ -128,7 +128,7 @@ def test_incomplete_share_is_shown_in_red_with_a_hint(two, tmp_path):
     a.store.update_share(share.id, status="incomplete")
     dialog = P2PDialog(a)
     text = dialog.share_list.item(0).text()
-    assert "INCOMPLÈTE" in text and "Gros projet" in text and "⚠" in dialog.share_hint.text()
+    assert "INCOMPLÈTE" in text and "Gros projet" in text and "restaurez" in dialog.share_hint.text()        # sans emoji : icons les retire
     dialog.close()
 
 

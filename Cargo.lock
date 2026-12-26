@@ -437,14 +437,14 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vk-fs"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "rayon",
 ]
 
 [[package]]
 name = "vk-hash"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "crc32fast",
  "rayon",
@@ -453,7 +453,7 @@ dependencies = [
 
 [[package]]
 name = "vk-index"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "crc32fast",
  "rayon",
@@ -462,28 +462,28 @@ dependencies = [
 
 [[package]]
 name = "vk-search"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "rayon",
 ]
 
 [[package]]
 name = "vk-watch"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "notify",
 ]
 
 [[package]]
 name = "voktora-plugin"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "voktora_native"
-version = "1.5.0"
+version = "1.5.1"
 dependencies = [
  "pyo3",
  "rayon",
