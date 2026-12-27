@@ -439,7 +439,7 @@ def apply_theme_to_app(app) -> None:
         theme = load_theme("default")
     import skins
     theme = {**theme, "colors": {**theme["colors"], **skins.current()["colors"]}}      # retouches du skin actif
-    qss = _build_qss(theme)
+    qss = _build_qss(theme) + skins.stylesheet(theme["colors"])
     try:
         import plugins
         with contextlib.suppress(Exception):
@@ -455,7 +455,9 @@ def apply_theme_to_app(app) -> None:
         app.setStyleSheet(qss)
     try:
         import icons
-        icons.set_default_color(theme.get("text", "#cdd6f4"))
+        skin = skins.current()
+        icons.set_variant(skin["icons"])
+        icons.set_default_color(theme["colors"].get("blue" if skin["tint"] == "accent" else "text", "#cdd6f4"))
     except Exception:
         pass         # les icônes gardent leur couleur par défaut
 

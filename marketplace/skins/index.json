@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "skins": [
+    {
+      "id": "papier",
+      "name": "Papier",
+      "description": "Liste claire et nette.",
+      "layout": "grid",
+      "sidebar": "left",
+      "theme": "sobre-clair",
+      "style": "net",
+      "icons": "contour",
+      "tint": "texte",
+      "colors": {}
+    },
+    {
+      "id": "nebuleuse",
+      "name": "Nébuleuse",
+      "description": "Galaxie violette.",
+      "layout": "galaxy",
+      "sidebar": "hidden",
+      "theme": "sobre",
+      "style": "doux",
+      "icons": "standard",
+      "tint": "accent",
+      "colors": {
+        "base": "#100b18",
+        "mantle": "#1a1226",
+        "blue": "#b79cf0"
+      }
+    },
+    {
+      "id": "metropole",
+      "name": "Métropole",
+      "description": "Ville de nuit, accent cyan.",
+      "layout": "city",
+      "sidebar": "hidden",
+      "theme": "sobre",
+      "style": "net",
+      "icons": "plein",
+      "tint": "texte",
+      "colors": {
+        "base": "#0d1117",
+        "mantle": "#151b23",
+        "blue": "#6fd0e0"
+      }
+    },
+    {
+      "id": "atelier",
+      "name": "Atelier",
+      "description": "Bureau flottant aux tons chauds.",
+      "layout": "desk",
+      "sidebar": "right",
+      "theme": "sobre",
+      "style": "doux",
+      "icons": "standard",
+      "tint": "texte",
+      "colors": {
+        "base": "#1a1715",
+        "mantle": "#221e1b",
+        "blue": "#d99f75"
+      }
+    },
+    {
+      "id": "terminal",
+      "name": "Terminal",
+      "description": "Cockpit vert, très dense.",
+      "layout": "cockpit",
+      "sidebar": "hidden",
+      "theme": "sobre",
+      "style": "compact",
+      "icons": "contour",
+      "tint": "accent",
+      "colors": {
+        "base": "#0c100c",
+        "mantle": "#121812",
+        "blue": "#7cc096"
+      }
+    },
+    {
+      "id": "journal",
+      "name": "Journal",
+      "description": "Frise claire.",
+      "layout": "timeline",
+      "sidebar": "left",
+      "theme": "sobre-clair",
+      "style": "doux",
+      "icons": "standard",
+      "tint": "texte",
+      "colors": {}
+    }
+  ]
+}

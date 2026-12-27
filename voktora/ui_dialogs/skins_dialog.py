@@ -10,8 +10,9 @@ from pathlib import Path
 import skins
 import theme_manager
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
+    QCheckBox,
     QColorDialog,
     QComboBox,
     QDialog,
@@ -45,16 +46,26 @@ class SkinsDialog(QDialog):
         self.sidebar_box = self._combo(skins.SIDEBARS.items())
         self.theme_box = self._combo((k, k) for k in theme_manager.get_available_themes())
 
+        self.style_box = self._combo(skins.STYLES.items())
+        self.icons_box = self._combo(skins.ICON_PACKS.items())
+        self.tint_box = self._combo(skins.ICON_TINTS.items())
+
         form = QFormLayout()
         form.addRow("Disposition", self.layout_box)
         form.addRow("Barre latérale", self.sidebar_box)
         form.addRow("Thème", self.theme_box)
+        form.addRow("Style", self.style_box)
+        form.addRow("Icônes", self.icons_box)
+        form.addRow("Teinte des icônes", self.tint_box)
         self.color_buttons = {}
         for key, label in skins.COLOR_KEYS.items():
             button = QPushButton()
             button.clicked.connect(lambda _=False, k=key: self._pick(k))
             self.color_buttons[key] = button
             form.addRow(label, button)
+
+        self.spotlight_box = QCheckBox("Faire ressortir fortement le meilleur résultat de recherche")
+        form.addRow("Recherche", self.spotlight_box)
 
         right = QVBoxLayout()
         right.addWidget(self.description)
@@ -65,7 +76,7 @@ class SkinsDialog(QDialog):
         top.addLayout(right, 2)
 
         buttons = QHBoxLayout()
-        for label, slot in (("Importer…", self._import), ("Exporter…", self._export),
+        for label, slot in (("Catalogue en ligne…", self._catalog), ("Importer…", self._import), ("Exporter…", self._export),
                             ("Enregistrer comme…", self._save_as), ("Supprimer", self._delete)):
             button = QPushButton(label)
             button.clicked.connect(slot)
@@ -108,9 +119,11 @@ class SkinsDialog(QDialog):
         skin = current if current["id"] == self._selected() else skins.all_skins()[self._selected()]
         self.description.setText(skin["description"])
         for box, value in ((self.layout_box, skin["layout"]), (self.sidebar_box, skin["sidebar"]),
-                           (self.theme_box, skin["theme"])):
+                           (self.theme_box, skin["theme"]), (self.style_box, skin["style"]),
+                           (self.icons_box, skin["icons"]), (self.tint_box, skin["tint"])):
             box.setCurrentIndex(max(0, box.findData(value)))
         self._colors = dict(skin["colors"])
+        self.spotlight_box.setChecked(skin["spotlight"])
         self._paint()
         self.delete_button.setEnabled(skin["id"] not in skins.BUILTIN)
 
@@ -118,7 +131,9 @@ class SkinsDialog(QDialog):
         for key, button in self.color_buttons.items():
             value = self._colors.get(key)
             button.setText(value or "Couleur du thème")
-            button.setStyleSheet(f"border-left: 14px solid {value};" if value else "")
+            swatch = QPixmap(16, 16)
+            swatch.fill(QColor(value) if value else Qt.transparent)
+            button.setIcon(QIcon(swatch))                      # pastille : une bordure épaisse se dessinait mal
 
     def _pick(self, key: str) -> None:
         color = QColorDialog.getColor(QColor(self._colors.get(key, "#7c9cf5")), self)
@@ -128,11 +143,27 @@ class SkinsDialog(QDialog):
 
     def _parts(self) -> dict:
         return {"layout": self.layout_box.currentData(), "sidebar": self.sidebar_box.currentData(),
-                "theme": self.theme_box.currentData(), "colors": dict(self._colors)}
+                "theme": self.theme_box.currentData(), "style": self.style_box.currentData(),
+                "icons": self.icons_box.currentData(), "tint": self.tint_box.currentData(), "colors": dict(self._colors), "spotlight": self.spotlight_box.isChecked()}
 
     def apply(self) -> None:
         skins.apply(self._selected(), self._parts())
         self._on_applied()
+
+    def _catalog(self) -> None:
+        from ui_main.task_dialog import OUTCOME_OK, run_with_progress
+        done = run_with_progress(self, "Catalogue de skins", lambda _ctx: skins.fetch_catalog())
+        if done.outcome != OUTCOME_OK:
+            if done.error:
+                QMessageBox.warning(self, "Skins", done.error)
+            return
+        choices = {f"{s['name']} — {s['description']}": s for s in done.result}
+        if not choices:
+            QMessageBox.information(self, "Skins", "Le catalogue est vide.")
+            return
+        label, ok = QInputDialog.getItem(self, "Catalogue de skins", "Skin à installer :", list(choices), 0, False)
+        if ok:
+            self._try(lambda: self._reload(skins.save(choices[label])["id"]))
 
     def _save_as(self) -> None:
         name, ok = QInputDialog.getText(self, "Enregistrer le skin", "Nom du skin :")

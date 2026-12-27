@@ -27,6 +27,8 @@ Item {
                     required property string where
                     required property string badge
                     required property string tint
+                required property string icon
+                required property bool best
                     required property bool picked
                     required property bool missing
                     required property int px
@@ -35,10 +37,13 @@ Item {
                     width: 234; height: 112; radius: 10
                     color: desk.c.mantle
                     border.color: picked ? desk.c.blue : desk.c.surface1
+                    opacity: hub.spotlight && !best ? 0.35 : 1
+                    z: hub.spotlight && best ? 100000 : 0
+                    Halo { visible: hub.spotlight && win.best; accent: desk.c.blue }
 
                     Rectangle {
                         width: parent.width; height: 30; radius: 10; color: desk.c.surface0
-                        Rectangle { width: 8; height: 8; radius: 4; x: 12; anchors.verticalCenter: parent.verticalCenter; color: win.tint }
+                        Image { x: 8; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter; source: win.icon; sourceSize: Qt.size(48, 48) }
                         Text { x: 28; width: parent.width - 40; anchors.verticalCenter: parent.verticalCenter
                                text: win.name; textFormat: Text.PlainText; elide: Text.ElideRight
                                color: desk.c.text; font.pixelSize: 13; font.weight: Font.DemiBold }
