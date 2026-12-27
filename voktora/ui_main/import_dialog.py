@@ -123,7 +123,7 @@ class ImportDialog(QDialog):
         layout.addLayout(src_row)
 
         self._source_info = QLabel("")
-        self._source_info.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self._source_info.setStyleSheet("color: #a7abb4; font-size: 12px;")
         self._source_info.setWordWrap(True)
         layout.addWidget(self._source_info)
 

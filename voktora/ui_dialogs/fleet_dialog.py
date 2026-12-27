@@ -156,7 +156,7 @@ class FleetDialog(QDialog):
             item.setData(0, Qt.UserRole, st.path)
             item.setData(1, Qt.UserRole, st.name)
             if st.problems:
-                item.setForeground(5, QColor("#f9e2af"))
+                item.setForeground(5, QColor("#d9bd7a"))
             self.table.addTopLevelItem(item)
         self.table.setUpdatesEnabled(True)
         for col in range(5):
@@ -266,7 +266,7 @@ class FleetDialog(QDialog):
 
     def _show_activity(self, data: dict) -> None:
         if data.get("error"):
-            self.act_view.setHtml(f"<p style='color:#f38ba8'>⚠ {html.escape(data['error'])}</p>")
+            self.act_view.setHtml(f"<p style='color:#e07c82'>⚠ {html.escape(data['error'])}</p>")
             return
         def block(title: str, items: list) -> str:
             rows = "".join(f"<li><a href='{html.escape(i.get('url', ''))}'>#{i.get('number')}</a> {html.escape(i.get('title', ''))}"
@@ -274,7 +274,7 @@ class FleetDialog(QDialog):
                            f"{' (brouillon)' if i.get('draft') else ''}</span></li>" for i in items) or "<li>aucun</li>"
             return f"<h4>{title} ({len(items)})</h4><ul>{rows}</ul>"
         ci = data.get("ci", {})
-        errs = "".join(f"<p style='color:#f9e2af'>⚠ {html.escape(e)}</p>" for e in data.get("errors", []))
+        errs = "".join(f"<p style='color:#d9bd7a'>⚠ {html.escape(e)}</p>" for e in data.get("errors", []))
         self.act_view.setHtml(f"<h3>{html.escape(data['repo'])} <small>({html.escape(data['host'])})</small></h3>"
                               f"<p>Intégration continue : {CI_ICON.get(ci.get('state'), '—')} {html.escape(ci.get('name', ''))}</p>"
                               + block("Demandes de fusion ouvertes", data.get("pulls", []))

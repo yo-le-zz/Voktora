@@ -1,6 +1,58 @@
 {
  "versions": [
   {
+   "version": "1.7.0",
+   "date": "2026-12-27",
+   "sections": [
+    {
+     "title": "Voktora skins (`doc/SKINS.md`)",
+     "items": [
+      "Cinq nouvelles dispositions en plus de « Sobre » : **Galaxie 3D**, **Bureau flottant**, **Ville**, **Cockpit clavier**, **Frise**.",
+      "Chaque partie se retouche (disposition, barre latérale, thème, couleurs) ; skins personnels, import et export en JSON (données uniquement, aucun code exécuté)."
+     ]
+    }
+   ]
+  },
+  {
+   "version": "1.6.0",
+   "date": "2026-12-27",
+   "sections": [
+    {
+     "title": "Écran des projets (Qt Quick)",
+     "items": [
+      "Cartes ou liste, recherche, tri et regroupement ; seuls les éléments visibles sont créés.",
+      "**Mode sélection** : le rond en haut à droite d'un projet (ou Ctrl+clic) ; un clic sélectionne alors au lieu d'ouvrir, et « Actions… » agit sur la sélection.",
+      "Interface classique conservée : Paramètres → « Interface classique »."
+     ]
+    },
+    {
+     "title": "Style",
+     "items": [
+      "Thèmes **Sobre** (par défaut) et **Sobre clair**. Le thème « default » est remplacé une fois par « Sobre ».",
+      "Couleurs écrites en dur alignées sur la palette ; barre de menus sans emojis."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "Liste classique : recliquer sur le projet courant l'ouvre de nouveau."
+     ]
+    },
+    {
+     "title": "Paquets",
+     "items": [
+      "Les modules Qt inutilisés (dont WebEngine) sont retirés après compilation (`tools/prune_qml.py`)."
+     ]
+    },
+    {
+     "title": "Différences avec l'ancien écran",
+     "items": [
+      "Pas de glisser-déposer pour classer (utiliser « Actions… ») ni de groupes repliables ; la disponibilité se limite à « Dossier introuvable »."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.5.1",
    "date": "2026-12-25",
    "sections": [
@@ -322,99 +374,6 @@
       "Canal du moniteur : un processus du MÊME utilisateur capable de lire la mémoire de Voktora peut obtenir le secret.",
       "Non testé de bout en bout : push de config entre deux vrais PC, mode dirigé en réseau réel, notifications sous Windows/macOS, script de mise à jour Windows.",
       "Le glisser pour réordonner de Workflow Forge ne gère que les suites simples ; les déclencheurs restent en JSON."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.3",
-   "date": "2026-11-14",
-   "sections": [
-    {
-     "title": "Moniteur développeur global (nouveau)",
-     "items": [
-      "**Seconde fenêtre dans un processus DÉTACHÉ** : elle ne bloque pas Voktora et reste ouverte si Voktora plante. Elle suit en direct un journal JSON Lines (`<données>/devmon/session-*.jsonl`) : exceptions non gérées (fil principal, threads, « unraisable »), plantages natifs (`faulthandler`), journaux Python et messages Qt, clics, menus, raccourcis, fenêtres, hooks de plugins, écritures de configuration, blocages de l'interface (avec la pile du fil principal), battement de cœur → état *en marche / figé / arrêté / plantage probable*.",
-      "**4 modes**, modifiables en direct depuis la fenêtre : `crash`, `normal`, `verbose`, `trace`.",
-      "Activation : `voktora --dev[=mode]`, variable `VOKTORA_DEV`, ou Préférences › « Moniteur développeur global… » (option de démarrage automatique).",
-      "Confidentialité : jamais le texte saisi ni le contenu des champs, secrets masqués, fenêtres de coffre/mot de passe ignorées, 10 sessions conservées, 25 Mo max par session.",
-      "Voir `doc/DEVMONITOR.md`."
-     ]
-    },
-    {
-     "title": "Boutiques : 45 thèmes, 8 packs d'icônes, 10 styles",
-     "items": [
-      "Packs d'icônes SVG (~185 icônes aux noms MDI, `currentColor` pris en charge) ; styles QSS sans `url()` ni `@import`.",
-      "**Correctif** : la fenêtre des boutiques ne s'ouvrait pas (« je clique, rien ne se passe ») — une valeur par défaut évaluée trop tôt levait une `KeyError` quand un objet installé n'était pas encore dans le catalogue. Test de non-régression ajouté."
-     ]
-    },
-    {
-     "title": "Plugins",
-     "items": [
-      "**Améliorés (1.1.0, avec tests et interface plus lisible)** : todo-scanner, git-insights, focus-timer, project-counter, zen-mode, quick-notes.",
-      "**Nouveaux** : gitignore-gen, license-picker, changelog-builder, snippet-vault, color-lab (Python) ; text-case-js, json-clipboard-js, generators-js (JavaScript) ; loc-counter-rs (Rust, nécessite cargo)."
-     ]
-    },
-    {
-     "title": "Mise à jour automatique",
-     "items": [
-      "Nouveau script d'installation (`update_install.py`) : détecte l'architecture et la famille de distribution, choisit le bon fichier (deb/rpm/pacman/AppImage/tar/msi/exe), arrête Voktora (TERM puis KILL), installe en arrière-plan avec 2 tentatives, journal `update.log`, notification, relance de l'ancienne version en cas d'échec."
-     ]
-    },
-    {
-     "title": "Site",
-     "items": [
-      "Page d'accueil beaucoup plus sobre : commandes d'installation (à copier) et un court paragraphe, polices système, clair/sombre automatique."
-     ]
-    },
-    {
-     "title": "Divers",
-     "items": [
-      "Tests rendus indépendants des dossiers résiduels du dépôt (le catalogue `index.json` fait foi) ; verrou sur l'écriture de `config.json`."
-     ]
-    },
-    {
-     "title": "Limites connues",
-     "items": [
-      "Le script de mise à jour Windows (PowerShell) n'a pas été testé sous Windows. Les plugins Rust sont natifs (pas de bac à sable) et exigent cargo.",
-      "Les packs d'icônes ne couvrent que ~185 noms MDI. Les générateurs aléatoires JS ne sont pas cryptographiques.",
-      "Moniteur : le masquage des secrets est « au mieux » ; un plantage natif très précoce (avant l'activation) n'est pas capté."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.2",
-   "date": "2026-11-13",
-   "sections": [
-    {
-     "title": "Cinq plugins avancés (marketplace officiel, API 5)",
-     "items": [
-      "**code-inspector** : analyse statique Python/Rust/JS/C++/config, graphe d'architecture (appels classés *certain / probable / inconnu*), ponts Python × Rust, audit de dépendances hors-ligne, exports JSON / Markdown+Mermaid / SVG / HTML interactif / PDF.",
-      "**devops-center** : Git (sans push), Docker, SSH, GitHub, pipelines, déploiements avec sauvegarde et restauration automatique, confirmation obligatoire en production.",
-      "**api-studio** : client HTTP (auth, OAuth2 + PKCE), variables, extraction, scripts Python/JS, WebSocket, serveur mock, import/export OpenAPI et Postman.",
-      "**project-knowledge** : recherche plein texte BM25 + similarité TF-IDF (ce ne sont PAS des embeddings), wiki, diagrammes, doc d'API.",
-      "**workflow-forge** : éditeur visuel d'automatisations (blocs, expressions, cron, déclencheurs, moteur d'exécution).",
-      "Chacun a ses tests (`tests/test_plugin_*.py`) et passe `plugin_tool validate --run`."
-     ]
-    },
-    {
-     "title": "Site et documentation",
-     "items": [
-      "Site : version affichée 1.1.2, présentation des cinq plugins et de la documentation développeurs.",
-      "Documentation : fiches des plugins fournis (`doc/plugins/SHIPPED.md`), index du marketplace régénéré."
-     ]
-    },
-    {
-     "title": "Divers",
-     "items": [
-      "Nettoyages ruff ; version synchronisée partout (1.1.2)."
-     ]
-    },
-    {
-     "title": "Limites connues",
-     "items": [
-      "L'isolation des scripts n'est pas un bac à sable de sécurité ; le déploiement SSH n'a pas été testé sur un vrai serveur ; le jeton `http_in` de Workflow Forge est stocké en clair dans les données du plugin ; les blocs Rust/JS exigent rustc/node.",
-      "Reporté : synchronisation >2 PC, notifications, archivage de projets, paquets signés, import de raccourcis/thèmes, accessibilité, suggestions IA de diff/commit."
      ]
     }
    ]

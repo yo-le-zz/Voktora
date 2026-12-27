@@ -49,7 +49,7 @@ class JsonConfigEditorDialog(QDialog):
         )
         warning.setWordWrap(True)
         warning.setStyleSheet(
-            "background:#3a2323; color:#f38ba8; border:1px solid #f38ba8;"
+            "background:#3a2323; color:#e07c82; border:1px solid #e07c82;"
             " border-radius:6px; padding:10px; font-size:12px;"
         )
         v.addWidget(warning)
@@ -86,18 +86,18 @@ class JsonConfigEditorDialog(QDialog):
         cfg = core._load_config()
         self._editor.setPlainText(json.dumps(cfg, indent=2, ensure_ascii=False))
         self._status_lbl.setText(f"Chargé depuis {core.get_config_path()}")
-        self._status_lbl.setStyleSheet("font-size: 11px; color:#a6adc8;")
+        self._status_lbl.setStyleSheet("font-size: 11px; color:#a7abb4;")
 
     def _parse(self) -> dict | None:
         try:
             data = json.loads(self._editor.toPlainText())
         except json.JSONDecodeError as e:
             self._status_lbl.setText(f"❌ JSON invalide : {e}")
-            self._status_lbl.setStyleSheet("font-size: 11px; color:#f38ba8;")
+            self._status_lbl.setStyleSheet("font-size: 11px; color:#e07c82;")
             return None
         if not isinstance(data, dict):
             self._status_lbl.setText("❌ Le contenu doit être un objet JSON (dict) au premier niveau.")
-            self._status_lbl.setStyleSheet("font-size: 11px; color:#f38ba8;")
+            self._status_lbl.setStyleSheet("font-size: 11px; color:#e07c82;")
             return None
         return data
 
@@ -105,7 +105,7 @@ class JsonConfigEditorDialog(QDialog):
         data = self._parse()
         if data is not None:
             self._status_lbl.setText("✅ Syntaxe JSON valide.")
-            self._status_lbl.setStyleSheet("font-size: 11px; color:#a6e3a1;")
+            self._status_lbl.setStyleSheet("font-size: 11px; color:#7cc096;")
 
     def _save(self) -> None:
         data = self._parse()

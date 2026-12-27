@@ -41,7 +41,7 @@ class MasterPasswordSetupDialog(QDialog):
 
         title = QLabel("Bienvenue dans Voktora !")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("font-size: 16px; font-weight: bold; color: #cdd6f4;")
+        title.setStyleSheet("font-size: 16px; font-weight: bold; color: #e6e7ea;")
         v.addWidget(title)
 
         desc = QLabel(
@@ -53,12 +53,12 @@ class MasterPasswordSetupDialog(QDialog):
         desc.setWordWrap(True)
         desc.setTextFormat(Qt.RichText)
         desc.setAlignment(Qt.AlignCenter)
-        desc.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        desc.setStyleSheet("color: #a7abb4; font-size: 12px;")
         v.addWidget(desc)
 
         sep = QFrame()
         sep.setFrameShape(QFrame.HLine)
-        sep.setStyleSheet("color: #313244;")
+        sep.setStyleSheet("color: #2a2d33;")
         v.addWidget(sep)
 
         form = QFormLayout()
@@ -84,7 +84,7 @@ class MasterPasswordSetupDialog(QDialog):
         v.addLayout(form)
 
         self._err = QLabel("")
-        self._err.setStyleSheet("color: #f38ba8; font-size: 11px;")
+        self._err.setStyleSheet("color: #e07c82; font-size: 11px;")
         self._err.setAlignment(Qt.AlignCenter)
         v.addWidget(self._err)
 
@@ -95,7 +95,7 @@ class MasterPasswordSetupDialog(QDialog):
         v.addWidget(btn)
 
         skip = QPushButton("Passer (vault non chiffre — deconseille)")
-        skip.setStyleSheet("color: #6c7086; font-size: 11px;")
+        skip.setStyleSheet("color: #7d828c; font-size: 11px;")
         skip.clicked.connect(self._skip)
         v.addWidget(skip)
 
@@ -105,7 +105,7 @@ class MasterPasswordSetupDialog(QDialog):
         has_digit  = any(c.isdigit() for c in text)
         has_symbol = any(not c.isalnum() for c in text)
         score      = n // 4 + has_upper + has_digit + has_symbol
-        colors = ["#f38ba8", "#fab387", "#f9e2af", "#a6e3a1"]
+        colors = ["#e07c82", "#d99f75", "#d9bd7a", "#7cc096"]
         labels = ["Tres faible", "Faible", "Moyen", "Fort"]
         idx    = min(score, 3) if n >= 4 else 0
         self._strength.setText(labels[idx])

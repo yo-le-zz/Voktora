@@ -115,7 +115,7 @@ class MigrateDialog(QDialog):
             "sur la machine cible. Les chemins sont remappés automatiquement."
         )
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        desc.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(desc)
 
         # ── Onglets ──
@@ -137,7 +137,7 @@ class MigrateDialog(QDialog):
 
         # ── Barre de progression ──
         self._progress_lbl = QLabel("")
-        self._progress_lbl.setStyleSheet("color: #a6adc8; font-size: 11px;")
+        self._progress_lbl.setStyleSheet("color: #a7abb4; font-size: 11px;")
         layout.addWidget(self._progress_lbl)
 
         self._progress_bar = QProgressBar()
@@ -202,7 +202,7 @@ class MigrateDialog(QDialog):
         grp2_layout = QVBoxLayout()
         self._export_summary = QLabel(self._build_export_summary())
         self._export_summary.setWordWrap(True)
-        self._export_summary.setStyleSheet("font-size: 12px; color: #a6adc8;")
+        self._export_summary.setStyleSheet("font-size: 12px; color: #a7abb4;")
         grp2_layout.addWidget(self._export_summary)
         grp2.setLayout(grp2_layout)
         layout.addWidget(grp2)
@@ -271,10 +271,10 @@ class MigrateDialog(QDialog):
         for line in log:
             self._log(line)
         for w in warn:
-            self._log(f"⚠ {w}", color="#fab387")
+            self._log(f"⚠ {w}", color="#d99f75")
         if ok:
             dest = self._export_dest_edit.text()
-            self._log(f"✅ {msg}", color="#a6e3a1")
+            self._log(f"✅ {msg}", color="#7cc096")
             QMessageBox.information(
                 self, "Export réussi",
                 f"Le bundle de migration a été créé :\n\n{dest}\n\n"
@@ -282,7 +282,7 @@ class MigrateDialog(QDialog):
                 "« Importer » pour restaurer vos projets."
             )
         else:
-            self._log(f"❌ {msg}", color="#f38ba8")
+            self._log(f"❌ {msg}", color="#e07c82")
             QMessageBox.critical(self, "Erreur d'export", msg)
 
     # ──────────────────────────────────────────────
@@ -313,7 +313,7 @@ class MigrateDialog(QDialog):
         # Infos bundle (remplies dynamiquement)
         self._bundle_info_lbl = QLabel("Sélectionnez un fichier .mpack pour voir ses infos.")
         self._bundle_info_lbl.setWordWrap(True)
-        self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #6c7086;")
+        self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #7d828c;")
         form_src.addRow("", self._bundle_info_lbl)
 
         grp_src.setLayout(form_src)
@@ -341,7 +341,7 @@ class MigrateDialog(QDialog):
             "Les projets dont le chemin d'origine est introuvable seront\n"
             "recherchés dans : <racine>/<nom_projet>/"
         )
-        hint.setStyleSheet("font-size: 11px; color: #6c7086;")
+        hint.setStyleSheet("font-size: 11px; color: #7d828c;")
         hint.setWordWrap(True)
         form_dst.addRow("", hint)
 
@@ -357,7 +357,7 @@ class MigrateDialog(QDialog):
             "manuelles (format  ancien_préfixe : nouveau_préfixe)."
         )
         rules_hint.setWordWrap(True)
-        rules_hint.setStyleSheet("font-size: 11px; color: #6c7086;")
+        rules_hint.setStyleSheet("font-size: 11px; color: #7d828c;")
         rules_layout.addWidget(rules_hint)
 
         self._rules_list = QListWidget()
@@ -416,7 +416,7 @@ class MigrateDialog(QDialog):
         p = Path(text.strip())
         if not p.exists() or not text.strip():
             self._bundle_info_lbl.setText("Sélectionnez un fichier .mpack pour voir ses infos.")
-            self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #6c7086;")
+            self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #7d828c;")
             return
         info = mc.validate_bundle(p)
         if info["valid"]:
@@ -431,10 +431,10 @@ class MigrateDialog(QDialog):
                 f"✅ Bundle valide  |  {arrow}  |  {n_proj} projet(s)  "
                 f"|  {size_kb} Ko  |  Créé le {created}"
             )
-            self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #a6e3a1;")
+            self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #7cc096;")
         else:
             self._bundle_info_lbl.setText(f"❌ {info['error']}")
-            self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #f38ba8;")
+            self._bundle_info_lbl.setStyleSheet("font-size: 11px; color: #e07c82;")
 
     def _add_rule(self) -> None:
         old = self._rule_old_edit.text().strip()
@@ -517,16 +517,16 @@ class MigrateDialog(QDialog):
         for line in log:
             self._log(line)
         for w in warn:
-            self._log(f"⚠ {w}", color="#fab387")
+            self._log(f"⚠ {w}", color="#d99f75")
         if ok:
-            self._log(f"✅ {msg}", color="#a6e3a1")
+            self._log(f"✅ {msg}", color="#7cc096")
             QMessageBox.information(
                 self, "Import réussi",
                 f"{msg}\n\n"
                 "🔄 Redémarrez Voktora pour charger vos projets importés."
             )
         else:
-            self._log(f"❌ {msg}", color="#f38ba8")
+            self._log(f"❌ {msg}", color="#e07c82")
             QMessageBox.critical(self, "Erreur d'import", msg)
 
     # ──────────────────────────────────────────────

@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-STATE_COLORS = {"stopped": "#6c7086", "running": "#1a7f37", "paused": "#9a6700", "blocked": "#cf222e"}
+STATE_COLORS = {"stopped": "#7d828c", "running": "#1a7f37", "paused": "#9a6700", "blocked": "#cf222e"}
 
 
 class _Done(QObject):
@@ -128,7 +128,7 @@ class SyncGroupPanel(QWidget):
         ctl = snap.get("control", {})
         state = ctl.get("state", "stopped")
         self.state.setText(f"{ctl.get('icon', '')} État : {ctl.get('label', '')}")
-        self.state.setStyleSheet(f"font-weight:600;padding:4px;color:{STATE_COLORS.get(state, '#6c7086')}")
+        self.state.setStyleSheet(f"font-weight:600;padding:4px;color:{STATE_COLORS.get(state, '#7d828c')}")
         self.pause_btn.setText("▶ Reprendre" if ctl.get("paused") else "⏸ Pause")
         self.pause_btn.setEnabled(state != "stopped")
         self.stop_btn.setEnabled(state != "stopped")

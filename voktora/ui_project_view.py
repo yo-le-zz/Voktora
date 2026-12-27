@@ -22,6 +22,7 @@ from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QButtonGroup,
     QComboBox,
     QFrame,
@@ -74,7 +75,7 @@ _LANG_COLORS: dict[str, str] = {
 
 
 def _lang_color(lang: str) -> str:
-    return _LANG_COLORS.get(lang, "#6c7086")
+    return _LANG_COLORS.get(lang, "#7d828c")
 
 
 def _make_emoji_pixmap(emoji: str, size: int = 44) -> QPixmap:
@@ -126,7 +127,7 @@ def _compute_ping(path: str) -> tuple[str, str]:
     return "yellow", "Dossier OK — pas de dépôt Git"
 
 
-_PING_COLORS = {"green": "#a6e3a1", "yellow": "#f9e2af", "red": "#f38ba8"}
+_PING_COLORS = {"green": "#7cc096", "yellow": "#d9bd7a", "red": "#e07c82"}
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -187,7 +188,7 @@ class ProjectCard(QFrame):
         self._name_lbl.setAlignment(Qt.AlignCenter)
         self._name_lbl.setWordWrap(True)
         self._name_lbl.setStyleSheet(
-            "color:#cdd6f4; font-size:11px; font-weight:600; background:transparent;"
+            "color:#e6e7ea; font-size:11px; font-weight:600; background:transparent;"
         )
         self._name_lbl.setMaximumWidth(_CARD_W - 16)
         v.addWidget(self._name_lbl)
@@ -201,7 +202,7 @@ class ProjectCard(QFrame):
         if category:
             lbl_cat = QLabel(category)
             lbl_cat.setStyleSheet(
-                f"background:{category_color or '#74c7ec'}; color:#1e1e2e;"
+                f"background:{category_color or '#6aa8e8'}; color:#16171a;"
                 " border-radius:3px; font-size:8px; padding:1px 4px; font-weight:600;"
             )
             row1.addWidget(lbl_cat)
@@ -226,13 +227,13 @@ class ProjectCard(QFrame):
             lbl_s = QLabel(text)
             sl = text.lower()
             if any(w in sl for w in ("actif", "activ", "running", "en cours")):
-                s_bg, s_fg = "#a6e3a1", "#1e1e2e"
+                s_bg, s_fg = "#7cc096", "#16171a"
             elif any(w in sl for w in ("pause", "stop", "inactif")):
-                s_bg, s_fg = "#fab387", "#1e1e2e"
+                s_bg, s_fg = "#d99f75", "#16171a"
             elif any(w in sl for w in ("archiv", "done", "terminé", "fini")):
-                s_bg, s_fg = "#45475a", "#cdd6f4"
+                s_bg, s_fg = "#363a42", "#e6e7ea"
             else:
-                s_bg, s_fg = "#313244", "#a6adc8"
+                s_bg, s_fg = "#2a2d33", "#a7abb4"
             lbl_s.setStyleSheet(
                 f"background:{s_bg}; color:{s_fg};"
                 " border-radius:3px; font-size:8px; padding:1px 4px;"
@@ -246,7 +247,7 @@ class ProjectCard(QFrame):
         self._ping_dot = QLabel("●", self)
         self._ping_dot.setFixedSize(14, 14)
         self._ping_dot.setAlignment(Qt.AlignCenter)
-        self._ping_dot.setStyleSheet("color:#45475a; font-size:10px; background:transparent;")
+        self._ping_dot.setStyleSheet("color:#363a42; font-size:10px; background:transparent;")
         self._ping_dot.setToolTip("Cliquer pour vérifier l'accessibilité")
         self._ping_dot.setCursor(Qt.PointingHandCursor)
         self._ping_dot.move(_CARD_W - 16, 4)
@@ -255,7 +256,7 @@ class ProjectCard(QFrame):
     # ── Ping (calcul en thread, affichage dans le thread GUI) ─────────────────
 
     def ping(self) -> None:
-        self._ping_dot.setStyleSheet("color:#89b4fa; font-size:10px; background:transparent;")
+        self._ping_dot.setStyleSheet("color:#7c9cf5; font-size:10px; background:transparent;")
         self._ping_dot.setToolTip("Vérification…")
 
         def _work() -> None:
@@ -278,7 +279,7 @@ class ProjectCard(QFrame):
         entry  = self._entry
         emoji  = entry.get("emoji", "")
         icon_p = entry.get("icon_path", "")
-        color  = entry.get("color", "#313244") or "#313244"
+        color  = entry.get("color", "#2a2d33") or "#2a2d33"
         name   = entry.get("name", "?")
         if icon_p and Path(icon_p).is_file():
             pix = QPixmap(icon_p).scaled(44, 44, Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -293,7 +294,7 @@ class ProjectCard(QFrame):
             font.setPixelSize(20)
             font.setBold(True)
             painter.setFont(font)
-            painter.setPen(QColor("#cdd6f4"))
+            painter.setPen(QColor("#e6e7ea"))
             painter.drawText(pix.rect(), Qt.AlignCenter, name[0].upper())
             painter.end()
             self._icon_lbl.setPixmap(pix)
@@ -313,18 +314,18 @@ class ProjectCard(QFrame):
     def _apply_style(self, active: bool) -> None:
         custom = self._custom_color
         if active:
-            border, bg = "#89b4fa", "#1e1e2e"
+            border, bg = "#7c9cf5", "#16171a"
         elif custom:
-            border, bg = custom, "#181825"
+            border, bg = custom, "#1b1d21"
         else:
-            border, bg = "#313244", "#181825"
-        hover_border = "#89b4fa" if not active and not custom else border
+            border, bg = "#2a2d33", "#1b1d21"
+        hover_border = "#7c9cf5" if not active and not custom else border
         self.setStyleSheet(
             f"QFrame#projectCard {{"
             f" background:{bg}; border:2px solid {border}; border-radius:9px;"
             f"}}"
             f"QFrame#projectCard:hover {{"
-            f" background:#1e1e2e; border-color:{hover_border};"
+            f" background:#16171a; border-color:{hover_border};"
             f"}}"
         )
 
@@ -620,6 +621,7 @@ class ProjectListView(QWidget):
         self._tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self._tree.customContextMenuRequested.connect(self._on_context_menu)
         self._tree.currentItemChanged.connect(self._on_current_changed)
+        self._tree.itemClicked.connect(self._on_item_clicked)
         self._tree.itemCollapsed.connect(lambda it: self._remember(it, True))
         self._tree.itemExpanded.connect(lambda it: self._remember(it, False))
         self._tree.projects_dropped.connect(self.projects_dropped)
@@ -725,8 +727,17 @@ class ProjectListView(QWidget):
     def _on_current_changed(self, current: QTreeWidgetItem | None, _prev) -> None:
         if current is None or not current.data(0, _ROLE_PATH):
             return
+        if QApplication.mouseButtons() != Qt.NoButton:        # à la souris : géré par le clic, une seule fois
+            return
         self._selected_path = current.data(0, _ROLE_PATH)
         self.project_selected.emit(self._selected_path)
+
+    def _on_item_clicked(self, item: QTreeWidgetItem, _column: int) -> None:
+        """Ouvre à chaque clic, même sur le projet déjà courant ; Ctrl/Maj ne font que sélectionner."""
+        path = item.data(0, _ROLE_PATH)
+        if path and not QApplication.keyboardModifiers() & (Qt.ControlModifier | Qt.ShiftModifier):
+            self._selected_path = path
+            self.project_selected.emit(path)
 
     def _iter_project_items(self):
         root = self._tree.invisibleRootItem()
@@ -868,7 +879,7 @@ class ProjectBrowser(QWidget):
         bar.addWidget(self._btn_categories)
 
         self._btn_list = QToolButton()
-        self._btn_list.setIcon(_view_icon("list", QColor("#9399b2")))
+        self._btn_list.setIcon(_view_icon("list", QColor("#9298a3")))
         self._btn_list.setToolTip("Vue liste  (glisser un projet sur un groupe pour le classer)")
         self._btn_list.setCheckable(True)
         self._btn_list.setChecked(True)
@@ -876,7 +887,7 @@ class ProjectBrowser(QWidget):
         self._btn_list.clicked.connect(lambda: self._switch(self._MODE_LIST))
 
         self._btn_grid = QToolButton()
-        self._btn_grid.setIcon(_view_icon("grid", QColor("#9399b2")))
+        self._btn_grid.setIcon(_view_icon("grid", QColor("#9298a3")))
         self._btn_grid.setToolTip("Vue grille  (colonnes dynamiques)")
         self._btn_grid.setCheckable(True)
         self._btn_grid.setFixedSize(26, 26)
@@ -920,7 +931,7 @@ class ProjectBrowser(QWidget):
         self._btn_ping.setText("⬤")
         self._btn_ping.setToolTip("Ping — vérifier l'accessibilité de tous les projets")
         self._btn_ping.setFixedSize(26, 24)
-        self._btn_ping.setStyleSheet("color:#45475a;")
+        self._btn_ping.setStyleSheet("color:#363a42;")
         self._btn_ping.clicked.connect(self._ping_all)
         ctrl.addWidget(self._btn_ping)
         v.addLayout(ctrl)
@@ -943,7 +954,7 @@ class ProjectBrowser(QWidget):
         # ── Séparateur + boutons ──────────────────────────────────────────────
         sep = QFrame()
         sep.setFrameShape(QFrame.HLine)
-        sep.setStyleSheet("color: #313244;")
+        sep.setStyleSheet("color: #2a2d33;")
         v.addWidget(sep)
 
         row = QHBoxLayout()
@@ -1016,10 +1027,10 @@ class ProjectBrowser(QWidget):
     # ── Ping ──────────────────────────────────────────────────────────────────
 
     def _ping_all(self) -> None:
-        self._btn_ping.setStyleSheet("color:#89b4fa;")
+        self._btn_ping.setStyleSheet("color:#7c9cf5;")
         self._list_view.ping_all()
         self._grid_view.ping_all()
-        QTimer.singleShot(3000, lambda: self._btn_ping.setStyleSheet("color:#45475a;"))
+        QTimer.singleShot(3000, lambda: self._btn_ping.setStyleSheet("color:#363a42;"))
 
     # ── Données ───────────────────────────────────────────────────────────────
 

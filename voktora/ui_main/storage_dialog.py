@@ -51,7 +51,7 @@ class StorageDialog(QDialog):
         )
         hint.setWordWrap(True)
         hint.setTextFormat(Qt.RichText)
-        hint.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        hint.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(hint)
         layout.addWidget(workers._make_sep())
 

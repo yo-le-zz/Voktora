@@ -37,12 +37,12 @@ class DiagnosticDialog(QDialog):
         layout.setSpacing(14)
 
         has_errors = result.has_errors
-        color      = "#f38ba8" if has_errors else "#fab387"
+        color      = "#e07c82" if has_errors else "#d99f75"
         icon_str   = "⛔" if has_errors else "⚠"
 
         healthy = not result.issues
         if healthy:
-            color, icon_str = "#a6e3a1", "✅"
+            color, icon_str = "#7cc096", "✅"
         title = QLabel(f"{icon_str}  " + ("Aucun problème détecté" if healthy else "Problèmes détectés au démarrage"))
         title.setStyleSheet(f"font-size: 17px; font-weight: 700; color: {color};")
         title.setAlignment(Qt.AlignCenter)
@@ -54,7 +54,7 @@ class DiagnosticDialog(QDialog):
             "Cliquez sur « Réparer » pour tenter une correction automatique."
         )
         sub.setWordWrap(True)
-        sub.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        sub.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(sub)
         layout.addWidget(workers._make_sep())
 
@@ -71,8 +71,8 @@ class DiagnosticDialog(QDialog):
         for issue in result.issues:
             card = QFrame()
             card.setStyleSheet(
-                "QFrame { background-color: #181825; border: 1px solid "
-                + ("#f38ba8" if issue.level == "error" else "#fab387")
+                "QFrame { background-color: #1b1d21; border: 1px solid "
+                + ("#e07c82" if issue.level == "error" else "#d99f75")
                 + "; border-radius: 8px; padding: 10px; }"
             )
             cv = QVBoxLayout(card)
@@ -81,14 +81,14 @@ class DiagnosticDialog(QDialog):
             lbl_title = QLabel(
                 f"{'⛔' if issue.level == 'error' else '⚠'}"
                 f"  <b>{html.escape(issue.title)}</b>"
-                f"  <span style='color:#6c7086; font-size:11px'>[{issue.category}]</span>"
+                f"  <span style='color:#7d828c; font-size:11px'>[{issue.category}]</span>"
             )
             lbl_title.setTextFormat(Qt.RichText)
             cv.addWidget(lbl_title)
 
             lbl_detail = QLabel(html.escape(issue.detail).replace("\n", "<br>"))
             lbl_detail.setWordWrap(True)
-            lbl_detail.setStyleSheet("color: #a6adc8; font-size: 12px;")
+            lbl_detail.setStyleSheet("color: #a7abb4; font-size: 12px;")
             lbl_detail.setTextFormat(Qt.RichText)
             cv.addWidget(lbl_detail)
 
@@ -98,7 +98,7 @@ class DiagnosticDialog(QDialog):
                 btn_fix.setObjectName("warn")
                 btn_fix.setFixedWidth(260)
                 lbl_status = QLabel("")
-                lbl_status.setStyleSheet("font-size: 12px; color: #a6e3a1;")
+                lbl_status.setStyleSheet("font-size: 12px; color: #7cc096;")
                 row.addWidget(btn_fix)
                 row.addWidget(lbl_status)
                 row.addStretch()
@@ -138,7 +138,7 @@ class DiagnosticDialog(QDialog):
     def _run_fix(self, btn, lbl, issue):
         btn.setEnabled(False)
         lbl.setText("⏳  Réparation en cours…")
-        lbl.setStyleSheet("color: #fab387; font-size: 12px;")
+        lbl.setStyleSheet("color: #d99f75; font-size: 12px;")
         QApplication.processEvents()
 
         success, msg = False, "Réparation non implémentée."
@@ -152,11 +152,11 @@ class DiagnosticDialog(QDialog):
 
         if success:
             lbl.setText(f"✅  {msg[:80]}")
-            lbl.setStyleSheet("color: #a6e3a1; font-size: 12px;")
+            lbl.setStyleSheet("color: #7cc096; font-size: 12px;")
             btn.setText("✅  Réparé")
         else:
             lbl.setText(f"❌  Échec : {msg[:120]}")
-            lbl.setStyleSheet("color: #f38ba8; font-size: 12px;")
+            lbl.setStyleSheet("color: #e07c82; font-size: 12px;")
             btn.setEnabled(True)
             btn.setText("↺  Réessayer")
 

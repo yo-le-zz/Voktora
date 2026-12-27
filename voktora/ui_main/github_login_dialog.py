@@ -70,7 +70,7 @@ class GitHubLoginDialog(QDialog):
         self._sub_lbl = QLabel()
         self._sub_lbl.setAlignment(Qt.AlignCenter)
         self._sub_lbl.setWordWrap(True)
-        self._sub_lbl.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self._sub_lbl.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(self._sub_lbl)
 
         layout.addWidget(workers._make_sep())
@@ -171,8 +171,8 @@ class GitHubLoginDialog(QDialog):
             )
             banner.setWordWrap(True)
             banner.setStyleSheet(
-                "background:#1e1e2e; border:1px solid #89b4fa; border-radius:6px;"
-                " color:#89b4fa; padding:8px; font-size:11px;"
+                "background:#16171a; border:1px solid #7c9cf5; border-radius:6px;"
+                " color:#7c9cf5; padding:8px; font-size:11px;"
             )
             btn_migrate = QPushButton("Voir comment migrer  →")
             btn_migrate.setStyleSheet("font-size:11px; padding:4px 10px;")
@@ -195,22 +195,22 @@ class GitHubLoginDialog(QDialog):
 
         h = QHBoxLayout()
         lbl_title = QLabel(title)
-        lbl_title.setStyleSheet("font-weight:bold; font-size:13px; color:#cdd6f4;")
+        lbl_title.setStyleSheet("font-weight:bold; font-size:13px; color:#e6e7ea;")
         h.addWidget(lbl_title)
         h.addStretch()
         if active:
             badge = QLabel("● Actif")
-            badge.setStyleSheet("color:#a6e3a1; font-size:11px;")
+            badge.setStyleSheet("color:#7cc096; font-size:11px;")
             h.addWidget(badge)
         elif configured:
             badge = QLabel("✓ Configuré")
-            badge.setStyleSheet("color:#6c7086; font-size:11px;")
+            badge.setStyleSheet("color:#7d828c; font-size:11px;")
             h.addWidget(badge)
         v.addLayout(h)
 
         lbl_desc = QLabel(desc)
         lbl_desc.setWordWrap(True)
-        lbl_desc.setStyleSheet("color:#a6adc8; font-size:11px; line-height:1.5;")
+        lbl_desc.setStyleSheet("color:#a7abb4; font-size:11px; line-height:1.5;")
         v.addWidget(lbl_desc)
         return card
 
@@ -222,16 +222,16 @@ class GitHubLoginDialog(QDialog):
         v.setSpacing(10)
 
         lbl = QLabel("Client ID de votre OAuth App GitHub :")
-        lbl.setStyleSheet("color:#cdd6f4; font-weight:bold;")
+        lbl.setStyleSheet("color:#e6e7ea; font-weight:bold;")
         v.addWidget(lbl)
 
         self._oauth_client_id = QLineEdit()
         self._oauth_client_id.setPlaceholderText("Iv1.xxxxxxxxxxxxxxxx  ou  20-char Oauth2 client ID")
         self._oauth_client_id.setText(core.get_github_client_id())
         self._oauth_client_id.setStyleSheet(
-            "background:#313244; border:1px solid #45475a; border-radius:6px;"
-            " padding:10px; color:#cdd6f4; font-size:13px;"
-            " QLineEdit:focus { border:1px solid #89b4fa; }"
+            "background:#2a2d33; border:1px solid #363a42; border-radius:6px;"
+            " padding:10px; color:#e6e7ea; font-size:13px;"
+            " QLineEdit:focus { border:1px solid #7c9cf5; }"
         )
         v.addWidget(self._oauth_client_id)
 
@@ -239,7 +239,7 @@ class GitHubLoginDialog(QDialog):
             "Créez une OAuth App sur github.com/settings/applications/new\n→ cochez \"Device authorization flow\" → copiez le Client ID."
         )
         hint.setWordWrap(True)
-        hint.setStyleSheet("color:#6c7086; font-size:11px;")
+        hint.setStyleSheet("color:#7d828c; font-size:11px;")
         v.addWidget(hint)
 
         row = QHBoxLayout()
@@ -273,15 +273,15 @@ class GitHubLoginDialog(QDialog):
 
         def _row(label: str, placeholder: str, password: bool = False) -> QLineEdit:
             lbl = QLabel(label)
-            lbl.setStyleSheet("color:#cdd6f4; font-weight:bold; font-size:12px;")
+            lbl.setStyleSheet("color:#e6e7ea; font-weight:bold; font-size:12px;")
             v.addWidget(lbl)
             edit = QLineEdit()
             edit.setPlaceholderText(placeholder)
             if password:
                 edit.setEchoMode(QLineEdit.Password)
             edit.setStyleSheet(
-                "background:#313244; border:1px solid #45475a; border-radius:6px;"
-                " padding:8px; color:#cdd6f4; font-size:12px;"
+                "background:#2a2d33; border:1px solid #363a42; border-radius:6px;"
+                " padding:8px; color:#e6e7ea; font-size:12px;"
             )
             v.addWidget(edit)
             return edit
@@ -290,28 +290,28 @@ class GitHubLoginDialog(QDialog):
         self._install_id_edit  = _row("Installation ID :", "12345678")
 
         lbl_key = QLabel("Clé privée PEM :")
-        lbl_key.setStyleSheet("color:#cdd6f4; font-weight:bold; font-size:12px;")
+        lbl_key.setStyleSheet("color:#e6e7ea; font-weight:bold; font-size:12px;")
         v.addWidget(lbl_key)
 
         self._pem_edit = QTextEdit()
         self._pem_edit.setPlaceholderText("-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----")
         self._pem_edit.setFixedHeight(90)
         self._pem_edit.setStyleSheet(
-            "background:#11111b; border:1px solid #45475a; border-radius:6px;"
-            " padding:8px; color:#cdd6f4; font-family:Consolas,'DejaVu Sans Mono',monospace;"
+            "background:#111215; border:1px solid #363a42; border-radius:6px;"
+            " padding:8px; color:#e6e7ea; font-family:Consolas,'DejaVu Sans Mono',monospace;"
             " font-size:11px;"
         )
         v.addWidget(self._pem_edit)
 
         self._app_protect_chk = QCheckBox("🔐  Chiffrer la clé privée avec un mot de passe")
-        self._app_protect_chk.setStyleSheet("color:#a6adc8; font-size:12px;")
+        self._app_protect_chk.setStyleSheet("color:#a7abb4; font-size:12px;")
         v.addWidget(self._app_protect_chk)
 
         hint = QLabel(
             "Créez une GitHub App sur github.com/settings/apps/new\n→ générez une clé privée → installez-la sur votre compte / orga\n→ copiez l'App ID et l'Installation ID (URL de l'installation)."
         )
         hint.setWordWrap(True)
-        hint.setStyleSheet("color:#6c7086; font-size:11px;")
+        hint.setStyleSheet("color:#7d828c; font-size:11px;")
         v.addWidget(hint)
 
         # Pré-remplir si déjà configuré
@@ -402,15 +402,15 @@ class GitHubLoginDialog(QDialog):
 
         lbl_instr = QLabel("Entrez ce code sur GitHub :")
         lbl_instr.setAlignment(Qt.AlignCenter)
-        lbl_instr.setStyleSheet("color:#a6adc8; font-size:12px;")
+        lbl_instr.setStyleSheet("color:#a7abb4; font-size:12px;")
         v.addWidget(lbl_instr)
 
         self._lbl_code = QLabel("••••-••••")
         self._lbl_code.setAlignment(Qt.AlignCenter)
         self._lbl_code.setStyleSheet(
-            "font-size:32px; font-weight:700; color:#89b4fa;"
+            "font-size:32px; font-weight:700; color:#7c9cf5;"
             " letter-spacing:6px; font-family:Consolas,'DejaVu Sans Mono',monospace;"
-            " background:#11111b; border:1px solid #313244; border-radius:8px; padding:12px;"
+            " background:#111215; border:1px solid #2a2d33; border-radius:8px; padding:12px;"
         )
         self._lbl_code.setTextInteractionFlags(Qt.TextSelectableByMouse)
         v.addWidget(self._lbl_code)
@@ -423,7 +423,7 @@ class GitHubLoginDialog(QDialog):
 
         hint = QLabel("💡  Copiez le code, collez-le sur GitHub, autorisez l'accès.")
         hint.setAlignment(Qt.AlignCenter)
-        hint.setStyleSheet("color:#6c7086; font-size:11px;")
+        hint.setStyleSheet("color:#7d828c; font-size:11px;")
         v.addWidget(hint)
 
         self._stack.addWidget(w)
@@ -438,16 +438,16 @@ class GitHubLoginDialog(QDialog):
         self._lbl_code_wait = QLabel("••••-••••")
         self._lbl_code_wait.setAlignment(Qt.AlignCenter)
         self._lbl_code_wait.setStyleSheet(
-            "font-size:28px; font-weight:700; color:#89b4fa;"
+            "font-size:28px; font-weight:700; color:#7c9cf5;"
             " letter-spacing:6px; font-family:Consolas,'DejaVu Sans Mono',monospace;"
-            " background:#11111b; border:1px solid #313244; border-radius:8px; padding:10px;"
+            " background:#111215; border:1px solid #2a2d33; border-radius:8px; padding:10px;"
         )
         self._lbl_code_wait.setTextInteractionFlags(Qt.TextSelectableByMouse)
         v.addWidget(self._lbl_code_wait)
 
         self._lbl_wait = QLabel("⏳  En attente de l'autorisation GitHub…")
         self._lbl_wait.setAlignment(Qt.AlignCenter)
-        self._lbl_wait.setStyleSheet("color:#fab387; font-size:13px;")
+        self._lbl_wait.setStyleSheet("color:#d99f75; font-size:13px;")
         v.addWidget(self._lbl_wait)
 
         self._progress = QProgressBar()
@@ -456,7 +456,7 @@ class GitHubLoginDialog(QDialog):
 
         hint = QLabel("Validez le code sur GitHub. Cette fenêtre se fermera automatiquement.")
         hint.setAlignment(Qt.AlignCenter)
-        hint.setStyleSheet("color:#6c7086; font-size:11px;")
+        hint.setStyleSheet("color:#7d828c; font-size:11px;")
         v.addWidget(hint)
 
         self._stack.addWidget(w)
@@ -469,7 +469,7 @@ class GitHubLoginDialog(QDialog):
         v.setSpacing(12)
 
         title = QLabel("🔄  Migrer vers GitHub App")
-        title.setStyleSheet("font-weight:bold; font-size:14px; color:#cdd6f4;")
+        title.setStyleSheet("font-weight:bold; font-size:14px; color:#e6e7ea;")
         v.addWidget(title)
 
         steps_text = (
@@ -490,7 +490,7 @@ class GitHubLoginDialog(QDialog):
         steps = QLabel(steps_text)
         steps.setWordWrap(True)
         steps.setTextFormat(Qt.RichText)
-        steps.setStyleSheet("color:#a6adc8; font-size:12px; line-height:1.6;")
+        steps.setStyleSheet("color:#a7abb4; font-size:12px; line-height:1.6;")
         v.addWidget(steps)
 
         btn_configure = QPushButton("▶  Configurer GitHub App maintenant")
@@ -499,7 +499,7 @@ class GitHubLoginDialog(QDialog):
         v.addWidget(btn_configure)
 
         btn_keep = QPushButton("Garder OAuth App pour l'instant")
-        btn_keep.setStyleSheet("color:#6c7086; font-size:11px;")
+        btn_keep.setStyleSheet("color:#7d828c; font-size:11px;")
         btn_keep.clicked.connect(lambda: self._goto(self._PAGE_METHOD))
         v.addWidget(btn_keep)
 

@@ -30,3 +30,6 @@ if __name__ == "__main__":
     if len(sys.argv) != 2 or not Path(sys.argv[1]).is_dir():
         raise SystemExit(__doc__)
     print(f"Moteur WebAssembly ajouté : {bundle(Path(sys.argv[1])) / 1048576:.1f} Mo")
+    sys.path.insert(0, str(ROOT / "tools"))
+    from prune_qml import prune  # même point de passage pour les quatre scripts de build
+    print(f"Modules Qt inutiles retirés : {prune(Path(sys.argv[1])) / 1048576:.1f} Mo")

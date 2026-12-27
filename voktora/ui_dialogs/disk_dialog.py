@@ -59,7 +59,7 @@ class CategoryChoiceDialog(QDialog):
         note = QLabel("Jamais supprimés : vos fichiers, .git, et les dossiers suivis par git. "
                       "Les dépendances se réinstallent (réseau requis).")
         note.setWordWrap(True)
-        note.setStyleSheet("color:#6c7086; font-size:11px;")
+        note.setStyleSheet("color:#7d828c; font-size:11px;")
         root.addWidget(note)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText("Continuer")
@@ -118,7 +118,7 @@ class DiskUsageDialog(QDialog):
         row.addWidget(close)
 
         self._threshold = QLabel("")
-        self._threshold.setStyleSheet("color:#6c7086; font-size:11px;")
+        self._threshold.setStyleSheet("color:#7d828c; font-size:11px;")
         root = QVBoxLayout(self)
         root.setContentsMargins(14, 12, 14, 12)
         root.addWidget(self._summary)
@@ -169,7 +169,7 @@ class DiskUsageDialog(QDialog):
             item.setData(0, Qt.UserRole, str(usage.path))
             item.setToolTip(0, str(usage.path) + (f"\n{usage.error}" if usage.error else ""))
             if usage.error:
-                item.setIcon(0, icons.icon("mdi:alert-circle-outline", color="#f38ba8"))
+                item.setIcon(0, icons.icon("mdi:alert-circle-outline", color="#e07c82"))
             self._tree.addTopLevelItem(item)
         self._tree.setSortingEnabled(True)
         if self._tree.topLevelItemCount():

@@ -57,10 +57,10 @@ class QuickActionEditDialog(QDialog):
 
         hint = QLabel("{path} = dossier du projet, {name} = nom du projet, {branch} = branche Git. "
                       "Aucun shell n'est utilisé.")
-        hint.setStyleSheet("color:#6c7086; font-size:11px;")
+        hint.setStyleSheet("color:#7d828c; font-size:11px;")
         hint.setWordWrap(True)
         self.error = QLabel("")
-        self.error.setStyleSheet("color:#f38ba8;")
+        self.error.setStyleSheet("color:#e07c82;")
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self._accept)

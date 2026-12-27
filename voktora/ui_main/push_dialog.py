@@ -114,13 +114,13 @@ class PushDialog(QDialog):
         opts_v.setSpacing(6)
 
         self.chk_force = QCheckBox("--force  ⚠  Écraser l'historique distant (push forcé)")
-        self.chk_force.setStyleSheet("color: #f38ba8;")
+        self.chk_force.setStyleSheet("color: #e07c82;")
         if mode == "initial":
             self.chk_force.setChecked(True)
 
         self.chk_follow_tags = QCheckBox("--follow-tags  Inclure les tags annotés lors du push")
         self.chk_no_verify   = QCheckBox("--no-verify  Ignorer les hooks pre-push (ex : linters)")
-        self.chk_no_verify.setStyleSheet("color: #fab387;")
+        self.chk_no_verify.setStyleSheet("color: #d99f75;")
 
         opts_v.addWidget(self.chk_force)
         opts_v.addWidget(self.chk_follow_tags)

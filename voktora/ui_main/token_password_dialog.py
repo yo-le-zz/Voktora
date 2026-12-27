@@ -51,7 +51,7 @@ class TokenPasswordDialog(QDialog):
         title.setObjectName("appTitle")
         title.setAlignment(Qt.AlignCenter)
         desc.setWordWrap(True)
-        desc.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        desc.setStyleSheet("color: #a7abb4; font-size: 12px;")
 
         layout.addWidget(title)
         layout.addWidget(workers._make_sep())

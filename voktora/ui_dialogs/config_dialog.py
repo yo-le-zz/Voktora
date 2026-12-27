@@ -153,7 +153,7 @@ class ConfigDialog(QDialog):
             "Commande : utilisez {path} pour insérer le chemin du projet.  Ex : code {path}"
         )
         help_lbl.setWordWrap(True)
-        help_lbl.setStyleSheet("font-size: 11px; color: #6c7086;")
+        help_lbl.setStyleSheet("font-size: 11px; color: #7d828c;")
         apps_layout.addWidget(help_lbl)
 
         self.apps_list = QListWidget()
@@ -220,7 +220,7 @@ class ConfigDialog(QDialog):
             "(lisible par vous seul) et n'est jamais incluse dans les exports."
         )
         self.ai_status_lbl.setWordWrap(True)
-        self.ai_status_lbl.setStyleSheet("font-size: 11px; color:#a6adc8;")
+        self.ai_status_lbl.setStyleSheet("font-size: 11px; color:#a7abb4;")
         form_ai.addRow(self.ai_status_lbl)
         self.ai_bar = QProgressBar()
         self.ai_bar.setRange(0, 0)

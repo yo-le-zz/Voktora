@@ -106,7 +106,7 @@ class RepoPicker(QWidget):
         layout.addWidget(self.busy)
 
         self.status = QLabel("")
-        self.status.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self.status.setStyleSheet("color: #a7abb4; font-size: 12px;")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
 

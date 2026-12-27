@@ -73,13 +73,13 @@ class CategoryEditor(QDialog):
     def _refresh_color_button(self) -> None:
         if self._color:
             self.color_btn.setText(self._color)
-            self.color_btn.setStyleSheet(f"background: {self._color}; color: #11111b;")
+            self.color_btn.setStyleSheet(f"background: {self._color}; color: #111215;")
         else:
             self.color_btn.setText("Aucune couleur")
             self.color_btn.setStyleSheet("")
 
     def _pick_color(self) -> None:
-        chosen = QColorDialog.getColor(QColor(self._color or "#89b4fa"), self, "Couleur de la catégorie")
+        chosen = QColorDialog.getColor(QColor(self._color or "#7c9cf5"), self, "Couleur de la catégorie")
         if chosen.isValid():
             self._color = chosen.name()
             self._refresh_color_button()
@@ -113,7 +113,7 @@ class CategoriesDialog(QDialog):
             "catégorie ; vous pouvez aussi les ranger automatiquement selon leur organisation GitHub."
         )
         intro.setWordWrap(True)
-        intro.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        intro.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(intro)
 
         self.categories_list = QListWidget()

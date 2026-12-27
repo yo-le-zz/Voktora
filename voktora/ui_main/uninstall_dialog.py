@@ -53,7 +53,7 @@ class UninstallDialog(QDialog):
         v = QVBoxLayout(w)
         v.setSpacing(16)
         lbl_title = QLabel("⚠  Désinstaller Voktora")
-        lbl_title.setStyleSheet("font-size: 18px; font-weight: 700; color: #f38ba8;")
+        lbl_title.setStyleSheet("font-size: 18px; font-weight: 700; color: #e07c82;")
         lbl_title.setAlignment(Qt.AlignCenter)
         v.addWidget(lbl_title)
         v.addWidget(workers._make_sep())
@@ -65,12 +65,12 @@ class UninstallDialog(QDialog):
             "• Les assets de l'application (<code>assets/</code>)<br><br>"
             "<b>Vos projets sur vos disques (dossier « Projects ») ne sont PAS supprimés</b><br>"
             "sauf si vous les avez stockés dans le dossier de l'application.<br><br>"
-            "<span style='color:#f38ba8;'>⚠  Assurez-vous d'avoir fait des backups avant de continuer.</span>"
+            "<span style='color:#e07c82;'>⚠  Assurez-vous d'avoir fait des backups avant de continuer.</span>"
         )
         warn_box.setWordWrap(True)
         warn_box.setStyleSheet(
-            "background-color: #11111b; border: 1px solid #f38ba8;"
-            "border-radius: 8px; padding: 14px; color: #cdd6f4; line-height: 1.6;"
+            "background-color: #111215; border: 1px solid #e07c82;"
+            "border-radius: 8px; padding: 14px; color: #e6e7ea; line-height: 1.6;"
         )
         v.addWidget(warn_box)
         v.addSpacing(12)
@@ -92,7 +92,7 @@ class UninstallDialog(QDialog):
         v = QVBoxLayout(w)
         v.setSpacing(16)
         lbl_title = QLabel("💾  Sauvegarder avant de partir ?")
-        lbl_title.setStyleSheet("font-size: 16px; font-weight: 700; color: #fab387;")
+        lbl_title.setStyleSheet("font-size: 16px; font-weight: 700; color: #d99f75;")
         lbl_title.setAlignment(Qt.AlignCenter)
         v.addWidget(lbl_title)
         v.addWidget(workers._make_sep())
@@ -102,11 +102,11 @@ class UninstallDialog(QDialog):
             "Cette étape est <b>facultative</b> mais fortement recommandée."
         )
         info.setWordWrap(True)
-        info.setStyleSheet("color: #cdd6f4; line-height: 1.6;")
+        info.setStyleSheet("color: #e6e7ea; line-height: 1.6;")
         v.addWidget(info)
         self.chk_backup = QCheckBox("✔  Oui, exporter mes données vers un dossier de sauvegarde")
         self.chk_backup.setChecked(True)
-        self.chk_backup.setStyleSheet("font-weight: 600; color: #a6e3a1;")
+        self.chk_backup.setStyleSheet("font-weight: 600; color: #7cc096;")
         v.addWidget(self.chk_backup)
         dir_row = QHBoxLayout()
         self.lbl_backup_dir = QLabel("(aucun dossier sélectionné)")
@@ -140,15 +140,15 @@ class UninstallDialog(QDialog):
         v = QVBoxLayout(w)
         v.setSpacing(16)
         lbl_title = QLabel("🗑  Confirmation finale")
-        lbl_title.setStyleSheet("font-size: 16px; font-weight: 700; color: #f38ba8;")
+        lbl_title.setStyleSheet("font-size: 16px; font-weight: 700; color: #e07c82;")
         lbl_title.setAlignment(Qt.AlignCenter)
         v.addWidget(lbl_title)
         v.addWidget(workers._make_sep())
         self.lbl_summary = QLabel()
         self.lbl_summary.setWordWrap(True)
         self.lbl_summary.setStyleSheet(
-            "background-color: #11111b; border: 1px solid #313244;"
-            "border-radius: 8px; padding: 14px; color: #cdd6f4; line-height: 1.6;"
+            "background-color: #111215; border: 1px solid #2a2d33;"
+            "border-radius: 8px; padding: 14px; color: #e6e7ea; line-height: 1.6;"
         )
         v.addWidget(self.lbl_summary)
         v.addSpacing(8)

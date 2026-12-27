@@ -49,7 +49,7 @@ class CreateDialog(QDialog):
         self._lbl_drive = QLabel("Disque cible :")
         if custom:
             self._lbl_drive.setText(
-                f"Dossier personnalisé : <span style='color:#89dceb'>{custom}</span>")
+                f"Dossier personnalisé : <span style='color:#7fbfe0'>{custom}</span>")
             self._lbl_drive.setTextFormat(Qt.RichText)
             self.drive_combo.setVisible(False)
         else:

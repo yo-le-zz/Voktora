@@ -194,7 +194,7 @@ class PluginsDialog(QDialog):
             item = QTreeWidgetItem([info.name, info.version, info.author, status])
             item.setData(0, Qt.UserRole, info.id)
             if info.error:
-                item.setIcon(0, icons.icon("mdi:alert-circle-outline", color="#f38ba8"))
+                item.setIcon(0, icons.icon("mdi:alert-circle-outline", color="#e07c82"))
             elif not info.enabled:
                 item.setIcon(0, icons.icon("mdi:pause-circle-outline"))
             else:
@@ -544,7 +544,7 @@ class PluginsDialog(QDialog):
             origin = "Communauté" if entry.community else "Officiel"
             item = QTreeWidgetItem([entry.name, entry.version, entry.author, origin, label])
             item.setData(0, Qt.UserRole, entry.id)
-            item.setIcon(0, icons.icon("mdi:check-circle-outline", color="#a6e3a1") if state == "installed"
+            item.setIcon(0, icons.icon("mdi:check-circle-outline", color="#7cc096") if state == "installed"
                          else icons.icon("mdi:puzzle-outline"))
             self._market_tree.addTopLevelItem(item)
             if selected is not None and selected.id == entry.id:
@@ -636,7 +636,7 @@ class PluginsDialog(QDialog):
         added = market.permission_changes(market.installed_permissions(entry.id) or entry.permissions,
                                           entry.permissions) if state == "update" else []
         if added:
-            extra += ("<p style='color:#f38ba8'><b>Cette mise à jour demande de NOUVELLES permissions : "
+            extra += ("<p style='color:#e07c82'><b>Cette mise à jour demande de NOUVELLES permissions : "
                       + ", ".join(added) + "</b></p>")
         if entry.dependencies:
             extra += "<p>Dépend de : " + ", ".join(f"{k} {v}" for k, v in entry.dependencies.items()) + "</p>"

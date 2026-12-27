@@ -89,8 +89,8 @@ class _Composer(QPlainTextEdit):
 
 
 # genre → (étiquette, couleur)
-_STYLE = {"user": ("Vous", "#89b4fa"), "assistant": ("Assistant", "#a6e3a1"), "tool": ("outil", "#f9e2af"),
-          "result": ("résultat", "#7f849c"), "denied": ("refusé", "#f38ba8"), "error": ("erreur", "#f38ba8"),
+_STYLE = {"user": ("Vous", "#7c9cf5"), "assistant": ("Assistant", "#7cc096"), "tool": ("outil", "#d9bd7a"),
+          "result": ("résultat", "#7f849c"), "denied": ("refusé", "#e07c82"), "error": ("erreur", "#e07c82"),
           "info": ("", "#7f849c")}
 RENDER_INTERVAL_MS = 60                     # le flux ne redessine pas à chaque jeton
 
