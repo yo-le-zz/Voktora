@@ -5,6 +5,24 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.8.0] — 2026-12-27
+
+### 🎨 Skins
+- Styles (doux, net, compact) appliqués à toutes les fenêtres, packs d'icônes (contour, plein) et teinte.
+- **Catalogue en ligne** (`marketplace/skins/index.json`) : données uniquement, validées, en HTTPS.
+- Option « faire ressortir le meilleur résultat de recherche ».
+
+### 🌌 Galaxie
+- Logos et icônes des projets, fiche d'informations (à gauche, à droite ou masquée), fond étoilé réglable.
+- En mode sélection, les étoiles se déplacent (leur place est mémorisée).
+
+### 🗂 Écran des projets
+- Liste : groupes repliables et glisser-déposer vers un autre groupe (catégorie ou statut).
+
+### 🐛 Corrections
+- Les icônes des projets s'affichent (au lieu de carrés de couleur ou d'identifiants « mdi:… »).
+- Icônes des menus « Skins… » et « Interface classique » ; pastilles de couleur de la fenêtre des skins.
+
 ## [1.7.0] — 2026-12-27
 
 ### 🎨 Voktora skins (`doc/SKINS.md`)

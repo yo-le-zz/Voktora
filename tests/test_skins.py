@@ -103,3 +103,123 @@ def test_dialog_applies_the_parts():
     assert not dialog.delete_button.isEnabled()
     dialog.apply()
     assert applied and skins.current()["layout"] == "galaxy" and skins.current()["sidebar"] == "right"
+
+
+def test_published_catalog_is_fully_valid_and_https_only(monkeypatch):
+    from pathlib import Path
+
+    from plugins import market
+    raw = (Path(__file__).resolve().parents[1] / "marketplace" / "skins" / "index.json").read_bytes()
+    assert len(skins.parse_catalog(raw)) == len(json.loads(raw)["skins"])
+    monkeypatch.setattr(market, "base_url", lambda: "http://example.org")
+    with pytest.raises(skins.SkinError, match="https"):
+        skins.fetch_catalog()
+    for bad in (b"{", b"[]", b'{"version": 2, "skins": []}', b'{"version": 1, "skins": 3}'):
+        with pytest.raises(skins.SkinError):
+            skins.parse_catalog(bad)
+
+
+@pytest.mark.parametrize("style", list(skins.STYLES))
+def test_style_and_icon_pack_apply_to_widgets(style):
+    import icons
+    import theme_manager
+    app = QApplication.instance() or QApplication([])
+    skins.apply("sobre", {"style": style, "icons": "contour", "tint": "accent"})
+    theme_manager.apply_theme_to_app(app)
+    assert f"border-radius: {skins.radius()}px" in app.styleSheet()
+    assert icons.variant_id("mdi:folder") == "mdi:folder-outline"
+    skins.apply("sobre", {"icons": "plein"})
+    theme_manager.apply_theme_to_app(app)
+    assert icons.variant_id("mdi:folder-outline") == "mdi:folder"
+    skins.apply("sobre")
+    theme_manager.apply_theme_to_app(app)
+
+
+def test_groups_collapse_and_drop_changes_the_category(tmp_path):
+    ui_hub = pytest.importorskip("ui_hub")
+    QApplication.instance() or QApplication([])
+    browser = ui_hub.HubBrowser()
+    hub = browser.hub
+    moved = []
+    hub.drop_requested.disconnect()
+    hub.drop_requested.connect(lambda *a: moved.append(a))
+    browser.populate([{"path": str(tmp_path), "name": "p"}])
+    hub.collapse("Travail")
+    assert hub.collapsed == ["Travail"]
+    hub.drop(str(tmp_path), hub.model.rows[0]["gkey"])
+    hub.drop(str(tmp_path), "autre")
+    assert moved == [(str(tmp_path), "category", "autre")]
+    browser.deleteLater()
+
+
+def find_item(item, name):
+    if item.objectName() == name:
+        return item
+    for child in item.childItems():
+        if found := find_item(child, name):
+            return found
+    return None
+
+
+def make_browser(tmp_path, entries=("alpha", "beta")):
+    ui_hub = pytest.importorskip("ui_hub")
+    QApplication.instance() or QApplication([])
+    browser = ui_hub.HubBrowser()
+    for name in entries:
+        (tmp_path / name).mkdir(exist_ok=True)
+    browser.resize(900, 600)
+    browser.populate([{"path": str(tmp_path / n), "name": n, "emoji": "mdi:rocket-launch"} for n in entries])
+    browser.show()
+    return browser
+
+
+def test_project_icons_are_images_never_raw_identifiers(tmp_path):
+    browser = make_browser(tmp_path)
+    assert all(row["icon"].startswith("image://vk/") for row in browser.hub.model.rows)
+    browser.populate([{"path": str(tmp_path / "alpha"), "name": "alpha"}])          # sans icône : un dossier
+    assert "folder" in browser.hub.model.rows[0]["icon"]
+    browser.deleteLater()
+
+
+def test_best_match_is_flagged(tmp_path):
+    browser = make_browser(tmp_path, ("my-beta", "beta", "betamax"))
+    skins.apply("sobre", {"spotlight": True})
+    browser.hub.refresh_colors()
+    browser.hub.search = "beta"
+    assert [r["name"] for r in browser.hub.model.rows if r["best"]] == ["beta"]
+    assert browser.hub.spotlight and browser.hub.model.rows[browser.hub.bestIndex]["name"] == "beta"
+    browser.hub.search = ""
+    assert not browser.hub.spotlight
+    browser.deleteLater()
+
+
+def test_dragging_a_star_moves_it_only_in_selection_mode(tmp_path):
+    from PySide6.QtCore import QPoint, QPointF
+    from PySide6.QtTest import QTest
+    skins.apply("galaxie")
+    core.set_app_config({**core.get_app_config(), "galaxy_positions": {}})
+    browser = make_browser(tmp_path, ("alpha",))
+    wait()
+
+    def drag() -> None:
+        star = find_item(browser.view.rootObject(), "star:alpha")
+        start = star.mapToScene(QPointF(star.width() / 2, star.height() / 2)).toPoint()
+        QTest.mousePress(browser.view, Qt.LeftButton, pos=start)
+        for step in (10, 30, 60):
+            QTest.mouseMove(browser.view, start + QPoint(step, 0))
+            wait(20)
+        QTest.mouseRelease(browser.view, Qt.LeftButton, pos=start + QPoint(60, 0))
+        wait(50)
+
+    before = browser.hub.model.rows[0]["gx"]
+    drag()
+    assert browser.hub.model.rows[0]["gx"] == before
+    browser.hub.selecting = True
+    drag()
+    assert browser.hub.model.rows[0]["gx"] != before
+    assert str(tmp_path / "alpha") in core.get_app_config()["galaxy_positions"]
+    assert browser.hub.details(str(tmp_path / "alpha"))["name"] == "alpha"
+    browser.hub.setPref("panel", "right")
+    browser.hub.setPref("stars", 7)                                # valeur inconnue : repli sur la normale
+    assert browser.hub.prefs == {"panel": "right", "stars": 300}
+    browser.deleteLater()

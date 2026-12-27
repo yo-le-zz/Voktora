@@ -13,6 +13,7 @@ Item {
         focus: true
         model: projects
         currentIndex: 0
+        Connections { target: hub; function onChanged() { if (hub.spotlight) list.currentIndex = hub.bestIndex } }
         highlightMoveDuration: 0
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
@@ -31,14 +32,19 @@ Item {
             required property string language
             required property string badge
             required property string tint
+                required property string icon
+                required property bool best
             required property bool picked
             required property bool missing
             required property double stamp
             width: list.width - 14; height: 28; radius: 4
             color: ListView.isCurrentItem ? deck.c.surface0 : "transparent"
+            opacity: hub.spotlight && !best ? 0.35 : 1
             Text { x: 8; anchors.verticalCenter: parent.verticalCenter; color: line.picked ? deck.c.blue : deck.c.overlay0
                    text: line.picked ? "[x]" : String(line.index + 1).padStart(3, "0"); font.family: "monospace" }
-            Text { x: 52; width: parent.width - 170; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
+            Image { x: 50; width: 15; height: 15; anchors.verticalCenter: parent.verticalCenter; source: line.icon; sourceSize: Qt.size(32, 32) }
+            Halo { visible: hub.spotlight && line.best; accent: deck.c.blue; anchors.margins: 0; radius: 4 }
+            Text { x: 72; width: parent.width - 190; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
                    text: line.name; textFormat: Text.PlainText; color: deck.c.text; font.family: "monospace" }
             Text { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                    text: line.language; textFormat: Text.PlainText; color: line.tint; font.family: "monospace"; font.pixelSize: 11 }

@@ -566,8 +566,8 @@ class MainWindow(QMainWindow):
 
         # Menu Paramètres
         menu_prefs = menubar.addMenu("Paramètres")
-        menu_prefs.addAction("Skins…", self.act_skins)
-        classic = menu_prefs.addAction("Interface classique (au prochain démarrage)")
+        menu_prefs.addAction(icons.icon("mdi:palette-swatch"), "Skins…", self.act_skins)
+        classic = menu_prefs.addAction(icons.icon("mdi:monitor"), "Interface classique (au prochain démarrage)")
         classic.setCheckable(True)
         classic.setChecked(core.get_app_config().get("ui_mode") == "classic")
         classic.toggled.connect(lambda on: core.set_app_config(

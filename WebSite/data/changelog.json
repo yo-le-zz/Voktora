@@ -1,6 +1,40 @@
 {
  "versions": [
   {
+   "version": "1.8.0",
+   "date": "2026-12-27",
+   "sections": [
+    {
+     "title": "Skins",
+     "items": [
+      "Styles (doux, net, compact) appliqués à toutes les fenêtres, packs d'icônes (contour, plein) et teinte.",
+      "**Catalogue en ligne** (`marketplace/skins/index.json`) : données uniquement, validées, en HTTPS.",
+      "Option « faire ressortir le meilleur résultat de recherche »."
+     ]
+    },
+    {
+     "title": "Galaxie",
+     "items": [
+      "Logos et icônes des projets, fiche d'informations (à gauche, à droite ou masquée), fond étoilé réglable.",
+      "En mode sélection, les étoiles se déplacent (leur place est mémorisée)."
+     ]
+    },
+    {
+     "title": "Écran des projets",
+     "items": [
+      "Liste : groupes repliables et glisser-déposer vers un autre groupe (catégorie ou statut)."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "Les icônes des projets s'affichent (au lieu de carrés de couleur ou d'identifiants « mdi:… »).",
+      "Icônes des menus « Skins… » et « Interface classique » ; pastilles de couleur de la fenêtre des skins."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.7.0",
    "date": "2026-12-27",
    "sections": [
@@ -308,72 +342,6 @@
       "Import de thèmes en lot : taille réellement lue plafonnée (ZIP piégé).",
       "Sync : le réglage `marketplace` (clés de confiance, `allow_unsigned`) n'est jamais poussé par un pair.",
       "Site : `_headers` (CSP stricte, nosniff, no-referrer, frame-ancestors none)."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.4",
-   "date": "2026-11-16",
-   "sections": [
-    {
-     "title": "Marketplaces : recherche intelligente, « Tout installer », aperçus",
-     "items": [
-      "**Barre de recherche commune** (plugins, thèmes, icônes, styles) conçue pour des milliers d'éléments : `mot`, `\"expression exacte\"`, `-exclure`, `tag:sombre`/`#sombre`, `lang:rust`, `auteur:…`, `perm:network`, `is:installed|new|update|active|community`, `sort:name|recent`, tolérance aux fautes de frappe, complétion et puces de filtres. 5 000 éléments en < 1 s (testé). Voir `voktora/catalog_search.py`.",
-      "**Tout installer** (sur le filtre en cours) dans le marketplace de plugins (confirmation avec permissions cumulées, plugins communautaires et natifs signalés) et dans chaque boutique (échecs isolés, vérification SHA-256 de chaque fichier).",
-      "**Aperçu des icônes et des styles même NON installés** (fichiers téléchargés, vérifiés par empreinte, mis en cache, jamais exécutés) ; les styles s'affichent sur une maquette de widgets."
-     ]
-    },
-    {
-     "title": "Synchronisation",
-     "items": [
-      "**Push config** : toute la configuration non sensible (réglages, thèmes/icônes/styles installés, liste de plugins + options, profils, hooks…) est poussée chiffrée ; aperçu des différences, sauvegarde et application atomique avec retour arrière côté pair.",
-      "**Obligatoire pour synchroniser** : la sync des projets est bloquée tant que les configurations divergent (message + boutons de résolution) → aucun conflit silencieux.",
-      "**Mode dirigé** : un PC « chef » est la source de vérité (époque croissante contre le split-brain, abdication, proposition/accord) ; mode égalitaire conservé.",
-      "**Pause / Reprendre / Stop** dans la fenêtre de sync (nouvel onglet « Groupe & config ») et dans l'API du service ; Stop ne laisse aucun fichier partiel.",
-      "La synchronisation fonctionne avec **plus de deux PC** (envoi de config à tous, rôles par PC)."
-     ]
-    },
-    {
-     "title": "Moniteur développeur",
-     "items": [
-      "**Canal sécurisé** : secret partagé aléatoire (32 octets) transmis au moniteur par un tube anonyme ; journal **chiffré AES-256-GCM et chaîné** (ligne modifiée, supprimée, déplacée ou forgée = rejetée et signalée), commandes de contrôle authentifiées et anti-rejeu, fichiers 0600 / dossier 0700.",
-      "Il voit maintenant les **changements d'onglet, ouvertures de menus, actions de menu, choix dans les listes, fenêtre active**."
-     ]
-    },
-    {
-     "title": "Plugins",
-     "items": [
-      "**Workflow Forge 1.2.0** : panneau de propriétés par bloc (texte, nombre, MENU, chemin, variable, durée, expression, paires clé/valeur), résumé lisible dans le bloc, double-clic, annuler/rétablir, dupliquer, copier/coller, réordonner, recherche dans la palette, 6 modèles.",
-      "**Retirés** (doublons) : quick-note, ui-tweaks, project-counter, json-clipboard-js, generators-js."
-     ]
-    },
-    {
-     "title": "Anciens reports, maintenant faits",
-     "items": [
-      "**Archivage de projets** (ZIP vérifié SHA-256, suppression optionnelle du dossier après relecture, restauration).",
-      "**Notifications de bureau** (sync, mises à jour, plugins, tâches, plantages ; heures « ne pas déranger », historique).",
-      "**Raccourcis clavier personnalisables** avec import/export JSON validés ; **import de thèmes en lot** (dossier ou ZIP).",
-      "**Accessibilité** : taille du texte, contraste renforcé, focus épais, réduction des animations, noms accessibles des boutons-icônes, audit.",
-      "**Suggestions IA** : message de commit (Conventional Commits) et explication du diff — Voktora ne commit ni ne pousse jamais ; diff borné, secrets masqués, fichiers sensibles ignorés, avertissement si le fournisseur n'est pas local.",
-      "**Index du marketplace signé (Ed25519)** : `tools/sign_index.py keygen|sign|verify` ; exigé dès qu'une clé est dans `TRUSTED_KEYS` (`voktora/signing.py`)."
-     ]
-    },
-    {
-     "title": "Site et correctifs",
-     "items": [
-      "Site multi-pages (accueil, téléchargement, fonctions, plugins avec recherche, docs, changelog), animations sobres, thème clair/sombre.",
-      "**CI** : `.gitignore` ignorait `lib/` et donc les bibliothèques JS des plugins → fichiers absents du dépôt → échecs. Règle de ré-inclusion ajoutée."
-     ]
-    },
-    {
-     "title": "Limites connues",
-     "items": [
-      "Les aperçus de styles sont approximatifs (le thème actif n'est pas appliqué à la maquette).",
-      "Signature : aucune clé n'est livrée ; la protection s'active quand vous ajoutez votre clé publique et signez l'index en CI.",
-      "Canal du moniteur : un processus du MÊME utilisateur capable de lire la mémoire de Voktora peut obtenir le secret.",
-      "Non testé de bout en bout : push de config entre deux vrais PC, mode dirigé en réseau réel, notifications sous Windows/macOS, script de mise à jour Windows.",
-      "Le glisser pour réordonner de Workflow Forge ne gère que les suites simples ; les déclencheurs restent en JSON."
      ]
     }
    ]

@@ -10,6 +10,7 @@ ListView {
     spacing: 14
     clip: true
     model: projects
+    Connections { target: hub; function onChanged() { if (hub.spotlight) city.positionViewAtIndex(hub.bestIndex, ListView.Center) } }
     boundsBehavior: Flickable.StopAtBounds
     ScrollBar.horizontal: ScrollBar {}
     section.property: "language"
@@ -25,12 +26,15 @@ ListView {
         required property string path
         required property string name
         required property string tint
+                required property string icon
+                required property bool best
         required property bool picked
         required property int weight
         required property double stamp
         readonly property real age: (Date.now() / 1000 - stamp) / 86400
         readonly property real lit: age < 2 ? 0.9 : age < 14 ? 0.6 : age < 90 ? 0.3 : 0.08
         width: 76; height: city.height
+        opacity: hub.spotlight && !best ? 0.35 : 1
 
         Rectangle {
             id: tower
@@ -40,6 +44,8 @@ ListView {
             color: area.containsMouse ? city.c.surface1 : city.c.surface0
             border.width: lot.picked ? 2 : 0; border.color: city.c.blue
             Rectangle { width: parent.width; height: 4; color: lot.tint }
+            Image { anchors.horizontalCenter: parent.horizontalCenter; y: -30; width: 22; height: 22; source: lot.icon; sourceSize: Qt.size(48, 48); fillMode: Image.PreserveAspectFit }
+            Halo { visible: hub.spotlight && lot.best; accent: city.c.blue; radius: 4 }
             Grid {
                 x: 9; y: 14; columns: 3; spacing: 8
                 Repeater {

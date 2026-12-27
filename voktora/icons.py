@@ -190,11 +190,30 @@ def _pack_svg(icon_id: str):
         return None
 
 
+_VARIANT = "standard"
+
+
+def set_variant(variant: str) -> None:
+    """Pack d'icônes du skin : « contour » ou « plein » quand l'icône existe dans ce dessin."""
+    global _VARIANT
+    _VARIANT = variant
+
+
+def variant_id(icon_id: str) -> str:
+    name = icon_id.removeprefix(catalog.PREFIX)
+    if _VARIANT == "contour" and not name.endswith("-outline") and has_glyph(name + "-outline"):
+        return icon_id + "-outline"
+    if _VARIANT == "plein" and name.endswith("-outline") and has_glyph(name.removesuffix("-outline")):
+        return icon_id.removesuffix("-outline")
+    return icon_id
+
+
 def icon(value: str | None, color: str | None = None) -> QIcon:
     """QIcon pour un identifiant d'icône ou un emoji hérité ; QIcon() vide si l'icône est inconnue."""
     icon_id = resolve_id(value)
     if icon_id is None or not load():
         return QIcon()
+    icon_id = variant_id(icon_id)
     svg = _pack_svg(icon_id)
     if svg is not None:                                  # pack d'icônes de la boutique
         key = (icon_id, f"svg:{svg}:{color or ''}:{_DEFAULT_COLOR}")
