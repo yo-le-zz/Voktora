@@ -169,7 +169,73 @@ def _mix(a: str, b: str, ratio: float) -> str:
 # THÈMES BUILT-IN
 # ══════════════════════════════════════════════════════════════════════════════
 
+DEFAULT_THEME = "sobre"
+
 _BUILTIN_THEMES: dict[str, dict[str, Any]] = {
+
+    "sobre": {
+        "name":        "Sobre",
+        "description": "Gris neutres et un seul accent — thème par défaut.",
+        "colors": {
+            "base": "#16171a",
+            "mantle": "#1b1d21",
+            "crust": "#111215",
+            "surface0": "#2a2d33",
+            "surface1": "#363a42",
+            "surface2": "#454a54",
+            "overlay0": "#7d828c",
+            "overlay1": "#9298a3",
+            "text": "#e6e7ea",
+            "subtext1": "#c4c7cd",
+            "subtext0": "#a7abb4",
+            "blue": "#7c9cf5",
+            "lavender": "#9ab2f8",
+            "sapphire": "#6aa8e8",
+            "sky": "#7fbfe0",
+            "teal": "#6fbfb4",
+            "green": "#7cc096",
+            "yellow": "#d9bd7a",
+            "peach": "#d99f75",
+            "maroon": "#cf8890",
+            "red": "#e07c82",
+            "mauve": "#a995d6",
+            "flamingo": "#d6a0a8",
+            "rosewater": "#e8cfc8",
+            "primary": "#7c9cf5",
+        },
+    },
+
+    "sobre-clair": {
+        "name":        "Sobre clair",
+        "description": "La version claire du thème Sobre.",
+        "colors": {
+            "base": "#f6f6f7",
+            "mantle": "#ffffff",
+            "crust": "#ececee",
+            "surface0": "#e2e3e7",
+            "surface1": "#d3d5da",
+            "surface2": "#bfc2c9",
+            "overlay0": "#6b7079",
+            "overlay1": "#5a5f68",
+            "text": "#1c1d21",
+            "subtext1": "#383a41",
+            "subtext0": "#4d515a",
+            "blue": "#3457d5",
+            "lavender": "#27439f",
+            "sapphire": "#1d6fb8",
+            "sky": "#1b7fa6",
+            "teal": "#16796f",
+            "green": "#2b7a4b",
+            "yellow": "#8a6400",
+            "peach": "#a85316",
+            "maroon": "#a33d4b",
+            "red": "#b3303a",
+            "mauve": "#6b4bb3",
+            "flamingo": "#a8465a",
+            "rosewater": "#8a5a4e",
+            "primary": "#3457d5",
+        },
+    },
 
     "default": {
         "name":        "Default Dark",
@@ -361,11 +427,18 @@ def apply_theme_to_app(app) -> None:
     if app is None:
         return
     app_cfg    = core.get_app_config()
-    theme_name = app_cfg.get("theme", "default")
+    theme_name = app_cfg.get("theme", DEFAULT_THEME)
+    if not app_cfg.get("sobre_applied"):                    # une seule fois : l'ancien défaut devient « Sobre »
+        app_cfg["sobre_applied"] = True
+        if theme_name == "default":
+            theme_name = app_cfg["theme"] = DEFAULT_THEME
+        core.set_app_config(app_cfg)
     try:
         theme = load_theme(theme_name)
     except (KeyError, ValueError):
         theme = load_theme("default")
+    import skins
+    theme = {**theme, "colors": {**theme["colors"], **skins.current()["colors"]}}      # retouches du skin actif
     qss = _build_qss(theme)
     try:
         import plugins

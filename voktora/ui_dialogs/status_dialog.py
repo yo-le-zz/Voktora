@@ -77,9 +77,9 @@ class StatusDialog(QDialog):
         add_layout.addRow("Emoji :", self.new_status_emoji)
 
         # Sélection de couleur
-        self.current_color = "#89b4fa"
+        self.current_color = "#7c9cf5"
         self.color_preview = QLabel("■")
-        self.color_preview.setStyleSheet("font-size: 24px; color: #89b4fa;")
+        self.color_preview.setStyleSheet("font-size: 24px; color: #7c9cf5;")
         self.color_button  = QPushButton("Choisir une couleur")
         self.color_button.clicked.connect(self._choose_color)
         color_row = QHBoxLayout()
@@ -127,7 +127,7 @@ class StatusDialog(QDialog):
                 "is_default": True,
             })
             item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
-            item.setForeground(QColor("#6c7086"))
+            item.setForeground(QColor("#7d828c"))
             self.status_list.addItem(item)
 
         # Statuts personnalisés
@@ -179,8 +179,8 @@ class StatusDialog(QDialog):
         self.new_status_id.clear()
         self.new_status_name.clear()
         self.new_status_emoji.clear()
-        self.current_color = "#89b4fa"
-        self.color_preview.setStyleSheet("font-size: 24px; color: #89b4fa;")
+        self.current_color = "#7c9cf5"
+        self.color_preview.setStyleSheet("font-size: 24px; color: #7c9cf5;")
         self._load_statuses()
         QMessageBox.information(self, "Succès", f"Le statut '{name}' a été ajouté.")
 
@@ -270,7 +270,7 @@ class EditStatusDialog(QDialog):
         self.setModal(True)
         self.setFixedSize(380, 280)
 
-        self._color = status_data.get("color", "#89b4fa")
+        self._color = status_data.get("color", "#7c9cf5")
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)

@@ -53,7 +53,7 @@ from ui_dialogs import (
 def _sep() -> QFrame:
     f = QFrame()
     f.setFrameShape(QFrame.HLine)
-    f.setStyleSheet("color:#313244; margin:2px 0;")
+    f.setStyleSheet("color:#2a2d33; margin:2px 0;")
     return f
 
 
@@ -204,8 +204,8 @@ class ProjectPanel(QWidget):
         w.setObjectName("projectPanelHeader")
         w.setStyleSheet(
             "#projectPanelHeader {"
-            "  background:#1e1e2e;"
-            "  border-bottom: 1px solid #313244;"
+            "  background:#16171a;"
+            "  border-bottom: 1px solid #2a2d33;"
             "}"
         )
         h = QHBoxLayout(w)
@@ -222,7 +222,7 @@ class ProjectPanel(QWidget):
         self._icon_lbl = QLabel()
         self._icon_lbl.setFixedSize(52, 52)
         self._icon_lbl.setStyleSheet(
-            "border-radius:8px; background:#313244; border:1px solid #45475a;"
+            "border-radius:8px; background:#2a2d33; border:1px solid #363a42;"
         )
         self._icon_lbl.setAlignment(Qt.AlignCenter)
         self._icon_lbl.setCursor(Qt.PointingHandCursor)
@@ -236,12 +236,12 @@ class ProjectPanel(QWidget):
 
         self._name_lbl = QLabel("—")
         self._name_lbl.setStyleSheet(
-            "font-size:18px; font-weight:700; color:#cdd6f4;"
+            "font-size:18px; font-weight:700; color:#e6e7ea;"
         )
         info.addWidget(self._name_lbl)
 
         self._sub_lbl = QLabel("—")
-        self._sub_lbl.setStyleSheet("font-size:12px; color:#6c7086;")
+        self._sub_lbl.setStyleSheet("font-size:12px; color:#7d828c;")
         info.addWidget(self._sub_lbl)
 
         h.addLayout(info, stretch=1)
@@ -252,21 +252,21 @@ class ProjectPanel(QWidget):
 
         self._badge_category = QLabel()
         self._badge_category.setStyleSheet(
-            "background:#89b4fa; color:#1e1e2e; border-radius:4px;"
+            "background:#7c9cf5; color:#16171a; border-radius:4px;"
             " font-size:11px; font-weight:600; padding:2px 8px;"
         )
         badges.addWidget(self._badge_category)
 
         self._badge_lang = QLabel()
         self._badge_lang.setStyleSheet(
-            "background:#313244; color:#cdd6f4; border-radius:4px;"
+            "background:#2a2d33; color:#e6e7ea; border-radius:4px;"
             " font-size:11px; padding:2px 8px;"
         )
         badges.addWidget(self._badge_lang)
 
         self._badge_status = QLabel()
         self._badge_status.setStyleSheet(
-            "background:#a6e3a1; color:#1e1e2e; border-radius:4px;"
+            "background:#7cc096; color:#16171a; border-radius:4px;"
             " font-size:11px; padding:2px 8px;"
         )
         badges.addWidget(self._badge_status)
@@ -334,7 +334,7 @@ class ProjectPanel(QWidget):
         self._note_is_readme_fallback = False
 
         self._note_source_lbl = QLabel("")
-        self._note_source_lbl.setStyleSheet("font-size: 10px; color:#6c7086;")
+        self._note_source_lbl.setStyleSheet("font-size: 10px; color:#7d828c;")
         self._note_source_lbl.setVisible(False)
 
         self._btn_save_note = _btn("💾 Sauvegarder", "subtle")
@@ -399,7 +399,7 @@ class ProjectPanel(QWidget):
         self._lbl_repo   = QLabel("—")
         self._lbl_branch = QLabel("—")
         self._lbl_token  = QLabel("—")
-        self._lbl_token.setStyleSheet("color:#6c7086; font-size:11px;")
+        self._lbl_token.setStyleSheet("color:#7d828c; font-size:11px;")
         self._lbl_forge = QLabel("—")
         self._lbl_forge.setWordWrap(True)
         gi.addRow("Forge :",  self._lbl_forge)
@@ -496,7 +496,7 @@ class ProjectPanel(QWidget):
             "Les snapshots sont de vraies sauvegardes versionnées (fichiers + historique git), vérifiables,\n"
             "restaurables sur place ou fichier par fichier, et comparables (renommages détectés)."
         )
-        desc.setStyleSheet("color:#a6adc8; font-size:12px;")
+        desc.setStyleSheet("color:#a7abb4; font-size:12px;")
         desc.setWordWrap(True)
         v.addWidget(desc)
 
@@ -669,7 +669,7 @@ class ProjectPanel(QWidget):
         self._log_entries.append((ts, msg, plain))
         del self._log_entries[:-LOG_MAX_ENTRIES]
         if self._log_matches(plain):
-            self._log_area.append(f'<span style="color:#6c7086">[{ts}]</span>  {msg}')
+            self._log_area.append(f'<span style="color:#7d828c">[{ts}]</span>  {msg}')
         sb = self._log_area.verticalScrollBar()
         sb.setValue(sb.maximum())
 
@@ -683,7 +683,7 @@ class ProjectPanel(QWidget):
         self._log_area.clear()
         for ts, html_msg, plain in self._log_entries:
             if self._log_matches(plain):
-                self._log_area.append(f'<span style="color:#6c7086">[{ts}]</span>  {html_msg}')
+                self._log_area.append(f'<span style="color:#7d828c">[{ts}]</span>  {html_msg}')
         sb = self._log_area.verticalScrollBar()
         sb.setValue(sb.maximum())
 
@@ -726,7 +726,7 @@ class ProjectPanel(QWidget):
 
         # Icône
         icon_p = entry.get("icon_path", "") if entry else ""
-        self._render_icon(em, icon_p, entry.get("color","#313244") if entry else "#313244", name)
+        self._render_icon(em, icon_p, entry.get("color","#2a2d33") if entry else "#2a2d33", name)
 
         # Badges
         category = (entry.get("category") or "") if entry else ""
@@ -761,7 +761,7 @@ class ProjectPanel(QWidget):
             font.setPixelSize(22)
             font.setBold(True)
             painter.setFont(font)
-            painter.setPen(QColor("#cdd6f4"))
+            painter.setPen(QColor("#e6e7ea"))
             painter.drawText(pix.rect(), Qt.AlignCenter, name[0].upper())
             painter.end()
         self._icon_lbl.setPixmap(pix)
@@ -875,7 +875,7 @@ class ProjectPanel(QWidget):
         all_btns = plugins.all_buttons()
         if not all_btns:
             lbl = QLabel("Aucun plugin chargé — ajoutez un .py dans data/plugins/")
-            lbl.setStyleSheet("color:#6c7086; font-size:11px;")
+            lbl.setStyleSheet("color:#7d828c; font-size:11px;")
             self._plugin_grp_layout.addWidget(lbl)
             return
 
@@ -1040,7 +1040,7 @@ class ProjectPanel(QWidget):
         entry2 = self._get_entry()
         em     = entry2.get("emoji", "") if entry2 else ""
         name   = entry2.get("name", self._path.name) if entry2 else self._path.name
-        self._render_icon(em, path, entry2.get("color","#313244") if entry2 else "#313244", name)
+        self._render_icon(em, path, entry2.get("color","#2a2d33") if entry2 else "#2a2d33", name)
         self.project_modified.emit()
         self.log(f"Icône mise à jour : {path}")
 

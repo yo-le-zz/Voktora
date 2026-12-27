@@ -52,18 +52,18 @@ class GitWorker(QThread):
         except Exception as e:
             safe = html.escape(str(e))
             self.log_line.emit(
-                f'<span style="color:#f38ba8; font-weight:600">[ERREUR] {safe}</span>'
+                f'<span style="color:#e07c82; font-weight:600">[ERREUR] {safe}</span>'
             )
             self.finished.emit(False)
 
     def _on_step(self, cmd: str, output: str) -> None:
         self.log_line.emit(
-            f'<span style="color:#89b4fa; font-family:Consolas,monospace">'
+            f'<span style="color:#7c9cf5; font-family:Consolas,monospace">'
             f'$ git {html.escape(cmd)}</span>'
         )
         if output.strip():
             self.log_line.emit(
-                f'<pre style="color:#cdd6f4; margin:1px 0 6px 12px; '
+                f'<pre style="color:#e6e7ea; margin:1px 0 6px 12px; '
                 f'white-space:pre-wrap; font-size:11px">'
                 f'{html.escape(output.strip())}</pre>'
             )

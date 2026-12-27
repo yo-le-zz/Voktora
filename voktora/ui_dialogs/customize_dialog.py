@@ -220,7 +220,7 @@ class CustomizeProjectDialog(QDialog):
         self.btn_ollama_emoji.setToolTip("Suggère une icône pertinente avec le fournisseur d'IA actif.")
         self.btn_ollama_emoji.clicked.connect(lambda: self._run_ai("icon"))
         self._ollama_status_lbl = QLabel("")
-        self._ollama_status_lbl.setStyleSheet("font-size: 11px; color:#a6adc8;")
+        self._ollama_status_lbl.setStyleSheet("font-size: 11px; color:#a7abb4;")
         ollama_layout.addWidget(self.btn_ollama_desc)
         ollama_layout.addWidget(self.btn_ollama_emoji)
         ollama_layout.addWidget(self._ollama_status_lbl, stretch=1)
@@ -276,14 +276,14 @@ class CustomizeProjectDialog(QDialog):
                 self.color_preview.setStyleSheet(
                 f"font-size: 20px; color: {color};"
                 f" background: {color}; border-radius: 6px;"
-                f" padding: 2px 8px; border: 2px solid #45475a;"
+                f" padding: 2px 8px; border: 2px solid #363a42;"
             )
                 self.current_color = color
             else:
-                self.current_color = "#89b4fa"
+                self.current_color = "#7c9cf5"
                 self.color_preview.setStyleSheet(
-                    "font-size: 20px; color: #89b4fa; background: #89b4fa;"
-                    " border-radius: 6px; padding: 2px 8px; border: 2px solid #45475a;"
+                    "font-size: 20px; color: #7c9cf5; background: #7c9cf5;"
+                    " border-radius: 6px; padding: 2px 8px; border: 2px solid #363a42;"
                 )
             
             # Emoji
@@ -316,8 +316,8 @@ class CustomizeProjectDialog(QDialog):
             self.tags_edit.setText(", ".join(entry.get("tags") or []))
         else:
             # Valeurs par défaut
-            self.current_color = "#89b4fa"
-            self.color_preview.setStyleSheet("font-size: 24px; color: #89b4fa;")
+            self.current_color = "#7c9cf5"
+            self.color_preview.setStyleSheet("font-size: 24px; color: #7c9cf5;")
             
     def _choose_color(self):
         """Ouvre le dialogue de sélection de couleur."""
@@ -328,8 +328,8 @@ class CustomizeProjectDialog(QDialog):
             
     def _reset_customization(self):
         """Réinitialise la personnalisation aux valeurs par défaut."""
-        self.current_color = "#89b4fa"
-        self.color_preview.setStyleSheet("font-size: 24px; color: #89b4fa;")
+        self.current_color = "#7c9cf5"
+        self.color_preview.setStyleSheet("font-size: 24px; color: #7c9cf5;")
         self._set_icon("")
         self.category_combo.setCurrentText("")
         self.status_combo.setCurrentIndex(0)  # Premier statut (par défaut)
@@ -379,7 +379,7 @@ class CustomizeProjectDialog(QDialog):
         self.btn_ollama_emoji.setEnabled(False)
         self._ai_bar.show()
         self._ollama_status_lbl.setText(f"Génération en cours ({provider['name']})…")
-        self._ollama_status_lbl.setStyleSheet("font-size: 11px; color:#a6adc8;")
+        self._ollama_status_lbl.setStyleSheet("font-size: 11px; color:#a7abb4;")
 
         self._ollama_worker = _AIWorker(kind, Path(self.project_path).name, context, provider)
         self._ollama_worker.finished_ok.connect(lambda r: self._on_ollama_done(kind, r))
@@ -392,7 +392,7 @@ class CustomizeProjectDialog(QDialog):
         else:
             self._set_icon(result)
         self._ollama_status_lbl.setText("Terminé.")
-        self._ollama_status_lbl.setStyleSheet("font-size: 11px; color:#a6e3a1;")
+        self._ollama_status_lbl.setStyleSheet("font-size: 11px; color:#7cc096;")
         self._ollama_reset_buttons()
 
     def _on_ollama_error(self, message: str) -> None:
@@ -426,7 +426,7 @@ class CustomizeProjectDialog(QDialog):
             if entry:
                 # La catégorie passe par core.assign_category : elle est créée si besoin.
                 core.assign_category([self.project_path], self.category_combo.currentText().strip() or None)
-                entry["color"] = self.current_color if self.current_color != "#89b4fa" else None
+                entry["color"] = self.current_color if self.current_color != "#7c9cf5" else None
                 entry["emoji"] = self._icon_value or None
                 entry["language"] = self.language_combo.currentText() or None
                 entry["status"] = self.status_combo.currentData()

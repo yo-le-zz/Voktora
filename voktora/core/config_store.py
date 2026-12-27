@@ -231,7 +231,7 @@ def _migrate_config(cfg: dict) -> tuple:
     })
     cfg.setdefault("custom_statuses", {})
     cfg.setdefault("app_config", {
-        "theme": "default",
+        "theme": "sobre",
         "auto_encrypt": False,
         "auto_save": False,
         "auto_save_notes": False,
@@ -287,7 +287,7 @@ def _get_default_config() -> dict:
         "categories": [],
         "custom_statuses": {},
         "app_config": {
-            "theme": "default",
+            "theme": "sobre",
             "auto_encrypt": False,
             "auto_save": False,
             "auto_save_notes": False,

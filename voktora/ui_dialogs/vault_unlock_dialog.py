@@ -28,7 +28,7 @@ class VaultUnlockDialog(QDialog):
         self.password.setMinimumHeight(34)
         self.password.returnPressed.connect(self._try)
         self.error = QLabel("")
-        self.error.setStyleSheet("color:#f38ba8;")
+        self.error.setStyleSheet("color:#e07c82;")
 
         ok = QPushButton("Déverrouiller")
         ok.setObjectName("primary")

@@ -72,7 +72,7 @@ class GitHubDialog(QDialog):
             "classez vos projets d'un clic : une catégorie est créée par organisation."
         )
         hint.setWordWrap(True)
-        hint.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        hint.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(hint)
 
         self.table = QTableWidget(0, 4)
@@ -87,7 +87,7 @@ class GitHubDialog(QDialog):
         layout.addWidget(self.table, 1)
 
         self.status = QLabel("")
-        self.status.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self.status.setStyleSheet("color: #a7abb4; font-size: 12px;")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
 

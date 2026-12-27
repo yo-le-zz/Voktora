@@ -1,3 +1,6 @@
+# Écran des projets en Qt Quick : greffons QML et fichiers .qml du projet.
+# nuitka-project: --include-qt-plugins=qml
+# nuitka-project: --include-data-dir={MAIN_DIRECTORY}/qml=qml
 # Options Nuitka du moteur WebAssembly (copié ensuite par tools/bundle_wasm.py).
 # nuitka-project: --nofollow-import-to=wasmtime
 # nuitka-project: --no-deployment-flag=excluded-module-usage

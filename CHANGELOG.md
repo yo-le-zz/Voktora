@@ -5,6 +5,37 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.7.0] — 2026-12-27
+
+### 🎨 Voktora skins (`doc/SKINS.md`)
+- Cinq nouvelles dispositions en plus de « Sobre » : **Galaxie 3D**, **Bureau flottant**, **Ville**, **Cockpit clavier**, **Frise**.
+- Chaque partie se retouche (disposition, barre latérale, thème, couleurs) ; skins personnels, import et export en JSON
+  (données uniquement, aucun code exécuté).
+
+## [1.6.0] — 2026-12-27
+
+Première étape de la refonte de l'interface.
+
+### ✨ Écran des projets (Qt Quick)
+- Cartes ou liste, recherche, tri et regroupement ; seuls les éléments visibles sont créés.
+- **Mode sélection** : le rond en haut à droite d'un projet (ou Ctrl+clic) ; un clic sélectionne alors au lieu d'ouvrir,
+  et « Actions… » agit sur la sélection.
+- Interface classique conservée : Paramètres → « Interface classique ».
+
+### 🎨 Style
+- Thèmes **Sobre** (par défaut) et **Sobre clair**. Le thème « default » est remplacé une fois par « Sobre ».
+- Couleurs écrites en dur alignées sur la palette ; barre de menus sans emojis.
+
+### 🐛 Corrections
+- Liste classique : recliquer sur le projet courant l'ouvre de nouveau.
+
+### 📦 Paquets
+- Les modules Qt inutilisés (dont WebEngine) sont retirés après compilation (`tools/prune_qml.py`).
+
+### ⚠ Différences avec l'ancien écran
+- Pas de glisser-déposer pour classer (utiliser « Actions… ») ni de groupes repliables ; la disponibilité se limite à
+  « Dossier introuvable ».
+
 ## [1.5.1] — 2026-12-25
 
 ### 🔒 Plugins WebAssembly

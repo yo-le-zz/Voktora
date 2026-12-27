@@ -35,11 +35,11 @@ class DashboardDialog(QDialog):
         v.setContentsMargins(14, 12, 14, 12)
 
         title = QLabel("Dashboard Voktora")
-        title.setStyleSheet("font-size:15px; font-weight:bold; color:#cdd6f4;")
+        title.setStyleSheet("font-size:15px; font-weight:bold; color:#e6e7ea;")
         v.addWidget(title)
 
         self._summary = QLabel("Cliquez sur Analyser pour generer le rapport.")
-        self._summary.setStyleSheet("color:#a6adc8; font-size:12px;")
+        self._summary.setStyleSheet("color:#a7abb4; font-size:12px;")
         self._summary.setWordWrap(True)
         v.addWidget(self._summary)
 

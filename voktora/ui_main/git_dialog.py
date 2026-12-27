@@ -66,9 +66,9 @@ class GitDialog(QDialog):
             banner_h.setContentsMargins(8, 6, 8, 6)
             lbl_gh = QLabel(f"🐙  Compte connecté : <b>{html.escape(global_login)}</b>")
             lbl_gh.setTextFormat(Qt.RichText)
-            lbl_gh.setStyleSheet("color: #a6e3a1; font-size: 12px;")
+            lbl_gh.setStyleSheet("color: #7cc096; font-size: 12px;")
             lbl_hint = QLabel("Le token OAuth sera utilisé automatiquement.")
-            lbl_hint.setStyleSheet("color: #6c7086; font-size: 11px;")
+            lbl_hint.setStyleSheet("color: #7d828c; font-size: 11px;")
             banner_h.addWidget(lbl_gh)
             banner_h.addStretch()
             banner_h.addWidget(lbl_hint)
@@ -104,7 +104,7 @@ class GitDialog(QDialog):
             )
             lbl_pat_or.setWordWrap(True)
             lbl_pat_or.setTextFormat(Qt.RichText)
-            lbl_pat_or.setStyleSheet("color: #a6adc8; font-size: 12px;")
+            lbl_pat_or.setStyleSheet("color: #a7abb4; font-size: 12px;")
             token_v.addWidget(lbl_pat_or)
 
         lbl_token = QLabel("Personal Access Token (PAT) — optionnel si compte connecté :" if has_global_account else "Personal Access Token (PAT) :")
@@ -151,7 +151,7 @@ class GitDialog(QDialog):
             "🔐  Protéger le token avec un mot de passe  (chiffrement Fernet)"
         )
         self.chk_protect.setChecked(token_protected)
-        self.chk_protect.setStyleSheet("font-weight: 600; color: #cba6f7;")
+        self.chk_protect.setStyleSheet("font-weight: 600; color: #a995d6;")
         token_v.addWidget(self.chk_protect)
 
         lbl_protect_hint = QLabel(

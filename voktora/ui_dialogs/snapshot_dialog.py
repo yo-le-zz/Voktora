@@ -39,8 +39,8 @@ from PySide6.QtWidgets import (
 )
 
 STATUS_LABEL = {"added": "Ajouté", "removed": "Supprimé", "modified": "Modifié", "renamed": "Renommé"}
-STATUS_ICON = {"added": ("mdi:plus-circle-outline", "#a6e3a1"), "removed": ("mdi:minus-circle-outline", "#f38ba8"),
-               "modified": ("mdi:pencil-circle-outline", "#f9e2af"), "renamed": ("mdi:swap-horizontal", "#89b4fa")}
+STATUS_ICON = {"added": ("mdi:plus-circle-outline", "#7cc096"), "removed": ("mdi:minus-circle-outline", "#e07c82"),
+               "modified": ("mdi:pencil-circle-outline", "#d9bd7a"), "renamed": ("mdi:swap-horizontal", "#7c9cf5")}
 
 
 def _size(n: int) -> str:
@@ -84,7 +84,7 @@ class SnapshotCreateDialog(QDialog):
         hint = QLabel("Par défaut les dossiers régénérables sont exclus : ils sont listés dans le snapshot "
                       "et reviennent avec un build / une installation.")
         hint.setWordWrap(True)
-        hint.setStyleSheet("color:#6c7086; font-size:11px;")
+        hint.setStyleSheet("color:#7d828c; font-size:11px;")
         root.addWidget(hint)
         root.addWidget(buttons)
 
@@ -195,7 +195,7 @@ class SnapshotDialog(QDialog):
         v.addWidget(split, 1)
 
         self._status = QLabel("")
-        self._status.setStyleSheet("color:#a6adc8;")
+        self._status.setStyleSheet("color:#a7abb4;")
         v.addWidget(self._status)
 
         row = QHBoxLayout()

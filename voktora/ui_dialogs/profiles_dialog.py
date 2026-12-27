@@ -40,7 +40,7 @@ class ProfilesDialog(QDialog):
         v.setContentsMargins(14, 12, 14, 12)
 
         v.addWidget(QLabel(f"<b>Profils d'execution</b> — {project_path.name}",
-                           styleSheet="color:#cdd6f4;"))
+                           styleSheet="color:#e6e7ea;"))
 
         self._list = QListWidget()
         self._list.setMaximumHeight(120)

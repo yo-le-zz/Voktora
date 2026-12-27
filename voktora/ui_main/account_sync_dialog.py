@@ -133,7 +133,7 @@ class AccountSyncDialog(QDialog):
 
         self.status = QLabel("")
         self.status.setWordWrap(True)
-        self.status.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self.status.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(self.status)
 
         btns = QHBoxLayout()

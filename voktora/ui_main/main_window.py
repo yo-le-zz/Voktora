@@ -11,6 +11,7 @@ from __future__ import annotations
 import contextlib
 import html
 import json
+import sys
 import threading
 import time
 from pathlib import Path
@@ -70,6 +71,22 @@ from . import (
     uninstall_dialog,
     workers,
 )
+
+
+def _make_browser() -> ProjectBrowser:
+    """Écran des projets : Qt Quick par défaut, classique sur demande ou si Qt Quick est indisponible."""
+    if core.get_app_config().get("ui_mode") != "classic":
+        try:
+            from ui_hub import HubBrowser
+            browser = HubBrowser()
+            if browser.view.rootObject() is not None:
+                return browser
+            reason = "; ".join(error.toString() for error in browser.view.errors())
+            browser.deleteLater()
+        except ImportError as exc:
+            reason = str(exc)
+        print(f"Voktora : Qt Quick indisponible, interface classique ({reason}).", file=sys.stderr)
+    return ProjectBrowser()
 
 
 class _SyncEvents(QObject):
@@ -211,7 +228,7 @@ class MainWindow(QMainWindow):
         banner.setStyleSheet("""
             QFrame#updateBanner {
                 background-color: #1e3a5f;
-                border-bottom: 1px solid #89b4fa;
+                border-bottom: 1px solid #7c9cf5;
             }
         """)
         h = QHBoxLayout(banner)
@@ -219,13 +236,13 @@ class MainWindow(QMainWindow):
         h.setSpacing(10)
 
         self._update_lbl = QLabel()
-        self._update_lbl.setStyleSheet("color: #cdd6f4; font-size: 12px;")
+        self._update_lbl.setStyleSheet("color: #e6e7ea; font-size: 12px;")
         h.addWidget(self._update_lbl)
         h.addStretch()
 
         self._btn_update_dl = QPushButton("⬇  Télécharger")
         self._btn_update_dl.setStyleSheet(
-            "background:#89b4fa; color:#1e1e2e; font-weight:700;"
+            "background:#7c9cf5; color:#16171a; font-weight:700;"
             " border-radius:5px; padding:4px 14px; font-size:12px;"
         )
         h.addWidget(self._btn_update_dl)
@@ -234,7 +251,7 @@ class MainWindow(QMainWindow):
         btn_ignore.setText("✕")
         btn_ignore.setToolTip("Ignorer cette mise à jour")
         btn_ignore.setStyleSheet(
-            "color:#6c7086; background:transparent; border:none;"
+            "color:#7d828c; background:transparent; border:none;"
             " font-size:14px; padding:2px 6px;"
         )
         btn_ignore.clicked.connect(banner.hide)
@@ -331,9 +348,9 @@ class MainWindow(QMainWindow):
         message += "<ul>"
         for migration in migrations:
             if migration.startswith('✅'):
-                message += f'<li style="color: #a6e3a1;">{html.escape(migration)}</li>'
+                message += f'<li style="color: #7cc096;">{html.escape(migration)}</li>'
             else:
-                message += f'<li style="color: #f38ba8;">{html.escape(migration)}</li>'
+                message += f'<li style="color: #e07c82;">{html.escape(migration)}</li>'
         message += "</ul><br>"
         message += "Les anciens fichiers ont été sauvegardés avec l'extension <code>.legacy</code>.<br>"
         message += "Consultez le fichier <code>data/migration.log</code> pour plus de détails."
@@ -365,7 +382,7 @@ class MainWindow(QMainWindow):
         # Indicateur version à droite
         ver = core.APP_VERSION
         ver_lbl = QLabel(f"Voktora v{ver}")
-        ver_lbl.setStyleSheet("color: #45475a; font-size: 11px; padding-right: 4px;")
+        ver_lbl.setStyleSheet("color: #363a42; font-size: 11px; padding-right: 4px;")
         sb.addPermanentWidget(ver_lbl)
 
     def _busy(self, active: bool, message: str = "") -> None:
@@ -381,7 +398,7 @@ class MainWindow(QMainWindow):
         """Met à jour le message de la statusbar."""
         self._status_lbl.setText(msg)
         if timeout_ms > 0:
-            QTimer.singleShot(timeout_ms, lambda: self._status_lbl.setText("Prêt"))
+            QTimer.singleShot(timeout_ms, self._status_lbl, lambda: self._status_lbl.setText("Prêt"))   # annulé si fermé
 
     # ──────────────────────────────────────────────
     #  RACCOURCIS CLAVIER
@@ -416,16 +433,16 @@ class MainWindow(QMainWindow):
         from PySide6.QtGui import QAction
         menubar = self.menuBar()
         menubar.setStyleSheet(
-            "QMenuBar { background-color: #181825; color: #cdd6f4; padding: 2px 6px; }"
-            "QMenuBar::item:selected { background-color: #313244; border-radius: 4px; }"
-            "QMenu { background-color: #181825; color: #cdd6f4; border: 1px solid #313244; }"
+            "QMenuBar { background-color: #1b1d21; color: #e6e7ea; padding: 2px 6px; }"
+            "QMenuBar::item:selected { background-color: #2a2d33; border-radius: 4px; }"
+            "QMenu { background-color: #1b1d21; color: #e6e7ea; border: 1px solid #2a2d33; }"
             "QMenu::item { padding: 7px 22px; }"
-            "QMenu::item:selected { background-color: #313244; }"
-            "QMenu::separator { height: 1px; background: #313244; margin: 4px 0; }"
+            "QMenu::item:selected { background-color: #2a2d33; }"
+            "QMenu::separator { height: 1px; background: #2a2d33; margin: 4px 0; }"
         )
 
         # Menu Fichier
-        menu_file = menubar.addMenu("📁 Fichier")
+        menu_file = menubar.addMenu("Fichier")
         act_new      = QAction("📦 Nouveau projet", self)
         act_new.triggered.connect(self.act_create)
         act_import   = QAction("📥 Importer un dossier ou un ZIP...", self)
@@ -456,7 +473,7 @@ class MainWindow(QMainWindow):
         menu_file.addAction(act_quit)
 
         # Menu Git
-        menu_git = menubar.addMenu("🐙 Git")
+        menu_git = menubar.addMenu("Git")
         act_clone    = QAction("📥 Cloner un dépôt...", self)
         act_clone.triggered.connect(self.act_clone_repo)
         act_configure = QAction("🔗 Configurer le repo...", self)
@@ -490,7 +507,7 @@ class MainWindow(QMainWindow):
         menu_git.addAction(act_commit_push)
 
         # Menu Édition
-        menu_edit = menubar.addMenu("✏️ Édition")
+        menu_edit = menubar.addMenu("Édition")
         act_customize = QAction("🎨 Personnaliser la sélection...", self)
         act_customize.triggered.connect(self.act_customize_selection)
         act_encrypt = QAction("🔐 Chiffrer/Déchiffrer...", self)
@@ -507,7 +524,7 @@ class MainWindow(QMainWindow):
         menu_edit.addAction(act_status)
 
         # Menu Outils
-        menu_tools = menubar.addMenu("🛠️ Outils")
+        menu_tools = menubar.addMenu("Outils")
         act_builder = QAction("🔨 Projects Builder", self)
         act_builder.triggered.connect(self.act_project_builder)
         act_terminal = QAction("💻 Ouvrir un terminal", self)
@@ -548,7 +565,13 @@ class MainWindow(QMainWindow):
         menu_tools.addAction(act_explorer)
 
         # Menu Paramètres
-        menu_prefs = menubar.addMenu("⚙️ Paramètres")
+        menu_prefs = menubar.addMenu("Paramètres")
+        menu_prefs.addAction("Skins…", self.act_skins)
+        classic = menu_prefs.addAction("Interface classique (au prochain démarrage)")
+        classic.setCheckable(True)
+        classic.setChecked(core.get_app_config().get("ui_mode") == "classic")
+        classic.toggled.connect(lambda on: core.set_app_config(
+            {**core.get_app_config(), "ui_mode": "classic" if on else "modern"}))
         act_storage = QAction("📁 Emplacement de stockage...", self)
         act_storage.triggered.connect(self.act_open_storage_settings)
         act_config = QAction("⚙️ Configuration...", self)
@@ -587,7 +610,7 @@ class MainWindow(QMainWindow):
         menu_prefs.addAction(act_diag)
 
         # Menu Forges : TOUT ce qui touche GitHub / GitLab / Fedora au même endroit (1.0.8)
-        menu_gh = menubar.addMenu("🌐 Forges")
+        menu_gh = menubar.addMenu("Forges")
         act_forges = QAction("🌐 Gérer les forges (GitHub, GitLab, Fedora…)...", self)
         act_forges.triggered.connect(self.act_forges)
         act_gh_login  = QAction("🔑 GitHub : se connecter...", self)
@@ -609,7 +632,7 @@ class MainWindow(QMainWindow):
         menu_gh.addAction(act_gh_hub)
 
         # Menu Aide
-        menu_help = menubar.addMenu("❓ Aide")
+        menu_help = menubar.addMenu("Aide")
         act_docs = QAction("📚 Documentation", self)
         act_docs.triggered.connect(self.act_open_docs)
         act_about = QAction("ℹ️ À propos", self)
@@ -622,7 +645,7 @@ class MainWindow(QMainWindow):
         act_info.setEnabled(False)
         menu_help.addAction(act_info)
 
-        menu_uninst = menubar.addMenu("⚠  Désinstaller")
+        menu_uninst = menubar.addMenu("Désinstaller")
         act_uninst = QAction("🗑  Désinstaller Voktora...", self)
         act_uninst.triggered.connect(self.act_uninstall)
         menu_uninst.addAction(act_uninst)
@@ -630,6 +653,26 @@ class MainWindow(QMainWindow):
     # ──────────────────────────────────────────────
     #  CONSTRUCTION UI
     # ──────────────────────────────────────────────
+
+    def act_skins(self):
+        from ui_dialogs.skins_dialog import SkinsDialog
+        SkinsDialog(self._apply_skin, self).exec()
+
+    def _apply_skin(self):
+        """Thème, disposition et place de la barre latérale du skin actif."""
+        import skins
+        import theme_manager
+        side = skins.current()["sidebar"]
+        index = 1 if side == "right" else 0
+        if self._main_splitter.indexOf(self._sidebar) != index:
+            self._main_splitter.insertWidget(index, self._sidebar)
+        self._main_splitter.setStretchFactor(index, 0)
+        self._main_splitter.setStretchFactor(1 - index, 1)
+        self._main_splitter.setSizes([9999, 220] if index else [220, 9999])
+        self._sidebar.setVisible(side != "hidden")
+        theme_manager.apply_theme_to_app(QApplication.instance())
+        if hub := getattr(self._browser, "hub", None):
+            hub.refresh_colors()
 
     def _build_ui(self):
         root = QWidget()
@@ -667,13 +710,14 @@ class MainWindow(QMainWindow):
         lv.addWidget(self._build_sidebar_header())
         self._sidebar_layout = lv            # panneaux ajoutés par les plugins (en bas)
         self._main_splitter.addWidget(left)
+        self._sidebar = left
 
         # ── Colonne droite : stack  ──────────────────────────────
         # idx 0 = ProjectBrowser (liste / grille)
         # idx 1 = ProjectPanel   (détail projet)
         self._right_stack = QStackedWidget()
 
-        self._browser = ProjectBrowser()
+        self._browser = _make_browser()
         self._browser.project_selected.connect(self._on_project_selected)
         self._browser.create_requested.connect(self.act_create)
         self._browser.import_requested.connect(self.act_import)
@@ -697,6 +741,9 @@ class MainWindow(QMainWindow):
         self._main_splitter.setSizes([220, 9999])
         self._main_splitter.setStretchFactor(0, 0)
         self._main_splitter.setStretchFactor(1, 1)
+        if hasattr(self._browser, "skins_requested"):
+            self._browser.skins_requested.connect(self.act_skins)
+        self._apply_skin()
 
         h.addWidget(self._main_splitter, stretch=1)
 
@@ -719,9 +766,9 @@ class MainWindow(QMainWindow):
         self._sidebar_splitter.setChildrenCollapsible(False)
         self._sidebar_splitter.setStyleSheet(
             "QSplitter::handle:vertical {"
-            "  background:#313244; border-top:1px solid #45475a; height:5px;"
+            "  background:#2a2d33; border-top:1px solid #363a42; height:5px;"
             "}"
-            "QSplitter::handle:vertical:hover { background:#89b4fa; }"
+            "QSplitter::handle:vertical:hover { background:#7c9cf5; }"
         )
 
         # ── Zone haute ────────────────────────────────────────────────────────
@@ -770,9 +817,9 @@ class MainWindow(QMainWindow):
         stats_frame.setObjectName("sidebarStats")
         stats_frame.setMinimumHeight(40)
         stats_frame.setStyleSheet(
-            "QFrame#sidebarStats { background:#11111b; border-radius:0px; }"
-            "QLabel { color:#6c7086; font-size:11px; background:transparent; }"
-            "QLabel[class='statVal'] { color:#a6adc8; font-weight:600; font-size:11px; }"
+            "QFrame#sidebarStats { background:#111215; border-radius:0px; }"
+            "QLabel { color:#7d828c; font-size:11px; background:transparent; }"
+            "QLabel[class='statVal'] { color:#a7abb4; font-weight:600; font-size:11px; }"
         )
         sv = QVBoxLayout(stats_frame)
         sv.setContentsMargins(12, 8, 12, 10)
@@ -780,7 +827,7 @@ class MainWindow(QMainWindow):
 
         hdr = QLabel("STATISTIQUES")
         hdr.setStyleSheet(
-            "color:#45475a; font-size:9px; font-weight:700;"
+            "color:#363a42; font-size:9px; font-weight:700;"
             " letter-spacing:1px; background:transparent;"
         )
         sv.addWidget(hdr)
@@ -941,7 +988,7 @@ class MainWindow(QMainWindow):
         v.setSpacing(16)
 
         lbl_icon = QLabel("✦")
-        lbl_icon.setStyleSheet("font-size:48px; color:#313244;")
+        lbl_icon.setStyleSheet("font-size:48px; color:#2a2d33;")
         lbl_icon.setAlignment(Qt.AlignCenter)
         v.addWidget(lbl_icon)
 
@@ -951,7 +998,7 @@ class MainWindow(QMainWindow):
         v.addWidget(lbl)
 
         hint = QLabel("Vue liste ☰ ou grille ⊞ — basculez avec les boutons en haut à gauche")
-        hint.setStyleSheet("color:#45475a; font-size:11px;")
+        hint.setStyleSheet("color:#363a42; font-size:11px;")
         hint.setAlignment(Qt.AlignCenter)
         v.addWidget(hint)
 
@@ -971,14 +1018,14 @@ class MainWindow(QMainWindow):
         # Ligne du haut : icône + statut
         top = QHBoxLayout()
         self._lbl_gh_status = QLabel("🐙  GitHub")
-        self._lbl_gh_status.setStyleSheet("font-size: 12px; font-weight: 700; color: #6c7086;")
+        self._lbl_gh_status.setStyleSheet("font-size: 12px; font-weight: 700; color: #7d828c;")
         top.addWidget(self._lbl_gh_status)
         top.addStretch()
         v.addLayout(top)
 
         # Sous-ligne : login ou hint
         self._lbl_gh_login = QLabel("Non connecté")
-        self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #45475a;")
+        self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #363a42;")
         v.addWidget(self._lbl_gh_login)
 
         # Boutons
@@ -1022,9 +1069,9 @@ class MainWindow(QMainWindow):
             self._github_card.style().polish(self._github_card)
 
             self._lbl_gh_status.setText("🐙  GitHub  ✅")
-            self._lbl_gh_status.setStyleSheet("font-size: 12px; font-weight: 700; color: #a6e3a1;")
+            self._lbl_gh_status.setStyleSheet("font-size: 12px; font-weight: 700; color: #7cc096;")
             self._lbl_gh_login.setText(f"@{login}  —  {name}")
-            self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #a6adc8;")
+            self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #a7abb4;")
 
             self._btn_gh_connect.setVisible(False)
             self._btn_gh_disconnect.setVisible(True)
@@ -1035,17 +1082,17 @@ class MainWindow(QMainWindow):
             self._github_card.style().polish(self._github_card)
 
             self._lbl_gh_status.setText("🐙  GitHub")
-            self._lbl_gh_status.setStyleSheet("font-size: 12px; font-weight: 700; color: #6c7086;")
+            self._lbl_gh_status.setStyleSheet("font-size: 12px; font-weight: 700; color: #7d828c;")
 
             if info["connected"]:
                 # Compte sauvegardé mais pas chargé en session (token protégé)
                 login = info.get("login", "")
                 self._lbl_gh_login.setText(f"@{login}  (verrouillé 🔐)")
-                self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #fab387;")
+                self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #d99f75;")
                 self._btn_gh_connect.setText("🔓  Déverrouiller")
             else:
                 self._lbl_gh_login.setText("Non connecté")
-                self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #45475a;")
+                self._lbl_gh_login.setStyleSheet("font-size: 11px; color: #363a42;")
                 self._btn_gh_connect.setText("🔑  Se connecter")
 
             self._btn_gh_connect.setVisible(True)
@@ -1133,7 +1180,7 @@ class MainWindow(QMainWindow):
         self._worker = workers.Worker(fn, *args)
         self._worker.finished.connect(
             lambda out: self._log(
-                f"<pre style='color:#cdd6f4; margin:0'>{html.escape(out)}</pre>"
+                f"<pre style='color:#e6e7ea; margin:0'>{html.escape(out)}</pre>"
             )
         )
         self._worker.start()
@@ -1158,7 +1205,7 @@ class MainWindow(QMainWindow):
         self._busy(False)
         if success:
             self._log(
-                '<span style="color:#a6e3a1; font-weight:600">✅  Opération git terminée.</span>'
+                '<span style="color:#7cc096; font-weight:600">✅  Opération git terminée.</span>'
             )
 
     def _reload_note_autosave_timer(self) -> None:
@@ -1673,7 +1720,7 @@ class MainWindow(QMainWindow):
 
     def _after_project_added(self, path: Path, label: str) -> None:
         """Rafraîchit la liste, sélectionne le nouveau projet et l'annonce dans le journal."""
-        self._log(f"{label}  →  <span style='color:#89dceb'>{path}</span>")
+        self._log(f"{label}  →  <span style='color:#7fbfe0'>{path}</span>")
         self._invalidate_cache()
         self._refresh_all()
         self._browser.select(str(path))
@@ -1745,7 +1792,7 @@ class MainWindow(QMainWindow):
             if done.outcome == task_dialog.OUTCOME_ERROR:
                 QMessageBox.critical(self, "Erreur suppression",
                                      f"Impossible de supprimer entièrement le dossier :\n{done.error}")
-                self._log(f"<span style='color:#f38ba8;'>[ERREUR] Suppression échouée : {html.escape(done.error)}</span>")
+                self._log(f"<span style='color:#e07c82;'>[ERREUR] Suppression échouée : {html.escape(done.error)}</span>")
             elif done.outcome == task_dialog.OUTCOME_OK:
                 self._log(f"🗑  <b>{path.name}</b> supprimé.")
                 self._after_project_removed()
@@ -1763,7 +1810,7 @@ class MainWindow(QMainWindow):
         """Lance un export dans une fenêtre de progression (l'interface ne se fige pas)."""
         done = task_dialog.run_task(self, title, job, headline=headline)
         if done.outcome == task_dialog.OUTCOME_OK:
-            self._log(f"💾  Exporté  →  <span style='color:#89dceb'>{done.result}</span>")
+            self._log(f"💾  Exporté  →  <span style='color:#7fbfe0'>{done.result}</span>")
             QMessageBox.information(self, "Export réussi", f"{success_label} :\n{done.result}")
         elif done.outcome == task_dialog.OUTCOME_ERROR:
             QMessageBox.critical(self, "Erreur export", done.error)
@@ -2042,7 +2089,7 @@ class MainWindow(QMainWindow):
         verb   = "Push initial" if mode == "initial" else "Commit & Push"
         self._log(f"🚀  {verb} → branches : {br_str}")
         if force:
-            self._log('<span style="color:#f38ba8">⚠  --force activé</span>')
+            self._log('<span style="color:#e07c82">⚠  --force activé</span>')
 
         self._start_git_worker(
             core.git_push_advanced,

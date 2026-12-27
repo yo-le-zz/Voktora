@@ -126,7 +126,7 @@ class CustomThemeDialog(QDialog):
             row_h.setContentsMargins(0, 0, 0, 0)
             row_h.setSpacing(6)
 
-            edit = QLineEdit(init_colors.get(key, "#1e1e2e"))
+            edit = QLineEdit(init_colors.get(key, "#16171a"))
             edit.setMaximumWidth(100)
             edit.setPlaceholderText("#rrggbb")
             self._color_edits[key] = edit
@@ -134,7 +134,7 @@ class CustomThemeDialog(QDialog):
             preview = QLabel()
             preview.setFixedSize(22, 22)
             preview.setStyleSheet(
-                f"background:{init_colors.get(key,'#1e1e2e')};"
+                f"background:{init_colors.get(key,'#16171a')};"
                 "border:1px solid #555; border-radius:3px;"
             )
 

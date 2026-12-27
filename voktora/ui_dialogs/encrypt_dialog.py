@@ -315,7 +315,7 @@ class EncryptProjectDialog(QDialog):
 
         self.is_encrypted = self._check_if_encrypted()
         status_text  = "🔒 Chiffré" if self.is_encrypted else "🔓 Non chiffré"
-        status_color = "#f38ba8" if self.is_encrypted else "#a6e3a1"
+        status_color = "#e07c82" if self.is_encrypted else "#7cc096"
         status_lbl   = QLabel(f"<b>{status_text}</b>")
         status_lbl.setStyleSheet(f"color: {status_color}; font-size: 14px;")
         info_layout.addRow("État :", status_lbl)
@@ -354,7 +354,7 @@ class EncryptProjectDialog(QDialog):
         # ── Progression ──
         self.lbl_status = QLabel("")
         self.lbl_status.setWordWrap(True)
-        self.lbl_status.setStyleSheet("color: #a6adc8; font-size: 12px;")
+        self.lbl_status.setStyleSheet("color: #a7abb4; font-size: 12px;")
         layout.addWidget(self.lbl_status)
 
         self.progress_bar = QProgressBar()

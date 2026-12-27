@@ -34,7 +34,7 @@ class HooksDialog(QDialog):
         v.setSpacing(10)
         v.setContentsMargins(14, 12, 14, 12)
         v.addWidget(QLabel("<b>Hooks</b> — Automatisations par evenement",
-                           styleSheet="color:#cdd6f4;"))
+                           styleSheet="color:#e6e7ea;"))
 
         self._hook_cb = QComboBox()
         for h in hooks_module.HOOK_NAMES:

@@ -54,7 +54,7 @@ class AddContactDialog(QDialog):
         self.address = QLineEdit()
         self.address.setPlaceholderText("hôte:port — ex. 192.168.1.20:47830 ou nom Tailscale (facultatif)")
         self.error = QLabel("")
-        self.error.setStyleSheet("color: #f38ba8;")
+        self.error.setStyleSheet("color: #e07c82;")
         form.addRow("Identité :", self.identity)
         form.addRow("Nom :", self.label)
         form.addRow("Adresse :", self.address)

@@ -51,8 +51,9 @@ class TestWindow:
         core.create_project(str(tmp_path), "Beta")
         window._invalidate_cache()
         window._refresh_all()
-        tree = window._browser.get_list_view()._tree
-        assert tree.topLevelItemCount() >= 2
+        rows = window._browser.hub.model.rows
+        assert {row["name"] for row in rows} == {"Alpha", "Beta"}
+        assert len({row["group"] for row in rows}) == 2
         assert window._stat_projects.text() == "2" and window._stat_categories.text() == "1"
 
     def test_selecting_a_project_opens_the_panel(self, window, tmp_path):
@@ -61,7 +62,7 @@ class TestWindow:
         assert window._right_stack.currentIndex() == 1 and window._sel_path == p
 
     def test_view_state_is_persisted_and_restored(self, window):
-        window._browser._group_combo.setCurrentIndex(window._browser._group_combo.findData("github_owner"))
+        window._browser.hub.groupIndex = [k for k, _ in core.GROUP_OPTIONS].index("github_owner")
         assert core.get_app_config()["browser_group_by"] == "github_owner"
         fresh_state = core.get_app_config()
         assert fresh_state["browser_sort"] == core.DEFAULT_SORT

@@ -38,10 +38,10 @@ class VaultDialog(QDialog):
         v.setContentsMargins(16, 14, 16, 14)
 
         title = QLabel("Vault Voktora")
-        title.setStyleSheet("font-size:14px; font-weight:bold; color:#cdd6f4;")
+        title.setStyleSheet("font-size:14px; font-weight:bold; color:#e6e7ea;")
         v.addWidget(title)
 
-        status_color = "#a6e3a1" if core.vault_is_unlocked() else "#f38ba8"
+        status_color = "#7cc096" if core.vault_is_unlocked() else "#e07c82"
         status_text  = "Deverrouille" if core.vault_is_unlocked() else "Verrouille"
         self._status_lbl = QLabel(status_text)
         self._status_lbl.setStyleSheet(f"color:{status_color}; font-size:12px;")
@@ -88,7 +88,7 @@ class VaultDialog(QDialog):
     def _sync_status(self) -> None:
         unlocked = core.vault_is_unlocked()
         self._status_lbl.setText("Déverrouillé" if unlocked else "Verrouillé")
-        self._status_lbl.setStyleSheet(f"color:{'#a6e3a1' if unlocked else '#f38ba8'}; font-size:12px;")
+        self._status_lbl.setStyleSheet(f"color:{'#7cc096' if unlocked else '#e07c82'}; font-size:12px;")
         self._btn_lock.setText("Verrouiller" if unlocked else "Déverrouiller…")
 
     def _need_unlock(self) -> bool:
