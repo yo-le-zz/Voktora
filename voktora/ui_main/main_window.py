@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -671,6 +672,10 @@ class MainWindow(QMainWindow):
         self._main_splitter.setSizes([9999, 220] if index else [220, 9999])
         self._sidebar.setVisible(side != "hidden")
         theme_manager.apply_theme_to_app(QApplication.instance())
+        for button in getattr(self, "_nav", {}).values():          # icônes créées avec l'ancienne couleur
+            button.setIcon(icons.icon(button.property("vkIcon")))
+        if panel := getattr(self, "_project_panel", None):
+            panel.restyle_icons()
         if hub := getattr(self._browser, "hub", None):
             hub.refresh_colors()
 
@@ -733,6 +738,7 @@ class MainWindow(QMainWindow):
 
         self._project_panel = ProjectPanel()
         self._project_panel.back_requested.connect(self._show_welcome)
+        self._right_stack.currentChanged.connect(lambda i: self._nav["projects"].setChecked(i == 0))
         self._project_panel.switch_requested.connect(self._show_project_switcher)
         self._project_panel.project_modified.connect(self._refresh_all)
         self._right_stack.addWidget(self._project_panel)   # idx 1
@@ -750,116 +756,82 @@ class MainWindow(QMainWindow):
     # ── SIDEBAR ──────────────────────────────────
 
     def _build_sidebar_header(self) -> QWidget:
-        """
-        Sidebar avec QSplitter vertical interne :
-          zone haute = titre + GitHub + disque
-          zone basse = stats (redimensionnable en hauteur)
-        """
+        """Barre latérale : marque, navigation, compte GitHub, disque et compteurs."""
         sb = QWidget()
+        sb.setObjectName("sidebar")
         sb.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
-        root_v = QVBoxLayout(sb)
-        root_v.setContentsMargins(0, 0, 0, 0)
-        root_v.setSpacing(0)
+        v = QVBoxLayout(sb)
+        v.setContentsMargins(12, 14, 12, 12)
+        v.setSpacing(6)
 
-        self._sidebar_splitter = QSplitter(Qt.Vertical)
-        self._sidebar_splitter.setHandleWidth(5)
-        self._sidebar_splitter.setChildrenCollapsible(False)
-        self._sidebar_splitter.setStyleSheet(
-            "QSplitter::handle:vertical {"
-            "  background:#2a2d33; border-top:1px solid #363a42; height:5px;"
-            "}"
-            "QSplitter::handle:vertical:hover { background:#7c9cf5; }"
-        )
+        brand = QHBoxLayout()
+        brand.setSpacing(10)
+        mark = QLabel("V")
+        mark.setObjectName("brandMark")
+        mark.setFixedSize(34, 34)
+        mark.setAlignment(Qt.AlignCenter)
+        brand.addWidget(mark)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        for text, name in (("Voktora", "appTitle"), (f"Version {core.APP_VERSION}", "appSub")):
+            label = QLabel(text)
+            label.setObjectName(name)
+            names.addWidget(label)
+        brand.addLayout(names, 1)
+        v.addLayout(brand)
+        v.addSpacing(8)
 
-        # ── Zone haute ────────────────────────────────────────────────────────
-        top = QWidget()
-        top.setObjectName("sidebar")
-        v = QVBoxLayout(top)
-        v.setContentsMargins(12, 14, 12, 10)
-        v.setSpacing(4)
-
-        lbl_t = QLabel("✦  Voktora")
-        lbl_t.setObjectName("appTitle")
-        v.addWidget(lbl_t)
-
-        lbl_s = QLabel("Project Manager")
-        lbl_s.setObjectName("appSub")
-        v.addWidget(lbl_s)
-
-        v.addSpacing(2)
-        v.addWidget(workers._make_sep())
-        v.addSpacing(2)
+        self._nav: dict[str, QPushButton] = {}
+        for key, icon_id, text, slot in (
+                ("projects", "mdi:view-grid-outline", "Projets", self._show_welcome),
+                ("skins", "mdi:palette-swatch-outline", "Skins", self.act_skins),
+                ("plugins", "mdi:puzzle-outline", "Plugins", self.act_plugins),
+                ("settings", "mdi:cog-outline", "Réglages", self.act_open_config)):
+            button = QPushButton(text)
+            button.setObjectName("navItem")
+            button.setProperty("vkIcon", icon_id)
+            button.setIcon(icons.icon(icon_id))
+            button.setCheckable(key == "projects")
+            button.clicked.connect(lambda _=False, run=slot: run())
+            self._nav[key] = button
+            v.addWidget(button)
+        self._nav["projects"].setChecked(True)
+        v.addSpacing(8)
 
         self._github_card = self._build_github_account_card()
         v.addWidget(self._github_card)
+        v.addSpacing(4)
 
-        v.addSpacing(2)
-        v.addWidget(workers._make_sep())
-        v.addSpacing(2)
-
-        lbl_d = QLabel("DISQUE")
-        lbl_d.setObjectName("sectionLbl")
-        v.addWidget(lbl_d)
-
+        drives = QHBoxLayout()
+        drives.setSpacing(6)
         self.drive_combo = QComboBox()
+        self.drive_combo.setToolTip("Disque affiché")
         self.drive_combo.currentTextChanged.connect(self._on_drive_changed)
-        v.addWidget(self.drive_combo)
-
-        btn_ref = QPushButton("↻  Actualiser")
-        btn_ref.setToolTip("Actualiser (F5)")
-        btn_ref.setObjectName("subtle")
-        btn_ref.clicked.connect(self._refresh_all)
-        v.addWidget(btn_ref)
+        drives.addWidget(self.drive_combo, 1)
+        refresh = QPushButton()
+        refresh.setIcon(icons.icon("mdi:refresh"))
+        refresh.setToolTip("Actualiser (F5)")
+        refresh.clicked.connect(self._refresh_all)
+        drives.addWidget(refresh)
+        v.addLayout(drives)
         v.addStretch()
 
-        # ── Zone basse (stats redimensionnable) ───────────────────────────────
-        stats_frame = QFrame()
-        stats_frame.setObjectName("sidebarStats")
-        stats_frame.setMinimumHeight(40)
-        stats_frame.setStyleSheet(
-            "QFrame#sidebarStats { background:#111215; border-radius:0px; }"
-            "QLabel { color:#7d828c; font-size:11px; background:transparent; }"
-            "QLabel[class='statVal'] { color:#a7abb4; font-weight:600; font-size:11px; }"
-        )
-        sv = QVBoxLayout(stats_frame)
-        sv.setContentsMargins(12, 8, 12, 10)
-        sv.setSpacing(3)
-
-        hdr = QLabel("STATISTIQUES")
-        hdr.setStyleSheet(
-            "color:#363a42; font-size:9px; font-weight:700;"
-            " letter-spacing:1px; background:transparent;"
-        )
-        sv.addWidget(hdr)
-
-        def _stat_row(label: str, attr: str) -> None:
-            row = QHBoxLayout()
-            row.setSpacing(4)
-            lbl_k = QLabel(label)
-            lbl_v = QLabel("—")
-            lbl_v.setProperty("class", "statVal")
-            lbl_v.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-            row.addWidget(lbl_k)
-            row.addStretch()
-            row.addWidget(lbl_v)
-            sv.addLayout(row)
-            setattr(self, attr, lbl_v)
-
-        _stat_row("📁 Projets",    "_stat_projects")
-        _stat_row("📂 Catégories", "_stat_categories")
-        _stat_row("💾 Disques",    "_stat_drives")
-        _stat_row("✅ Sains",      "_stat_healthy")
-        _stat_row("⚠️  Avertiss.", "_stat_warnings")
-        _stat_row("❌ Cassés",     "_stat_broken")
-        sv.addStretch()
-
-        self._sidebar_splitter.addWidget(top)
-        self._sidebar_splitter.addWidget(stats_frame)
-        self._sidebar_splitter.setSizes([350, 150])
-        self._sidebar_splitter.setStretchFactor(0, 1)
-        self._sidebar_splitter.setStretchFactor(1, 0)
-
-        root_v.addWidget(self._sidebar_splitter)
+        card = QFrame()
+        card.setObjectName("card")
+        grid = QGridLayout(card)
+        grid.setContentsMargins(8, 10, 8, 10)
+        for i, (text, attr) in enumerate((
+                ("Projets", "_stat_projects"), ("Catégories", "_stat_categories"), ("Disques", "_stat_drives"),
+                ("Sains", "_stat_healthy"), ("Alertes", "_stat_warnings"), ("Cassés", "_stat_broken"))):
+            value, name = QLabel("—"), QLabel(text)
+            value.setObjectName("statValue")
+            name.setObjectName("statName")
+            value.setAlignment(Qt.AlignCenter)
+            name.setAlignment(Qt.AlignCenter)
+            grid.addWidget(value, (i // 3) * 2, i % 3)
+            grid.addWidget(name, (i // 3) * 2 + 1, i % 3)
+            setattr(self, attr, value)
+        v.addWidget(card)
         return sb
 
     # ── Surveillance des projets (racine + .git) ──────────────────────────────

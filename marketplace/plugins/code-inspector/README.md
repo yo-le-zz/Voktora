@@ -48,3 +48,16 @@ Dossiers à ignorer (en plus de `.gitignore` et `.voktoraignore`), analyse autom
 ## Ajouter un langage
 Créer `analyzers/xxx_an.py` avec une classe `Analyzer` (`register`), retourner un `FileResult`, ajouter un résolveur dans
 `core/resolvers/` et incrémenter `ANALYZER_VERSION` dans `analyzers/base.py` pour invalider les caches.
+
+## Tableau de bord (1.1.0)
+
+- **Score sur 100** (note A à F) pour le projet et pour chaque fichier, avec le détail Sécurité, Fiabilité, Maintenabilité.
+- **Graphe néon** : réseau, sphère 3D (rotation automatique jusqu'à 120 fichiers), radial par dossier ou carte des tailles ; quatre thèmes ; couleur selon le score
+  ou le langage ; 400 fichiers au plus dans le graphe (les plus fragiles d'abord).
+- **Fiche d'un fichier** : remarques avec la correction conseillée, dépendances, rayon d'impact ; « Réanalyser ce fichier »
+  relit les motifs de sécurité après une correction.
+
+Les failles sont repérées par **motifs** (secrets, `eval`, shell, TLS désactivé, injection SQL, `innerHTML`, tampons C…) :
+ce sont des points à vérifier, pas des preuves, et l'absence de remarque ne garantit rien. Un commentaire `nosec` sur la
+ligne la fait ignorer. Score : 100 moins des pénalités (grave en sécurité : 25 ; à corriger : 10) ; la note du projet est la
+moyenne des fichiers pondérée par leur taille, moins 2 par faille grave (20 au plus).

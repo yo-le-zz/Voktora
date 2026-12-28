@@ -1,9 +1,9 @@
 {
   "id": "code-inspector",
   "name": "Code Inspector",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "yolezz",
-  "description": "Comprend un projet : architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
+  "description": "Score sur 100, failles, graphe néon et fiche par fichier ; architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
   "api": 5,
   "lang": "python",
   "entry": "main.py",

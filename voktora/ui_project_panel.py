@@ -15,6 +15,7 @@ from pathlib import Path
 
 import core
 import git as git_module
+import icons
 import profiles
 import snapshots
 from PySide6.QtCore import Qt, Signal
@@ -23,6 +24,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QFrame,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -136,9 +138,9 @@ class ProjectPanel(QWidget):
         # Poignée large et visible (le thème la rendait de 3 px, quasi impossible à saisir).
         splitter.setHandleWidth(10)
         splitter.setStyleSheet(
-            "QSplitter::handle:horizontal { background: palette(mid); margin: 0 4px; }"
+            "QSplitter::handle:horizontal { background: #2a2d33; margin: 0 4px; }"
             "QSplitter::handle:horizontal:hover, QSplitter::handle:horizontal:pressed"
-            " { background: palette(highlight); margin: 0 3px; }")
+            " { background: #7c9cf5; margin: 0 3px; }")
         splitter.handle(1).setCursor(Qt.SplitHCursor)
         splitter.handle(1).setToolTip("Glisser pour redimensionner le journal")
         self._journal_width_wanted = self._saved_journal_width()
@@ -202,98 +204,74 @@ class ProjectPanel(QWidget):
     def _build_header(self) -> QWidget:
         w = QWidget()
         w.setObjectName("projectPanelHeader")
-        w.setStyleSheet(
-            "#projectPanelHeader {"
-            "  background:#16171a;"
-            "  border-bottom: 1px solid #2a2d33;"
-            "}"
-        )
+        w.setAttribute(Qt.WA_StyledBackground, True)
         h = QHBoxLayout(w)
-        h.setContentsMargins(16, 10, 16, 10)
-        h.setSpacing(14)
+        h.setContentsMargins(16, 14, 16, 14)
+        h.setSpacing(12)
 
-        # ── Bouton retour ──
-        btn_back = _btn("← Retour", "subtle")
-        btn_back.setFixedWidth(90)
+        btn_back = _btn("", "subtle", "Retour aux projets")
+        btn_back.setIcon(icons.icon("mdi:arrow-left"))
+        btn_back.setFixedWidth(36)
         btn_back.clicked.connect(self.back_requested)
         h.addWidget(btn_back)
 
-        # ── Icône projet ──
         self._icon_lbl = QLabel()
         self._icon_lbl.setFixedSize(52, 52)
-        self._icon_lbl.setStyleSheet(
-            "border-radius:8px; background:#2a2d33; border:1px solid #363a42;"
-        )
+        self._icon_lbl.setObjectName("pill")
         self._icon_lbl.setAlignment(Qt.AlignCenter)
         self._icon_lbl.setCursor(Qt.PointingHandCursor)
         self._icon_lbl.setToolTip("Cliquer pour changer l'icône")
         self._icon_lbl.mousePressEvent = lambda e: self._change_icon()
         h.addWidget(self._icon_lbl)
 
-        # ── Infos ──
         info = QVBoxLayout()
         info.setSpacing(2)
-
         self._name_lbl = QLabel("—")
-        self._name_lbl.setStyleSheet(
-            "font-size:18px; font-weight:700; color:#e6e7ea;"
-        )
+        self._name_lbl.setObjectName("projectName")
+        self._name_lbl.setTextFormat(Qt.PlainText)
         info.addWidget(self._name_lbl)
-
         self._sub_lbl = QLabel("—")
-        self._sub_lbl.setStyleSheet("font-size:12px; color:#7d828c;")
+        self._sub_lbl.setObjectName("projectPath")
+        self._sub_lbl.setTextFormat(Qt.PlainText)
         info.addWidget(self._sub_lbl)
-
         h.addLayout(info, stretch=1)
 
-        # ── Badges droite ──
-        badges = QHBoxLayout()
-        badges.setSpacing(8)
+        self._badge_category, self._badge_lang, self._badge_status = QLabel(), QLabel(), QLabel()
+        for badge, name in ((self._badge_category, "pillAccent"), (self._badge_lang, "pill"),
+                            (self._badge_status, "pillStatus")):
+            badge.setObjectName(name)
+            badge.setTextFormat(Qt.PlainText)
+            badge.setFixedHeight(26)
+            h.addWidget(badge)
 
-        self._badge_category = QLabel()
-        self._badge_category.setStyleSheet(
-            "background:#7c9cf5; color:#16171a; border-radius:4px;"
-            " font-size:11px; font-weight:600; padding:2px 8px;"
-        )
-        badges.addWidget(self._badge_category)
-
-        self._badge_lang = QLabel()
-        self._badge_lang.setStyleSheet(
-            "background:#2a2d33; color:#e6e7ea; border-radius:4px;"
-            " font-size:11px; padding:2px 8px;"
-        )
-        badges.addWidget(self._badge_lang)
-
-        self._badge_status = QLabel()
-        self._badge_status.setStyleSheet(
-            "background:#7cc096; color:#16171a; border-radius:4px;"
-            " font-size:11px; padding:2px 8px;"
-        )
-        badges.addWidget(self._badge_status)
-
-        h.addLayout(badges)
-
-        # ── Bouton choisir autre projet ──
-        btn_switch = _btn("⇄ Autre projet", "subtle",
-                          "Choisir un autre projet sans revenir à la liste")
-        btn_switch.setFixedWidth(140)
+        btn_switch = _btn("Autre projet", "subtle", "Choisir un autre projet sans revenir à la liste")
+        btn_switch.setIcon(icons.icon("mdi:swap-horizontal"))
         btn_switch.clicked.connect(self.switch_requested)
         h.addWidget(btn_switch)
-
         return w
 
     # =========================================================================
     # Onglets
     # =========================================================================
 
+    def restyle_icons(self) -> None:
+        """Après un changement de thème ou de skin : les icônes reprennent la nouvelle teinte."""
+        for index, name in enumerate(("lightning-bolt-outline", "source-branch", "tools", "camera-outline",
+                                      "information-outline")):
+            self._tabs.setTabIcon(index, icons.icon(f"mdi:{name}"))
+        current = str(self._path) if self._path else ""
+        if entry := next((e for e in core.list_projects() if e["path"] == current), None):
+            self._render_icon(entry.get("emoji", ""), entry.get("icon_path", ""), entry.get("color", "#2a2d33"),
+                              entry.get("name", ""))
+
     def _build_tabs(self) -> QTabWidget:
         tabs = QTabWidget()
         tabs.setDocumentMode(True)
-        tabs.addTab(self._build_tab_actions(),   "⚡  Actions")
-        tabs.addTab(self._build_tab_git(),       "🐙  Git")
-        tabs.addTab(self._build_tab_tools(),     "🧰  Outils")
-        tabs.addTab(self._build_tab_snapshots(), "📸  Snapshots")
-        tabs.addTab(self._build_tab_details(),   "📌  Détails")
+        tabs.addTab(self._build_tab_actions(), icons.icon("mdi:lightning-bolt-outline"), "Actions")
+        tabs.addTab(self._build_tab_git(), icons.icon("mdi:source-branch"), "Git")
+        tabs.addTab(self._build_tab_tools(), icons.icon("mdi:tools"), "Outils")
+        tabs.addTab(self._build_tab_snapshots(), icons.icon("mdi:camera-outline"), "Snapshots")
+        tabs.addTab(self._build_tab_details(), icons.icon("mdi:information-outline"), "Détails")
         return tabs
 
     # ── Onglet Actions ────────────────────────────────────────────────────────
@@ -303,26 +281,28 @@ class ProjectPanel(QWidget):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         w = QWidget()
-        v = QVBoxLayout(w)
-        v.setSpacing(12)
-        v.setContentsMargins(14, 14, 14, 14)
+        v = QGridLayout(w)                      # cartes sur deux colonnes
+        v.setSpacing(14)
+        v.setContentsMargins(16, 16, 16, 16)
+        v.setColumnStretch(0, 1)
+        v.setColumnStretch(1, 1)
 
         # Groupe : Ouvrir
-        self._btn_explorer  = _btn("🗂 Explorateur")
-        self._btn_terminal  = _btn("⬛ Terminal")
-        self._btn_vscode    = _btn("💙 VS Code", "teal")
-        self._btn_open_with = _btn("📂 Ouvrir avec…", "subtle")
+        self._btn_explorer  = _btn("Explorateur")
+        self._btn_terminal  = _btn("Terminal")
+        self._btn_vscode    = _btn("VS Code", "teal")
+        self._btn_open_with = _btn("Ouvrir avec…", "subtle")
         v.addWidget(_group("Ouvrir",
             self._btn_explorer, self._btn_terminal,
-            self._btn_vscode, self._btn_open_with))
+            self._btn_vscode, self._btn_open_with), 0, 0, 1, 2)
 
         # Groupe : Actions rapides (configurées par l'utilisateur ; reconstruit à chaque ouverture de projet)
         self._quick_layout = QHBoxLayout()
         self._quick_layout.setSpacing(8)
-        self._quick_box = QGroupBox("⚡ Actions rapides")
+        self._quick_box = QGroupBox("Actions rapides")
         quick_v = QVBoxLayout(self._quick_box)
         quick_v.addLayout(self._quick_layout)
-        v.addWidget(self._quick_box)
+        v.addWidget(self._quick_box, 1, 0, 1, 2)
 
         # Groupe : Note
         self._note_edit = QTextEdit()
@@ -337,10 +317,10 @@ class ProjectPanel(QWidget):
         self._note_source_lbl.setStyleSheet("font-size: 10px; color:#7d828c;")
         self._note_source_lbl.setVisible(False)
 
-        self._btn_save_note = _btn("💾 Sauvegarder", "subtle")
-        self._btn_toggle_note_preview = _btn("👁 Aperçu Markdown", "subtle")
+        self._btn_save_note = _btn("Sauvegarder", "subtle")
+        self._btn_toggle_note_preview = _btn("Aperçu Markdown", "subtle")
 
-        grp_note = QGroupBox("📝 Note")
+        grp_note = QGroupBox("Note")
         gn = QVBoxLayout(grp_note)
         gn.addWidget(self._note_edit)
         gn.addWidget(self._note_source_lbl)
@@ -349,17 +329,17 @@ class ProjectPanel(QWidget):
         note_btn_row.addStretch()
         note_btn_row.addWidget(self._btn_save_note)
         gn.addLayout(note_btn_row)
-        v.addWidget(grp_note)
+        v.addWidget(grp_note, 2, 0, 1, 2)
 
         # Groupe : Profils d'exécution
         self._btn_profiles  = _btn("⚙ Gérer les profils", "primary")
         self._btn_run_prof  = _btn("▶ Lancer profil par défaut", "success")
-        v.addWidget(_group("⚡ Profils d'exécution",
-            self._btn_profiles, self._btn_run_prof))
+        v.addWidget(_group("Profils d\'exécution",
+            self._btn_profiles, self._btn_run_prof), 3, 0)
 
         # Groupe : Hooks
         self._btn_hooks = _btn("🪝 Gérer les hooks")
-        v.addWidget(_group("🪝 Hooks", self._btn_hooks))
+        v.addWidget(_group("Hooks", self._btn_hooks), 3, 1)
 
         # Groupe : Gestion
         self._btn_rename   = _btn("✏ Renommer", "subtle")
@@ -368,7 +348,7 @@ class ProjectPanel(QWidget):
         self._delete_prog.setRange(0, 100)
         self._delete_prog.setVisible(False)
 
-        grp_mgmt = QGroupBox("⚠ Gestion")
+        grp_mgmt = QGroupBox("Gestion")
         gm = QVBoxLayout(grp_mgmt)
         row_mgmt = QHBoxLayout()
         row_mgmt.addWidget(self._btn_rename)
@@ -376,9 +356,9 @@ class ProjectPanel(QWidget):
         row_mgmt.addStretch()
         gm.addLayout(row_mgmt)
         gm.addWidget(self._delete_prog)
-        v.addWidget(grp_mgmt)
+        v.addWidget(grp_mgmt, 4, 0, 1, 2)
 
-        v.addStretch()
+        v.setRowStretch(5, 1)
         scroll.setWidget(w)
         return scroll
 

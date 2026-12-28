@@ -34,6 +34,7 @@ from ..core import engine
 from ..core.model import CALLABLE_KINDS
 from ..services import views
 from ..storage.store import Store
+from .dashboard import Dashboard
 from .graph_view import GraphView
 
 CERT_CHOICES = [("Tout (certain + probable + inconnu)", "inconnu"), ("Certain + probable", "probable"), ("Certain seulement", "certain")]
@@ -94,6 +95,9 @@ class InspectorWidget(QWidget):
         self.btn_force.clicked.connect(lambda: self.analyze(True))
         self.btn_cancel.clicked.connect(self._cancel.set)
         self.btn_export.clicked.connect(self.do_export)
+
+        self.dashboard = Dashboard()
+        self.tabs.addTab(self.dashboard, "Tableau de bord")
 
         # vues graphiques
         gw = QWidget()
@@ -251,6 +255,7 @@ class InspectorWidget(QWidget):
             f"<table border=1 cellpadding=4><tr><th>Langage</th><th>Fichiers</th><th>Lignes</th><th>Part</th></tr>{rows}</table>"
             f"<p><b>Frameworks :</b> {', '.join(r['frameworks']) or '—'}</p><h3>Points d'entrée</h3><ul>{eps}</ul>"
             f"<p><b>Problèmes :</b> {r['issues']['total']}</p>")
+        self.dashboard.set_analysis(a)
         self.refresh_view()
         self.fill_tree()
         self.fill_chains()

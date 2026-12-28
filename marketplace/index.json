@@ -117,10 +117,10 @@
       "api": 5,
       "author": "yolezz",
       "dependencies": {},
-      "description": "Comprend un projet : architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
+      "description": "Score sur 100, failles, graphe néon et fiche par fichier ; architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
       "entry": "main.py",
       "files": {
-        "README.md": "b25ba766f11d98e45c7d5047077566946c3a96a85d6269c0dbd5f764556926b2",
+        "README.md": "dd5dcc4cf82f21c26dfaa3af194be6fa20b543f69880cdf7f265de67e51aacd5",
         "analyzers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "analyzers/base.py": "38d631bcf13ecc2d1c90ed556b2b01d56260d309bcb90b47b6214c3dfd5446ae",
         "analyzers/config_an.py": "15d82fd9a71fca5fff69396a01af40aa84991c38c82e35fdd50241973bd1c009",
@@ -150,23 +150,26 @@
         "exporters/specific.py": "64ed8f7a79929b65a12e3d4f0dd2919311bcdb87493d9d8c3ddcb4fabe5eb16a",
         "exporters/svg_x.py": "3a705cd4938aa136cca986c19a864c1fd371ad6cd8d71771b962890531e1215d",
         "main.py": "92f557d73c913aa911c98d0a3945b5864f1a0f6b321ee3c8e21956e36e0b48af",
-        "plugin.json": "1e84379994aeba1bea092a8844688110a91c544f5587eedeb7a5194e49832cf5",
+        "plugin.json": "7b15d2eaa6eda72173bbcb989a45a183d3c2f4edba2e4439b9713b34bde29732",
         "resources/advisories.json": "8bca04da1840b4ff0e4f1d0d3ebdff5724a6d7e2a5a124626d436dc9e7f511c6",
         "resources/names.json": "a6d420e2de2ff41da355a04b20c42724403bccf31d08d774fcf9bb1dc15bdbd3",
         "services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "services/deps_audit.py": "6f4a996b4d8c6e56ee9ec275864b67daa74e4075a8b862ec06489b90fa5f27ad",
         "services/detect.py": "6dc4d2ec6a672c41f11017f691bfe3e22bf165bba591c620f49a02c4f90b41bd",
         "services/ffi.py": "1bd02e00f3bb9c42a7304de709069e28fd3955815d621d00b50695b1637e2636",
+        "services/health.py": "7d329be768ead92c0c26408207f3a8e99a1a6373f4418ba8b1cbf09cd02ec9dc",
         "services/layout.py": "6a137443b43f74ba0db7bb249d04eb25a17c1d72d1bd4e0f6d73e14af7dc3f5d",
         "services/quality.py": "8a7e8c35d260c275c9c7ab2c875425f58c3f89fbe9067dde702b2048af1a2f2d",
+        "services/shapes.py": "38a765bf697919e5641eba2195fd9217885d04903fef00216db7a0ada2540d13",
         "services/views.py": "95fc3075d275db81d66d177741aedb105cbdf00941a7afc08b6bf3c4e9f73ecb",
         "storage/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "storage/store.py": "9ef463eadb3759a3928b8392fdb1ff3b9dc41d77a16d007a7c673f978cdacadf",
         "tests/README.md": "70cb505635ea608640873c3050a000c447f936b963253a08ff566f827e5089bd",
         "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ui/dashboard.py": "df10de4273f23ea7889b8021c87c5c2894293035fee992e18f3b5d39b775a682",
         "ui/graph_view.py": "79f203360bea6b447de0385e05b8285972326c08757afbee5ef169769102b0c5",
-        "ui/widget.py": "909b3c0d4efa8067b6a949bf8eac2e1f7baf517905c23a37e01501b104c1b9f0"
+        "ui/widget.py": "5081713b3139e5b25dab433544b0609e19a872abeafb5a82e30e32c75f99a9b4"
       },
       "homepage": "https://github.com/yo-le-zz/Voktora",
       "id": "code-inspector",
@@ -187,7 +190,7 @@
         "python"
       ],
       "tier": "official",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "api": 5,
