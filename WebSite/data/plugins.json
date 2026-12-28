@@ -49,7 +49,7 @@
    "id": "code-inspector",
    "name": "Code Inspector",
    "lang": "python",
-   "description": "Comprend un projet : architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
+   "description": "Score sur 100, failles, graphe néon et fiche par fichier ; architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
    "tags": [
     "developpeur",
     "analyse",
@@ -57,7 +57,7 @@
     "rust",
     "python"
    ],
-   "version": "1.0.0",
+   "version": "1.1.0",
    "tier": "official"
   },
   {

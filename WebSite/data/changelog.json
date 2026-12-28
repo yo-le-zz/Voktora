@@ -1,6 +1,40 @@
 {
  "versions": [
   {
+   "version": "1.10.0",
+   "date": "2026-12-27",
+   "sections": [
+    {
+     "title": "Interface",
+     "items": [
+      "**Barre latérale refaite** : navigation (Projets, Skins, Plugins, Réglages), compte GitHub, disque et compteurs en tuiles.",
+      "**Page projet refaite** : en-tête avec icône et pastilles, onglets à icônes, actions en cartes sur deux colonnes.",
+      "**Toutes les fenêtres suivent le thème**, y compris en clair ; marges des boîtes de dialogue harmonisées."
+     ]
+    },
+    {
+     "title": "Déplacements",
+     "items": [
+      "La zone des statistiques n'est plus redimensionnable."
+     ]
+    }
+   ]
+  },
+  {
+   "version": "1.9.0",
+   "date": "2026-12-27",
+   "sections": [
+    {
+     "title": "Code Inspector 1.1.0 (plugin)",
+     "items": [
+      "**Tableau de bord** : score sur 100 (projet et fichiers), graphe néon en quatre formes et quatre thèmes, fiche de chaque fichier avec corrections conseillées, dépendances et rayon d'impact.",
+      "**Recherche de failles par motifs** (secrets, shell, `eval`, TLS, SQL, XSS, tampons C, `curl | sh`…).",
+      "À installer ou mettre à jour depuis le marketplace (après publication sur `main`)."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.8.0",
    "date": "2026-12-27",
    "sections": [
@@ -288,60 +322,6 @@
      "items": [
       "L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.",
       "Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.6",
-   "date": "2026-11-16",
-   "sections": [
-    {
-     "title": "Corrections",
-     "items": [
-      "**Build macOS** : l'icône PNG est convertie en `.icns` avec `sips`/`iconutil` (plus d'erreur « Need to install 'imageio' »).",
-      "**Compilation plus rapide** : pas de LTO sur macOS par défaut (`VOKTORA_LTO=yes` pour l'activer), ccache, cache de Nuitka entre les runs CI.",
-      "**`build.sh`** (Linux/macOS) : compilation locale rapide — `./build.sh` (rapide), `run`, `release` (LTO), `dev` (sans compiler), `clean`.",
-      "**Installation en une commande** : `Installers/install.sh` (Linux — distribution détectée — et macOS Intel) et `install.ps1` (Windows, non testé) téléchargent le bon paquet, vérifient son SHA-256 puis l'installent ; mode live équivalent pour chaque système. Site mis à jour (macOS, commandes uniques).",
-      "Tests : le test du plugin retiré `project-counter` est supprimé (il échouait à l'import)."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.5",
-   "date": "2026-11-16",
-   "sections": [
-    {
-     "title": "Mode live",
-     "items": [
-      "**Une commande, aucune installation** : `curl -fsSL https://raw.githubusercontent.com/yo-le-zz/Voktora/main/Installers/live/install-live.sh | sh` (Windows : `install-live.ps1`, non testé). Le script télécharge la version demandée, prépare Python 3.13 et les dépendances **dans un dossier temporaire** `voktora-live-XXXXXXXX` (uv y est installé si absent), lance Voktora, puis **supprime tout** à la fermeture — y compris après Ctrl+C, fermeture du terminal ou plantage. Les sessions abandonnées (kill -9) sont nettoyées au lancement suivant.",
-      "Dans l'application (`voktora/live.py`) : configuration, plugins, boutiques, coffre et projets créés vivent dans le dossier live ; fenêtre « Tout supprimer et fermer / Exporter mes projets / Rester » à la fermeture ; synchronisation, mise à jour automatique et moniteur développeur désactivés ; titre « MODE LIVE ». Nouveau réglage d'environnement `VOKTORA_DATA_DIR` (dossier de données au choix).",
-      "Garde-fous de suppression : jamais un dossier arbitraire (nom `voktora-live-<alphanum>`, marqueur `.voktora-live`, dossier réel hors lien symbolique, situé dans le dossier temporaire)."
-     ]
-    },
-    {
-     "title": "Ajouts de dernière minute",
-     "items": [
-      "**Workflow Forge 1.3.0** : bouton ⤵ pour transmettre les données d'un bloc à l'autre (contenu de fichier, réponse HTTP, variables), « Supprimer le bloc » séparé de « Supprimer le workflow », bouton « Arrêter » réparé (il ne marchait qu'à la première exécution), très grande zone de travail déplaçable, modèle « Test » et 3 modèles complexes (CI complet, comptage de lignes, surveillance d'API).",
-      "**Marketplace des plugins** : « Tout mettre à jour (N) » et « Mode non vérifié » (download unsafe : ni SHA-256, ni signature, ni analyse — avec confirmation ; les plugins installés ainsi sont marqués `unsafe`).",
-      "**Journal global** : le moniteur développeur voit enfin l'activité (commandes lancées, réseau, fichiers supprimés/déplacés, console, avertissements, journaux des panneaux et de la synchro).",
-      "**Icônes** manquantes (se déconnecter, accessibilité, suggestion de commit, archives, actualiser…) et 15 autres emojis convertis.",
-      "**Clés de confiance** : `voktora/trusted_keys.json` (clé publique de yolezz) au lieu d'une constante dans le code, copié par les builds.",
-      "**Build macOS Intel (x86_64)** : `.dmg` dans la release (non testé sur un vrai Mac).",
-      "Domaine du site : https://voktora.pages.dev/"
-     ]
-    },
-    {
-     "title": "Sécurité",
-     "items": [
-      "Boutiques : identifiant et noms de fichiers revalidés avant les aperçus (pas de sortie du cache).",
-      "Archivage : une archive n'est lue/supprimée que dans le dossier des archives (une config modifiée ne peut plus viser un autre fichier).",
-      "Suggestions IA de commit : `git` est lancé sans fsmonitor, sans hooks, sans diff externe ni textconv (un dépôt non fiable ne peut rien exécuter).",
-      "Notifications : `--` avant le titre (pas d'injection d'option dans `notify-send`).",
-      "Import de thèmes en lot : taille réellement lue plafonnée (ZIP piégé).",
-      "Sync : le réglage `marketplace` (clés de confiance, `allow_unsigned`) n'est jamais poussé par un pair.",
-      "Site : `_headers` (CSP stricte, nosniff, no-referrer, frame-ancestors none)."
      ]
     }
    ]

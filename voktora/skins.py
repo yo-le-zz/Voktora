@@ -164,6 +164,7 @@ QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus {{ borde
 QGroupBox {{ border: 1px solid {c("surface0")}; border-radius: {r + 2}px; margin-top: 22px; padding: 10px; }}
 QGroupBox::title {{ color: {c("text")}; padding: 0 4px; left: 8px; }}
 QListWidget, QTreeWidget, QTableWidget {{ border-radius: {r}px; }}
+QTabBar {{ qproperty-drawBase: 0; }}
 QTabWidget::pane {{ border: none; border-top: 1px solid {c("surface0")}; border-radius: 0; }}
 QTabBar::tab {{ background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0;
     padding: {pad_y + 1}px {pad_x}px; margin-right: 4px; }}

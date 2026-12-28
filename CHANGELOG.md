@@ -5,6 +5,24 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.10.0] — 2026-12-27
+
+### 🎨 Interface
+- **Barre latérale refaite** : navigation (Projets, Skins, Plugins, Réglages), compte GitHub, disque et compteurs en tuiles.
+- **Page projet refaite** : en-tête avec icône et pastilles, onglets à icônes, actions en cartes sur deux colonnes.
+- **Toutes les fenêtres suivent le thème**, y compris en clair ; marges des boîtes de dialogue harmonisées.
+
+### ⚠ Déplacements
+- La zone des statistiques n'est plus redimensionnable.
+
+## [1.9.0] — 2026-12-27
+
+### 🕸 Code Inspector 1.1.0 (plugin)
+- **Tableau de bord** : score sur 100 (projet et fichiers), graphe néon en quatre formes et quatre thèmes, fiche de chaque
+  fichier avec corrections conseillées, dépendances et rayon d'impact.
+- **Recherche de failles par motifs** (secrets, shell, `eval`, TLS, SQL, XSS, tampons C, `curl | sh`…).
+- À installer ou mettre à jour depuis le marketplace (après publication sur `main`).
+
 ## [1.8.0] — 2026-12-27
 
 ### 🎨 Skins

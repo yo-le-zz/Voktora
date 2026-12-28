@@ -439,7 +439,9 @@ def apply_theme_to_app(app) -> None:
         theme = load_theme("default")
     import skins
     theme = {**theme, "colors": {**theme["colors"], **skins.current()["colors"]}}      # retouches du skin actif
-    qss = _build_qss(theme) + skins.stylesheet(theme["colors"])
+    import ui_style
+    qss = (_build_qss(theme) + skins.stylesheet(theme["colors"])
+           + ui_style.page_sheet(theme["colors"], skins.radius()))
     try:
         import plugins
         with contextlib.suppress(Exception):
@@ -453,6 +455,7 @@ def apply_theme_to_app(app) -> None:
         qss += "\n" + accessibility.stylesheet()        # accessibilité en dernier : contraste et focus l'emportent
     if app.styleSheet() != qss:     # réappliquer la même feuille repolit TOUS les widgets : coûteux
         app.setStyleSheet(qss)
+        ui_style.apply(app, theme["colors"])
     try:
         import icons
         skin = skins.current()
