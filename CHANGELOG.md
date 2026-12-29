@@ -5,6 +5,20 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.11.0] — 2026-12-28
+
+### 📊 Nouveau plugin « Mon bilan » (1.0.0)
+- Menu Outils : ce mois-ci, cette année ou depuis le début — commits, lignes, langages, heures, jours, projets et profil.
+
+### 🎨 Plugins
+- Cadre commun avec bandeau et couleur propre à chaque plugin (onglets, panneaux, docks), sans les modifier.
+- Noms et titres affichés sans « _ ».
+- Couleurs dans les listes, les statuts, les permissions et les mots-clés du gestionnaire de plugins.
+
+### 🐛 Corrections
+- « Empreinte incorrecte » juste après une publication : l'index est relu et l'installation retentée une fois
+  (jamais avec des permissions différentes de celles acceptées).
+
 ## [1.10.0] — 2026-12-27
 
 ### 🎨 Interface

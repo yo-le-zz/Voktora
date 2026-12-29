@@ -1,0 +1,21 @@
+{
+  "id": "bilan",
+  "name": "Mon bilan",
+  "version": "1.0.0",
+  "author": "yolezz",
+  "description": "Votre mois, votre année ou tout depuis vos débuts : commits, langages, heures, projets et un profil de codeur. Calculé sur votre machine.",
+  "api": 5,
+  "entry": "main.py",
+  "permissions": [
+    "clipboard",
+    "projects.read",
+    "shell",
+    "ui"
+  ],
+  "tags": [
+    "statistiques",
+    "git"
+  ],
+  "homepage": "https://github.com/yo-le-zz/Voktora",
+  "lang": "python"
+}

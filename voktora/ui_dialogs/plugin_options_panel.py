@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 
+from plugins import look
 from plugins.options import Option, PluginOptions
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QKeySequence
@@ -95,14 +96,14 @@ class PluginOptionsPanel(QWidget):
         self._building = True
         for option in self._options.schema():
             widget = self._make(option)
-            label = QLabel(option.label)
+            label = QLabel(look.pretty(option.label))
             if option.help:
                 label.setToolTip(option.help)
                 widget.setToolTip(option.help)
             form_for(option.group).addRow(label, widget)
             self._rows[option.key] = (label, widget)
         for button in self._options.buttons:
-            b = QPushButton(button.label)
+            b = QPushButton(look.pretty(button.label))
             b.setToolTip(button.help)
             b.clicked.connect(lambda _=False, h=button.handler: self._call(h))
             form_for(button.group).addRow("", b)

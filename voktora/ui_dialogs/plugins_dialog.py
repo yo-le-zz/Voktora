@@ -11,10 +11,10 @@ from typing import ClassVar
 
 import icons
 import plugins
-from plugins import market
+from plugins import look, market
 from plugins.manifest import PERMISSIONS
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -79,13 +79,17 @@ def _wasm_details(info) -> str:
 
 
 def _details_html(title: str, version: str, author: str, description: str, permissions: list[str],
-                  extra: str = "") -> str:
-    perms = "".join(f"<li>{PERMISSIONS.get(p, p)} <code>{p}</code></li>" for p in permissions) \
-        or "<li>Aucune permission demandée</li>"
+                  extra: str = "", color: str = "#4f8ef7") -> str:
     safe = lambda text: (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")  # noqa: E731
-    return (f"<h3 style='margin:0'>{safe(title)} <small>v{safe(version)}</small></h3>"
-            f"<p style='margin:2px 0 8px 0'><i>par {safe(author)}</i></p>"
-            f"<p>{safe(description) or '—'}</p><b>Permissions</b><ul>{perms}</ul>{extra}")
+    risky = {"shell", "network", "files"}
+    perms = "".join(f"<li><span style='color:{'#e8703a' if p in risky else '#2fa968'}'>●</span> "
+                    f"{PERMISSIONS.get(p, p)} <code>{p}</code></li>" for p in permissions) \
+        or "<li><span style='color:#2fa968'>●</span> Aucune permission demandée</li>"
+    return (f"<h2 style='margin:0;color:{color}'>{safe(look.pretty(title))} "
+            f"<small style='color:#8a8f99'>v{safe(version)}</small></h2>"
+            f"<p style='margin:2px 0 8px 0'><i>par <span style='color:{color}'>{safe(author)}</span></i></p>"
+            f"<p>{safe(description) or '—'}</p><b style='color:{color}'>Permissions</b>"
+            f"<ul style='list-style-type:none'>{perms}</ul>{extra}")
 
 
 class PluginsDialog(QDialog):
@@ -191,14 +195,17 @@ class PluginsDialog(QDialog):
             else:
                 status = "Actif" + (" (ancien format)" if info.legacy else "") \
                 + (" · communauté" if info.tier == "community" else "")
-            item = QTreeWidgetItem([info.name, info.version, info.author, status])
+            item = QTreeWidgetItem([look.pretty(info.name), info.version, info.author, status])
+            item.setForeground(0, QColor(look.accent(info.id)))
+            item.setForeground(3, QColor({"Actif": "#2fa968", "Erreur": "#e2556b", "Arrêté": "#e8703a"}.get(
+                status.split(" ")[0], "#8a8f99")))
             item.setData(0, Qt.UserRole, info.id)
             if info.error:
                 item.setIcon(0, icons.icon("mdi:alert-circle-outline", color="#e07c82"))
             elif not info.enabled:
                 item.setIcon(0, icons.icon("mdi:pause-circle-outline"))
             else:
-                item.setIcon(0, icons.icon("mdi:puzzle-outline"))
+                item.setIcon(0, look.tile_icon(info.id, info.name))
             self._tree.addTopLevelItem(item)
             if select and info.id == select:
                 self._tree.setCurrentItem(item)
@@ -239,7 +246,8 @@ class PluginsDialog(QDialog):
             extra += f"<p><b>Dernière erreur :</b></p><pre>{_escape(info.errors[-1][-900:])}</pre>"
         self._installed_details.setHtml(_details_html(
             info.name, info.version, info.author, info.description,
-            ["ui", "projects.read", "files", "network", "shell"] if info.legacy else info.permissions, extra))
+            ["ui", "projects.read", "files", "network", "shell"] if info.legacy else info.permissions, extra,
+            look.accent(info.id)))
 
     def _stop_selected(self) -> None:
         info = self._selected_info()
@@ -358,7 +366,7 @@ class PluginsDialog(QDialog):
                 panel = PluginOptionsPanel(info.options)
                 self._opt_stack.addWidget(panel)
                 self._opt_panels[info.id] = panel
-                item = QListWidgetItem(icons.icon("mdi:puzzle-outline"), info.name)
+                item = QListWidgetItem(look.tile_icon(info.id, info.name), look.pretty(info.name))
                 item.setData(Qt.UserRole, info.id)
                 self._opt_list.addItem(item)
         if self._opt_list.count():
@@ -542,10 +550,13 @@ class PluginsDialog(QDialog):
             state = market.status(entry)
             label = self._STATE_LABEL[state] if entry.compatible else "Incompatible"
             origin = "Communauté" if entry.community else "Officiel"
-            item = QTreeWidgetItem([entry.name, entry.version, entry.author, origin, label])
+            item = QTreeWidgetItem([look.pretty(entry.name), entry.version, entry.author, origin, label])
+            item.setForeground(0, QColor(look.accent(entry.id)))
+            item.setForeground(4, QColor({"Installé": "#2fa968", "Mise à jour": "#c98a12"}.get(
+                label.split(" (")[0].split(" →")[0], "#4f8ef7")))
             item.setData(0, Qt.UserRole, entry.id)
             item.setIcon(0, icons.icon("mdi:check-circle-outline", color="#7cc096") if state == "installed"
-                         else icons.icon("mdi:puzzle-outline"))
+                         else look.tile_icon(entry.id, entry.name))
             self._market_tree.addTopLevelItem(item)
             if selected is not None and selected.id == entry.id:
                 self._market_tree.setCurrentItem(item)
@@ -646,11 +657,13 @@ class PluginsDialog(QDialog):
             level = {"wasm": " — 🧱 bac à sable", "rust": " — ⚠ code natif, sans bac à sable"}.get(entry.lang, "")
             extra += f"<p>Langage : <b>{entry.lang}</b>{level}</p>"
         if entry.tags:
-            extra += "<p>Mots-clés : " + ", ".join(entry.tags) + "</p>"
+            extra += "<p>" + " ".join(
+                f"<span style='color:{look.accent(tag)}'><b>#{_escape(tag)}</b></span>" for tag in entry.tags) + "</p>"
         if not entry.compatible:
             extra += "<p><b>Ce plugin nécessite une version plus récente de Voktora.</b></p>"
         self._market_details.setHtml(_details_html(
-            entry.name, entry.version, entry.author, entry.description, entry.permissions, extra))
+            entry.name, entry.version, entry.author, entry.description, entry.permissions, extra,
+            look.accent(entry.id)))
         self._btn_install.setText({"new": "Installer", "update": "Mettre à jour", "installed": "Réinstaller"}[state])
         self._btn_install.setEnabled(entry.compatible and not self._installing)
 

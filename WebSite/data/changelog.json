@@ -1,6 +1,32 @@
 {
  "versions": [
   {
+   "version": "1.11.0",
+   "date": "2026-12-28",
+   "sections": [
+    {
+     "title": "Nouveau plugin « Mon bilan » (1.0.0)",
+     "items": [
+      "Menu Outils : ce mois-ci, cette année ou depuis le début — commits, lignes, langages, heures, jours, projets et profil."
+     ]
+    },
+    {
+     "title": "Plugins",
+     "items": [
+      "Cadre commun avec bandeau et couleur propre à chaque plugin (onglets, panneaux, docks), sans les modifier.",
+      "Noms et titres affichés sans « _ ».",
+      "Couleurs dans les listes, les statuts, les permissions et les mots-clés du gestionnaire de plugins."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "« Empreinte incorrecte » juste après une publication : l'index est relu et l'installation retentée une fois (jamais avec des permissions différentes de celles acceptées)."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.10.0",
    "date": "2026-12-27",
    "sections": [
@@ -285,43 +311,6 @@
       "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
       "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
       "Tests ajoutés : recherche de programmes, journal redimensionnable, fermeture."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.7",
-   "date": "2026-12-14",
-   "sections": [
-    {
-     "title": "Sécurité",
-     "items": [
-      "**Synchronisation (élevé)** : les hooks et la configuration Git étaient protégés seulement à la racine du projet et en casse exacte. Un PC appairé pouvait écrire `sous-projet/.git/hooks/…` ou `.GIT/…` et faire exécuter du code. La protection vaut désormais à toute profondeur, sans tenir compte de la casse, en lecture comme en écriture.",
-      "**PyO3 0.30** ; un panic de l'extension Rust ne tue plus l'application."
-     ]
-    },
-    {
-     "title": "Corrections",
-     "items": [
-      "**Fermeture** : plus de parcours complet du dossier des projets sur le thread d'interface (synchronisation activée ou non). La fenêtre disparaît immédiatement et le processus se termine dans tous les cas.",
-      "**Démarrage** : le diagnostic s'exécute après l'affichage ; la fenêtre bloquante est réservée aux erreurs (les avertissements vont au journal).",
-      "**Copie Rust** : pas de fichier tronqué après annulation ou échec ; les liens symboliques sont recréés sous Windows, et un échec est signalé."
-     ]
-    },
-    {
-     "title": "Performances",
-     "items": [
-      "**Lancement** : l'image de la dernière fenêtre s'affiche immédiatement (`VOKTORA_NO_SNAPSHOT=1` la désactive), la fenêtre est montrée avant d'être remplie, les dialogues sont importés à la demande puis préchauffés au repos, les compteurs de santé et la taille de fenêtre sont mis en cache.",
-      "Recherche globale parallèle en Rust quand ripgrep est absent.",
-      "Feuille de style non réappliquée si elle est identique.",
-      "Présentation des fenêtres par le GPU (QRhi) sur les machines compatibles, avec repli automatique ; `VOKTORA_GPU=0` la désactive."
-     ]
-    },
-    {
-     "title": "Build et tests",
-     "items": [
-      "L'extension Rust est compilée pour tous les paquets ; `cargo fmt`, `clippy` et `cargo test` en CI.",
-      "Nouveaux tests : fermeture, GPU, protection Git, recherche Rust. Suppression du test d'un plugin retiré."
      ]
     }
    ]
