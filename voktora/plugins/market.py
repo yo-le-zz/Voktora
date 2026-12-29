@@ -29,6 +29,7 @@ import json
 import re
 import shutil
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -118,7 +119,7 @@ def _fetch(url: str, timeout: float = TIMEOUT, limit: int = MAX_FILE_BYTES) -> b
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname:
         raise MarketError("Seules les adresses https:// sont acceptées pour le marketplace.")
-    request = urllib.request.Request(url, headers={"User-Agent": f"Voktora/{core.APP_VERSION}"})
+    request = urllib.request.Request(url, headers={"User-Agent": f"Voktora/{core.APP_VERSION}", "Cache-Control": "no-cache"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:      # noqa: S310 - https vérifié
             if not response.geturl().startswith("https://"):
@@ -307,12 +308,13 @@ def _check_signature(base: str, data: bytes) -> None:
         raise MarketError(f"Index du marketplace non authentique : {exc}") from exc
 
 
-def fetch_index(base: str | None = None, use_cache_on_error: bool = True, unsafe: bool = False) -> tuple[list[MarketEntry], bool]:
+def fetch_index(base: str | None = None, use_cache_on_error: bool = True, unsafe: bool = False,
+                fresh: bool = False) -> tuple[list[MarketEntry], bool]:
     """Retourne (entrées, depuis_le_cache). Hors ligne, la dernière copie connue est utilisée.
     `unsafe=True` : index NON vérifié (ni signature) et non mis en cache ; à n'utiliser que sur demande explicite de l'utilisateur."""
     base = (base or base_url()).rstrip("/")
     try:
-        data = _fetch(f"{base}/{INDEX_NAME}", limit=MAX_INDEX_BYTES)
+        data = _fetch(f"{base}/{INDEX_NAME}" + (f"?t={int(time.time())}" if fresh else ""), limit=MAX_INDEX_BYTES)
         if not unsafe:
             _check_signature(base, data)
         entries = parse_index(data)
@@ -403,8 +405,32 @@ def _write_plugin(plugin_id: str, files: dict[str, bytes], source: dict,
         shutil.rmtree(staging, ignore_errors=True)
 
 
+class StaleIndex(MarketError):
+    """Un fichier ne correspond pas à l'empreinte annoncée."""
+
+
 def install(entry: MarketEntry, base: str | None = None, on_progress: ProgressCallback | None = None,
             unsafe: bool = False) -> Path:
+    """Installe `entry` ; si l'index s'avère périmé (publication récente, cache), le relit et réessaie UNE fois.
+
+    Le second essai n'a lieu que si les permissions et le bac à sable sont ceux que l'utilisateur a acceptés."""
+    try:
+        return _install(entry, base, on_progress, unsafe)
+    except StaleIndex as stale:
+        try:
+            entries, _ = fetch_index(base, use_cache_on_error=False, fresh=True)
+        except MarketError:
+            raise stale from None                      # index illisible : l'erreur d'origine est la plus utile
+        newer = next((e for e in entries if e.id == entry.id), None)
+        if newer is None:
+            raise stale
+        if (sorted(newer.permissions), newer.sandbox, newer.lang) != (sorted(entry.permissions), entry.sandbox, entry.lang):
+            raise MarketError(f"{entry.name} a changé (permissions) : cliquez sur « Actualiser » puis réinstallez.") from stale
+        return _install(newer, base, on_progress, unsafe, bust=True)
+
+
+def _install(entry: MarketEntry, base: str | None, on_progress: ProgressCallback | None, unsafe: bool,
+             bust: bool = False) -> Path:
     """Télécharge, vérifie (SHA-256 de chaque fichier) puis installe. Ne charge PAS le plugin.
     `unsafe=True` (« download unsafe », demande explicite) : AUCUNE vérification — ni empreinte SHA-256, ni concordance avec
     l'index, ni analyse de sécurité. Restent : taille maximale et noms de fichiers sûrs. Le plugin est marqué `unsafe` dans son verrou."""
@@ -417,13 +443,15 @@ def install(entry: MarketEntry, base: str | None = None, on_progress: ProgressCa
     for index, (name, digest) in enumerate(sorted(entry.files.items()), start=1):
         if on_progress:
             on_progress(index - 1, total, name)
-        content = _fetch(file_url(entry, base, name), limit=MAX_FILE_BYTES)
+        url = file_url(entry, base, name) + (f"?v={digest[:16]}" if bust else "")   # contourne le cache
+        content = _fetch(url, limit=MAX_FILE_BYTES)
         size += len(content)
         if size > MAX_PLUGIN_BYTES:
             raise MarketError(f"{entry.name} dépasse {MAX_PLUGIN_BYTES // (1024 * 1024)} Mo : installation refusée.")
         if not unsafe and hashlib.sha256(content).hexdigest() != digest:
-            raise MarketError(
-                f"Empreinte incorrecte pour {name} : fichier modifié ou index périmé. Installation annulée.")
+            raise StaleIndex(
+                f"Empreinte incorrecte pour {name} : fichier modifié ou index périmé. Installation annulée. "
+                "Si une version vient d'être publiée, réessayez dans quelques minutes.")
         files[name] = content
     if not unsafe:
         _verify_manifest_matches(entry, files)

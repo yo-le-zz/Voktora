@@ -1,5 +1,5 @@
 {
- "count": 21,
+ "count": 22,
  "shops": {
   "themes": 51,
   "icons": 9,
@@ -160,6 +160,18 @@
     "code",
     "statistiques",
     "rust"
+   ],
+   "version": "1.0.0",
+   "tier": "official"
+  },
+  {
+   "id": "bilan",
+   "name": "Mon bilan",
+   "lang": "python",
+   "description": "Votre mois, votre année ou tout depuis vos débuts : commits, langages, heures, projets et un profil de codeur. Calculé sur votre machine.",
+   "tags": [
+    "statistiques",
+    "git"
    ],
    "version": "1.0.0",
    "tier": "official"

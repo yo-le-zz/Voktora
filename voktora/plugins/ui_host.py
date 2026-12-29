@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from . import look
 from .runtime import PluginContext, PluginInfo
 
 _MENU_PREFIX = re.compile(r"^[^\w]+", re.UNICODE)
@@ -133,6 +134,7 @@ class UIHost:
 
     def add_menu_action(self, info: PluginInfo, path: str, label: str, handler: Callable, icon: str,
                         shortcut: str, checkable: bool, checked: bool, tooltip: str) -> QAction:
+        path, label = look.pretty(path), look.pretty(label)
         menubar = self._w.menuBar()
         chain: list[tuple[Any, QMenu]] = []            # (parent, menu) de chaque niveau du chemin
         parts = [p.strip() for p in path.split("/") if p.strip()] or ["Plugins"]
@@ -195,6 +197,7 @@ class UIHost:
 
     def add_toolbar_button(self, info: PluginInfo, label: str, handler: Callable, icon: str,
                            tooltip: str) -> QAction:
+        label = look.pretty(label)
         bar = self._ensure_toolbar()
         action = QAction(label, bar)
         if icon:
@@ -217,16 +220,18 @@ class UIHost:
         tabs = self._w._project_panel._tabs
         ctx = PluginContext(project_path=self.current_project(), log_cb=self.log)
         widget = self._guard(info, f"onglet « {title} »", lambda: factory(ctx))
-        tabs.addTab(widget, icons.icon(icon) if icon else icons.icon("mdi:puzzle-outline"), title)
+        title = look.pretty(title)
+        framed = look.frame(info, title, widget)
+        tabs.addTab(framed, icons.icon(icon, look.accent(info.id)) if icon else look.tile_icon(info.id, info.name), title)
         entry = (info, widget)
         self._tab_widgets.append(entry)
         self._push_project(widget)
 
         def undo() -> None:
-            index = tabs.indexOf(widget)
+            index = tabs.indexOf(framed)
             if index >= 0:
                 tabs.removeTab(index)
-            widget.deleteLater()
+            framed.deleteLater()
             with contextlib.suppress(ValueError):
                 self._tab_widgets.remove(entry)
         info.teardown.append(undo)
@@ -254,7 +259,9 @@ class UIHost:
         layout = self._w._sidebar_layout
         ctx = PluginContext(project_path=self.current_project(), log_cb=self.log)
         content = self._guard(info, f"panneau « {title} »", lambda: factory(ctx))
-        panel = CollapsiblePanel(title, content, icon)
+        panel = CollapsiblePanel(look.pretty(title), content, icon)
+        look.polish(content)
+        panel.setStyleSheet(look.sheet(look.accent(info.id)))
         layout.addWidget(panel)
         self._tab_widgets.append((info, content))
         self._push_project(content)
@@ -313,11 +320,11 @@ class UIHost:
         areas = {"left": Qt.LeftDockWidgetArea, "right": Qt.RightDockWidgetArea,
                  "top": Qt.TopDockWidgetArea, "bottom": Qt.BottomDockWidgetArea}
         content = self._guard(info, title, lambda: factory(PluginContext(project_path=self.current_project(), log_cb=self.log)))
-        dock = QDockWidget(title, self._w)
+        dock = QDockWidget(look.pretty(title), self._w)
         dock.setObjectName(f"plugin-dock-{info.id}-{title}")
         if icon:
             dock.setWindowIcon(icons.icon(icon))
-        dock.setWidget(content)
+        dock.setWidget(look.frame(info, title, content))
         self._w.addDockWidget(areas[area], dock)
         self._tab_widgets.append((info, content))
 

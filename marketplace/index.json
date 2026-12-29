@@ -83,6 +83,38 @@
       "api": 5,
       "author": "yolezz",
       "dependencies": {},
+      "description": "Votre mois, votre année ou tout depuis vos débuts : commits, langages, heures, projets et un profil de codeur. Calculé sur votre machine.",
+      "entry": "main.py",
+      "files": {
+        "README.md": "d4ef8257a6cc7accb051e6bb73070f9f11e8bc764d7be86790d7122d313c6422",
+        "main.py": "f7d6558db923338a2135bc687ed93b6049f051992e923ade575a8a8960ad26bf",
+        "plugin.json": "aa1d0ccf6ed1d65ea19b9a4714bd3030d99d40bb742888c845f1f4e81e4148f7",
+        "stats.py": "96458f6b8ca92f0805fb9cc7b8d3d5153a9d48d39c66917c3b8b8fbc0736af00"
+      },
+      "homepage": "https://github.com/yo-le-zz/Voktora",
+      "id": "bilan",
+      "lang": "python",
+      "min_voktora": "",
+      "name": "Mon bilan",
+      "path": "plugins/bilan",
+      "permissions": [
+        "clipboard",
+        "projects.read",
+        "shell",
+        "ui"
+      ],
+      "requires": [],
+      "tags": [
+        "statistiques",
+        "git"
+      ],
+      "tier": "official",
+      "version": "1.0.0"
+    },
+    {
+      "api": 5,
+      "author": "yolezz",
+      "dependencies": {},
       "description": "Génère un changelog depuis les commits Git (Conventional Commits) entre deux références, propose la prochaine version SemVer et l'insère dans CHANGELOG.md.",
       "entry": "main.py",
       "files": {

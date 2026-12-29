@@ -25,6 +25,11 @@ python tools/plugin_tool.py new mon-plugin --lang wasm-python     # ou wasm-js, 
 voktora plugin build chemin/vers/mon-plugin
 ```
 
+## Apparence
+
+Voktora habille lui-même les onglets, panneaux et docks d'un plugin (bandeau, couleur, titres sans « _ ») : un plugin n'a
+rien à faire. Évitez les couleurs écrites en dur pour suivre le thème.
+
 ## Utiliser les plugins
 
 *Paramètres → Plugins et marketplace…* (`Ctrl+Maj+P`)
