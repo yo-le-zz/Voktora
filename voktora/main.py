@@ -140,11 +140,16 @@ def main() -> None:
 
     # Master password au premier lancement (ou si vault non initialisé)
     if not core.vault_is_initialized():
-        from ui_dialogs import MasterPasswordSetupDialog
-        dlg = MasterPasswordSetupDialog()
+        import accessibility
+        import theme_manager
+        from ui_dialogs.onboarding import OnboardingDialog
+        accessibility.apply_font(app)
+        theme_manager.apply_theme_to_app(app)
+        dlg = OnboardingDialog()
         if dlg.exec() != 1:  # QDialog.Accepted
             sys.exit(0)
         core.vault_init(dlg.get_password())
+        dlg.apply_choices()
 
     # Thème
     import accessibility

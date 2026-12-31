@@ -34,6 +34,7 @@ from ..core import engine
 from ..core.model import CALLABLE_KINDS
 from ..services import views
 from ..storage.store import Store
+from .conventions_view import ConventionsView
 from .dashboard import Dashboard
 from .graph_view import GraphView
 
@@ -98,6 +99,8 @@ class InspectorWidget(QWidget):
 
         self.dashboard = Dashboard()
         self.tabs.addTab(self.dashboard, "Tableau de bord")
+        self.conventions = ConventionsView()
+        self.tabs.addTab(self.conventions, "Conventions")
 
         # vues graphiques
         gw = QWidget()
@@ -256,6 +259,7 @@ class InspectorWidget(QWidget):
             f"<p><b>Frameworks :</b> {', '.join(r['frameworks']) or '—'}</p><h3>Points d'entrée</h3><ul>{eps}</ul>"
             f"<p><b>Problèmes :</b> {r['issues']['total']}</p>")
         self.dashboard.set_analysis(a)
+        self.conventions.set_root(a.root)
         self.refresh_view()
         self.fill_tree()
         self.fill_chains()

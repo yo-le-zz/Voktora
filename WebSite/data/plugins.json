@@ -1,5 +1,5 @@
 {
- "count": 22,
+ "count": 24,
  "shops": {
   "themes": 51,
   "icons": 9,
@@ -57,7 +57,7 @@
     "rust",
     "python"
    ],
-   "version": "1.1.0",
+   "version": "1.2.0",
    "tier": "official"
   },
   {
@@ -203,6 +203,18 @@
    "tier": "official"
   },
   {
+   "id": "sandbox",
+   "name": "Sandbox",
+   "lang": "python",
+   "description": "Lancez un projet en environnement isolé : Docker, bubblewrap ou WebAssembly, avec réseau, fichiers, variables et limites choisis.",
+   "tags": [
+    "securite",
+    "outils"
+   ],
+   "version": "1.0.0",
+   "tier": "official"
+  },
+  {
    "id": "snippet-vault",
    "name": "Snippet Vault",
    "lang": "python",
@@ -288,6 +300,17 @@
     "concentration"
    ],
    "version": "1.1.0",
+   "tier": "official"
+  },
+  {
+   "id": "zone-test",
+   "name": "Zone de test",
+   "lang": "python",
+   "description": "Essayez sans risque sur une copie du projet, comparez, reprenez ce qui vous convient dans l'original, puis jetez la copie.",
+   "tags": [
+    "outils"
+   ],
+   "version": "1.0.0",
    "tier": "official"
   }
  ]

@@ -308,19 +308,25 @@ def _check_signature(base: str, data: bytes) -> None:
         raise MarketError(f"Index du marketplace non authentique : {exc}") from exc
 
 
+last_error = ""          # raison du dernier repli sur la copie en cache
+
+
 def fetch_index(base: str | None = None, use_cache_on_error: bool = True, unsafe: bool = False,
                 fresh: bool = False) -> tuple[list[MarketEntry], bool]:
     """Retourne (entrées, depuis_le_cache). Hors ligne, la dernière copie connue est utilisée.
     `unsafe=True` : index NON vérifié (ni signature) et non mis en cache ; à n'utiliser que sur demande explicite de l'utilisateur."""
+    global last_error
     base = (base or base_url()).rstrip("/")
+    last_error = ""
     try:
         data = _fetch(f"{base}/{INDEX_NAME}" + (f"?t={int(time.time())}" if fresh else ""), limit=MAX_INDEX_BYTES)
         if not unsafe:
             _check_signature(base, data)
         entries = parse_index(data)
-    except MarketError:
+    except MarketError as exc:
         if not use_cache_on_error:
             raise
+        last_error = str(exc)                      # la vue dit POURQUOI elle montre une ancienne copie
         try:
             return parse_index(_cache_path().read_bytes()), True
         except (OSError, MarketError):

@@ -146,6 +146,10 @@ class MainWindow(QMainWindow):
         from ui_main.wasm_ask import WasmAsk
         self._wasm_ask = WasmAsk(self)
         self._wasm_ask.install()
+        self._time_thread: threading.Thread | None = None
+        self._time_timer = QTimer(self)
+        self._time_timer.timeout.connect(self._time_machine_tick)
+        self._time_timer.start(5 * 60 * 1000)
         self._browser.extra_actions = self._ui_host.context_actions
 
         if not deferred:
@@ -158,6 +162,8 @@ class MainWindow(QMainWindow):
         self._started = True
         self._refresh_all()
         QTimer.singleShot(0, self._load_plugins)
+        if core.get_app_config().get("tour_pending"):
+            QTimer.singleShot(900, self.start_tour)
         from core import shutdown
         if shutdown.is_enabled():                       # application réelle seulement (pas dans les tests)
             QTimer.singleShot(400, self._start_p2p)
@@ -641,6 +647,7 @@ class MainWindow(QMainWindow):
         
         menu_help.addAction(act_docs)
         menu_help.addSeparator()
+        menu_help.addAction(icons.icon("mdi:map-marker-path"), "Visite guidée", self.start_tour)
         menu_help.addAction(act_about)
         act_info = QAction(f"ℹ️  Voktora v{core.APP_VERSION}", self)
         act_info.setEnabled(False)
@@ -654,6 +661,15 @@ class MainWindow(QMainWindow):
     # ──────────────────────────────────────────────
     #  CONSTRUCTION UI
     # ──────────────────────────────────────────────
+
+    def start_tour(self):
+        """Visite guidée (premier lancement, ou menu Aide)."""
+        from ui_main.tour import Tour, main_window_steps
+        if core.get_app_config().get("tour_pending"):
+            core.set_app_config({**core.get_app_config(), "tour_pending": False})
+        self._show_welcome()
+        self._tour = Tour(self, main_window_steps(self))
+        self._tour.start()
 
     def act_skins(self):
         from ui_dialogs.skins_dialog import SkinsDialog
@@ -1536,6 +1552,14 @@ class MainWindow(QMainWindow):
         from ui_dialogs import PluginsDialog
         PluginsDialog(self).exec()
         self._refresh_project_panel()
+
+    def _time_machine_tick(self) -> None:
+        """Points de la time machine, hors du fil graphique ; une seule passe à la fois."""
+        import timemachine
+        idle = self._time_thread is None or not self._time_thread.is_alive()
+        if idle and timemachine.watched():
+            self._time_thread = threading.Thread(target=timemachine.capture_due, daemon=True)
+            self._time_thread.start()
 
     def closeEvent(self, event) -> None:           # noqa: N802 - nom imposé par Qt
         import live

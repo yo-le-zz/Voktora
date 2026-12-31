@@ -113,3 +113,37 @@ def test_dashboard_shows_and_opens_files(mod, tmp_path):
     assert [board.files.item(i).isHidden() for i in range(board.files.count())].count(False) == 1
     board.btn_rescan.click()
     board.close()
+
+
+@pytest.mark.parametrize("path,text,rule", [
+    ("a.py", "def monNom():\n    pass\n", "py-func"), ("a.py", "class ma_classe:\n    pass\n", "py-class"),
+    ("a.py", "try:\n    pass\nexcept:\n    pass\n", "py-except"), ("a.py", "def f(a=[]):\n    pass\n", "py-default"),
+    ("a.py", "from x import *\n", "py-star"), ("a.js", "var x = 1", "js-var"), ("a.js", "if (a == b) {}", "js-eq"),
+    ("a.ts", "console.log(x)", "js-log"), ("a.rs", "fn monNom() {}", "rs-func"), ("a.rs", "struct mon_type;", "rs-type"),
+    ("a.rs", "fn f() { x.unwrap(); }", "rs-unwrap"), ("a.h", "int f();", "c-guard"), ("a.sh", "echo ok", "sh-strict"),
+    ("a.html", "<html><img src=x></html>", "html-alt"),
+])
+def test_conventions_are_reported(mod, path, text, rule):
+    assert rule in {r for r, _ in mod("services.conventions").check_text(path, text)}
+
+
+@pytest.mark.parametrize("path,text", [
+    ("a.py", "def snake_case():\n    pass\n\nclass Ok:\n    def mousePressEvent(self, e):\n        pass\n\n"
+             "    def visit_Name(self, n):\n        pass\n"),
+    ("a.js", "const a = b === c; // var x == y\nconst s = 'var a == b'; if (a == null) {}"),
+    ("a.rs", "#[cfg(test)]\nmod t { fn f() { x.unwrap(); } }"), ("a.h", "#pragma once\nint f();"),
+])
+def test_conventions_accept_the_recommended_forms(mod, path, text):
+    assert not mod("services.conventions").check_text(path, text)
+
+
+def test_conventions_report_and_tab(mod, tmp_path):
+    QApplication.instance() or QApplication([])
+    (tmp_path / "ok.py").write_text("x = 1\n")
+    (tmp_path / "bad.py").write_text("def Bad():\n    pass\n")
+    report = mod("services.conventions").check(tmp_path)
+    assert report.percent("Python") == 50 and [r.ident for r in report.rules] == ["py-func"]
+    assert any("README" in what for what, _ in report.project)
+    view = mod("ui.conventions_view").ConventionsView()
+    view.set_root(tmp_path)
+    assert "snake_case" in view.toPlainText() and "Correction" in view.toPlainText()

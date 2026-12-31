@@ -21,7 +21,9 @@ on:
       - "marketplace/plugins/**"
       - "marketplace/community/**"
       - "marketplace/revoked.json"
+      - "marketplace/index.json"
       - ".gitmodules"
+  workflow_dispatch:                 # pour re-signer l'index sans autre changement
 
 permissions:
   contents: read
@@ -76,7 +78,7 @@ jobs:
 
   index:
     name: Régénérer index.json
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write          # uniquement ce job, uniquement sur main (code déjà relu et fusionné)
@@ -91,14 +93,27 @@ jobs:
       - run: python tools/plugin_tool.py build-index
       - run: python tools/shop_tool.py validate
       - run: python tools/shop_tool.py build-index
-      - name: Commit de l'index si modifié
+      # L'application REFUSE un index dont la signature ne correspond pas : elle afficherait une ancienne liste.
+      - name: Signer l'index
+        env:
+          VOKTORA_SIGNING_KEY: ${{ secrets.VOKTORA_SIGNING_KEY }}
         run: |
-          if git diff --quiet -- marketplace/index.json; then
+          pip install -q "cryptography>=42"
+          if [ -n "$VOKTORA_SIGNING_KEY" ] && ! python tools/sign_index.py verify; then
+            python tools/sign_index.py sign
+          fi
+          python tools/sign_index.py verify || {
+            echo "::error::Signature de l'index périmée. Ajoutez le secret VOKTORA_SIGNING_KEY (Settings > Secrets > Actions)."
+            exit 1
+          }
+      - name: Commit de l'index et de sa signature si modifiés
+        run: |
+          if git diff --quiet -- marketplace/index.json marketplace/index.json.sig; then
             echo "Index déjà à jour."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add marketplace/index.json
-            git commit -m "chore(marketplace): régénère index.json [skip ci]"
+            git add marketplace/index.json marketplace/index.json.sig
+            git commit -m "chore(marketplace): régénère et signe index.json [skip ci]"
             git push
           fi

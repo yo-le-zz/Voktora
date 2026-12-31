@@ -152,7 +152,7 @@
       "description": "Score sur 100, failles, graphe néon et fiche par fichier ; architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
       "entry": "main.py",
       "files": {
-        "README.md": "dd5dcc4cf82f21c26dfaa3af194be6fa20b543f69880cdf7f265de67e51aacd5",
+        "README.md": "1867010e8b4dcd65aa84c554ec40a9c495d653314826d6dd8d1a40ba723af452",
         "analyzers/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "analyzers/base.py": "38d631bcf13ecc2d1c90ed556b2b01d56260d309bcb90b47b6214c3dfd5446ae",
         "analyzers/config_an.py": "15d82fd9a71fca5fff69396a01af40aa84991c38c82e35fdd50241973bd1c009",
@@ -182,10 +182,11 @@
         "exporters/specific.py": "64ed8f7a79929b65a12e3d4f0dd2919311bcdb87493d9d8c3ddcb4fabe5eb16a",
         "exporters/svg_x.py": "3a705cd4938aa136cca986c19a864c1fd371ad6cd8d71771b962890531e1215d",
         "main.py": "92f557d73c913aa911c98d0a3945b5864f1a0f6b321ee3c8e21956e36e0b48af",
-        "plugin.json": "7b15d2eaa6eda72173bbcb989a45a183d3c2f4edba2e4439b9713b34bde29732",
+        "plugin.json": "a02acedcd14b5e43ef4101f2753a001410ad900f053a108cddfbaf283b0cda95",
         "resources/advisories.json": "8bca04da1840b4ff0e4f1d0d3ebdff5724a6d7e2a5a124626d436dc9e7f511c6",
         "resources/names.json": "a6d420e2de2ff41da355a04b20c42724403bccf31d08d774fcf9bb1dc15bdbd3",
         "services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "services/conventions.py": "cf90b26a97f12aa61e2f9b03119dbf89c4fcd93e26644b34129aa1b4ea2bab8a",
         "services/deps_audit.py": "6f4a996b4d8c6e56ee9ec275864b67daa74e4075a8b862ec06489b90fa5f27ad",
         "services/detect.py": "6dc4d2ec6a672c41f11017f691bfe3e22bf165bba591c620f49a02c4f90b41bd",
         "services/ffi.py": "1bd02e00f3bb9c42a7304de709069e28fd3955815d621d00b50695b1637e2636",
@@ -199,9 +200,10 @@
         "tests/README.md": "70cb505635ea608640873c3050a000c447f936b963253a08ff566f827e5089bd",
         "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "ui/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ui/conventions_view.py": "abd01d3362c6d2a9720de3d5145d7347f6c2011be5d813f10c76a7021eb1ae21",
         "ui/dashboard.py": "df10de4273f23ea7889b8021c87c5c2894293035fee992e18f3b5d39b775a682",
         "ui/graph_view.py": "79f203360bea6b447de0385e05b8285972326c08757afbee5ef169769102b0c5",
-        "ui/widget.py": "5081713b3139e5b25dab433544b0609e19a872abeafb5a82e30e32c75f99a9b4"
+        "ui/widget.py": "64b8c9f3e36a2824600f045d824df3702e6fdc167ab694e7636d42aa44ae5ba6"
       },
       "homepage": "https://github.com/yo-le-zz/Voktora",
       "id": "code-inspector",
@@ -222,7 +224,7 @@
         "python"
       ],
       "tier": "official",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "api": 5,
@@ -576,6 +578,36 @@
       "api": 5,
       "author": "yolezz",
       "dependencies": {},
+      "description": "Lancez un projet en environnement isolé : Docker, bubblewrap ou WebAssembly, avec réseau, fichiers, variables et limites choisis.",
+      "entry": "main.py",
+      "files": {
+        "README.md": "77fa9e9bb87fafbe81b6586a6ac28a9762dd6b0ca48e838d644aa7c830b67c24",
+        "engine.py": "a971087440a596b122dc2e9cc5e456eae82496fb27d06b43e2b79b6146d81328",
+        "main.py": "cfe9cd37452cf1562228749df96cfecde993376b421c75789b03866bdcf304bd",
+        "plugin.json": "48aba61b44b81e25e79b051dc8d807e06b18dbdaab87f50ca6f821a02ab1775e"
+      },
+      "homepage": "https://github.com/yo-le-zz/Voktora",
+      "id": "sandbox",
+      "lang": "python",
+      "min_voktora": "",
+      "name": "Sandbox",
+      "path": "plugins/sandbox",
+      "permissions": [
+        "shell",
+        "ui"
+      ],
+      "requires": [],
+      "tags": [
+        "securite",
+        "outils"
+      ],
+      "tier": "official",
+      "version": "1.0.0"
+    },
+    {
+      "api": 5,
+      "author": "yolezz",
+      "dependencies": {},
       "description": "Bibliothèque de snippets globale ou par projet : recherche, étiquettes, copie en un clic, export Markdown, accès depuis la palette.",
       "entry": "main.py",
       "files": {
@@ -800,6 +832,35 @@
       ],
       "tier": "official",
       "version": "1.1.0"
+    },
+    {
+      "api": 5,
+      "author": "yolezz",
+      "dependencies": {},
+      "description": "Essayez sans risque sur une copie du projet, comparez, reprenez ce qui vous convient dans l'original, puis jetez la copie.",
+      "entry": "main.py",
+      "files": {
+        "README.md": "d5b89bef241ad2e7df4a7ae19bc94f62a260733f87b7ea87abbfc39c503f6204",
+        "main.py": "330eea4695f6f6cf49b699c559a31752d3e5c7c137de6b95c6c956e5c8a6bfdc",
+        "plugin.json": "0a908c65d07c798796e0d4a7e3622a0cd8a5d2287e0cb11e6a05f2b95fff5559",
+        "zone.py": "beb03085216d11e116bfd3333cbddab760d8a7a754700c50da010a35d61b00bd"
+      },
+      "homepage": "https://github.com/yo-le-zz/Voktora",
+      "id": "zone-test",
+      "lang": "python",
+      "min_voktora": "",
+      "name": "Zone de test",
+      "path": "plugins/zone-test",
+      "permissions": [
+        "files",
+        "ui"
+      ],
+      "requires": [],
+      "tags": [
+        "outils"
+      ],
+      "tier": "official",
+      "version": "1.0.0"
     }
   ],
   "revoked": [],
