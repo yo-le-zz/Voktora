@@ -31,6 +31,7 @@ propriétaires respectifs ; leur citation n'implique aucun partenariat ni parrai
 | [serde_json](https://github.com/serde-rs/json) | SDK Rust des plugins | MIT ou Apache-2.0 |
 | [PySide6 / Qt for Python](https://doc.qt.io/qtforpython-6/) | Interface graphique | LGPL-3.0 (ou GPL / commerciale) |
 | [cryptography](https://github.com/pyca/cryptography) | Chiffrement (Fernet, AES-GCM, scrypt) | Apache-2.0 ou BSD-3-Clause |
+| [PyYAML](https://github.com/yaml/pyyaml) | Lecture des workflows (CI en local) | MIT |
 | [QtAwesome](https://github.com/spyder-ide/qtawesome) | Chargement des icônes | MIT |
 | [Material Design Icons](https://pictogrammers.com/library/mdi/) (police `mdi6`, via QtAwesome) | Icônes de l'interface | Apache-2.0 |
 | [Nuitka](https://nuitka.net/) | Compilation des installateurs (outil de build uniquement) | Apache-2.0 |

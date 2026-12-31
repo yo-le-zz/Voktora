@@ -339,7 +339,10 @@ class ProjectPanel(QWidget):
 
         # Groupe : Hooks
         self._btn_hooks = _btn("🪝 Gérer les hooks")
-        v.addWidget(_group("Hooks", self._btn_hooks), 3, 1)
+        ci = _btn("CI en local…", "subtle", "Essayer les workflows GitHub dans Docker, sur une copie")
+        ci.setIcon(icons.icon("mdi:play-box-multiple-outline"))
+        ci.clicked.connect(self._open_ci)
+        v.addWidget(_group("Hooks et CI", self._btn_hooks, ci), 3, 1)
 
         # Groupe : Gestion
         self._btn_rename   = _btn("✏ Renommer", "subtle")
@@ -485,6 +488,10 @@ class ProjectPanel(QWidget):
         row = QHBoxLayout()
         row.addWidget(self._btn_snapshot_manage)
         row.addWidget(self._btn_snapshot_create)
+        time_machine = _btn("Time machine…", "subtle", "Revenir à une date, avec ou sans Git")
+        time_machine.setIcon(icons.icon("mdi:history"))
+        time_machine.clicked.connect(self._open_time_machine)
+        row.addWidget(time_machine)
         row.addStretch()
         v.addWidget(QWidget())   # spacer
         v.addLayout(row)
@@ -1047,6 +1054,16 @@ class ProjectPanel(QWidget):
     def _open_snapshots(self) -> None:
         if self._path:
             SnapshotDialog(self._path, self).exec()
+
+    def _open_ci(self) -> None:
+        if self._path:
+            from ui_dialogs.ci_dialog import CiDialog
+            CiDialog(self._path, self).exec()
+
+    def _open_time_machine(self) -> None:
+        if self._path:
+            from ui_dialogs.timemachine_dialog import TimeMachineDialog
+            TimeMachineDialog(self._path, self).exec()
 
     def _quick_snapshot(self) -> None:
         """Snapshot complet en arrière-plan avec barre de progression (l'interface ne se fige plus)."""

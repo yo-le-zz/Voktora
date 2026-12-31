@@ -61,3 +61,9 @@ Les failles sont repérées par **motifs** (secrets, `eval`, shell, TLS désacti
 ce sont des points à vérifier, pas des preuves, et l'absence de remarque ne garantit rien. Un commentaire `nosec` sur la
 ligne la fait ignorer. Score : 100 moins des pénalités (grave en sécurité : 25 ; à corriger : 10) ; la note du projet est la
 moyenne des fichiers pondérée par leur taille, moins 2 par faille grave (20 au plus).
+
+## Conventions (1.2.0)
+
+Onglet « Conventions » : pourcentage de fichiers conformes par langage (Python, JavaScript / TypeScript, Rust, C / C++,
+shell, HTML), règles non suivies avec la correction, et ce qui manque au projet (README, licence, tests, dépendances…).
+Ce sont des vérifications simples : ruff, eslint, rustfmt et clippy restent la référence.

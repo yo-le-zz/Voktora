@@ -506,7 +506,12 @@ class PluginsDialog(QDialog):
     def _on_market_loaded(self, result) -> None:
         entries, cached = result
         self._market_entries = entries
-        self._busy(False, f"{len(entries)} plugin(s) disponible(s)" + (" (copie hors ligne)." if cached else "."))
+        note = "."
+        if cached:
+            note = (" — ⚠ ANCIENNE COPIE : l'index en ligne est refusé (signature périmée)."
+                    if "authentique" in market.last_error else " (copie hors ligne).")
+        self._busy(False, f"{len(entries)} plugin(s) disponible(s){note}")
+        self._status.setToolTip(market.last_error)
         self._fill_market()
 
     def _on_market_failed(self, message: str) -> None:

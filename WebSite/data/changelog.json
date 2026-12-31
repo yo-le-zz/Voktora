@@ -1,6 +1,64 @@
 {
  "versions": [
   {
+   "version": "1.13.0",
+   "date": "2026-12-30",
+   "sections": [
+    {
+     "title": "Premier lancement",
+     "items": [
+      "Assistant (bienvenue, mot de passe, apparence, dossier) puis **visite guidée** ; relance : Aide → « Visite guidée »."
+     ]
+    },
+    {
+     "title": "Nouveaux plugins",
+     "items": [
+      "**Sandbox** : lancer une commande d'un projet dans Docker, Bubblewrap ou WebAssembly, avec ses droits.",
+      "**Zone de test** : copie jetable d'un projet, comparaison et report des fichiers choisis dans l'original."
+     ]
+    },
+    {
+     "title": "Marketplace",
+     "items": [
+      "L'application dit quand elle affiche une **ancienne copie** de l'index (signature périmée) : c'est ce qui cachait « Mon bilan » et provoquait « Empreinte incorrecte ».",
+      "La CI signe l'index et échoue si la signature est périmée (secret `VOKTORA_SIGNING_KEY`)."
+     ]
+    }
+   ]
+  },
+  {
+   "version": "1.12.0",
+   "date": "2026-12-29",
+   "sections": [
+    {
+     "title": "Time machine (`doc/TIME_MACHINE.md`)",
+     "items": [
+      "Onglet Snapshots → « Time machine… » : revenir à une date, voir les changements, reconstituer dans un nouveau dossier.",
+      "Points automatiques en option, par projet, avec intervalle et plafond d'espace ; fonctionne sans Git."
+     ]
+    },
+    {
+     "title": "Conventions (Code Inspector 1.2.0)",
+     "items": [
+      "Conformité par langage, règles non suivies avec la correction, manques du projet."
+     ]
+    },
+    {
+     "title": "CI en local (`doc/CI_LOCAL.md`)",
+     "items": [
+      "Page projet → « CI en local… » : lecture des workflows GitHub, avertissements, exécution dans Docker sur une copie.",
+      "Nouvelle dépendance : PyYAML."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "« Catalogue en ligne… » (skins) provoquait une erreur depuis la 1.8.0."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.11.0",
    "date": "2026-12-28",
    "sections": [
@@ -250,67 +308,6 @@
      "items": [
       "Test de charge : 500 projets, démarrage et fermeture du vrai programme.",
       "13 tests Rust pour les deux nouvelles crates, plus les tests de parité Python."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.2.0",
-   "date": "2026-12-17",
-   "sections": [
-    {
-     "title": "Rust",
-     "items": [
-      "**Espace de travail `crates/`** : `vk-fs` (tailles et occupation disque), `vk-hash` (SHA-256 / CRC32 par lots), `vk-search` (recherche de noms et de contenu). Logique pure, testable avec `cargo test -p …` sans Python ; `native/` ne garde que les liaisons PyO3 et la copie avec progression.",
-      "**Synchronisation** : les empreintes SHA-256 des fichiers à hacher sont calculées par lots en parallèle (hors mode économe), avec annulation et progression.",
-      "**Occupation disque** (`diskusage.dir_size`) calculée par la crate `vk-fs`.",
-      "Pool de threads partagé entre les appels ; mesures : parcours disque ×1,9 et SHA-256 +17 % sur un seul cœur (gain multicœur supérieur, non mesuré ici)."
-     ]
-    },
-    {
-     "title": "Sécurité",
-     "items": [
-      "**Profils d'exécution** : un profil reçu d'un autre appareil par la synchronisation, ou modifié ailleurs, n'est plus exécuté sans confirmation (commandes affichées). Les profils créés ici, et ceux déjà présents à la mise à jour, restent de confiance ; enregistrer un autre profil ne « blanchit » pas un profil suspect."
-     ]
-    },
-    {
-     "title": "Nouveautés",
-     "items": [
-      "**Mode sécurisé** : démarrage sans plugins, GPU ni image de démarrage, automatique après deux arrêts anormaux consécutifs ou sur demande (`--safe-mode`, `VOKTORA_SAFE_MODE=1`) ; un arrêt normal le désactive.",
-      "**Rapport de diagnostic** : bouton « Copier le rapport de diagnostic » (menu Diagnostic, qui s'ouvre désormais même sans problème) et `voktora --diagnostic-report`. Aucun secret, dossier personnel masqué.",
-      "**Actions rapides** : bouton « Tester » (commande exacte, chemin complet, programme trouvé ou non) et variable `{branch}`.",
-      "**Journal** : filtre, export en fichier texte, mémoire bornée (2 000 messages)."
-     ]
-    },
-    {
-     "title": "Tests et CI",
-     "items": [
-      "Test de lancement : le vrai `main.py` démarre hors-écran, affiche sa fenêtre et se ferme avec le code 0 (il a immédiatement détecté une erreur de ma part pendant le développement).",
-      "CI Rust sur tout l'espace de travail (`fmt`, `clippy`, `test --workspace`)."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.1.8",
-   "date": "2026-12-16",
-   "sections": [
-    {
-     "title": "Corrections",
-     "items": [
-      "**Actions rapides** : une commande comme `zed {path}` échouait avec « Programme introuvable » quand Voktora était lancé depuis le menu ou une icône, dont le PATH ne contient pas `~/.local/bin`, `~/.cargo/bin`, `/snap/bin`, Flatpak, Homebrew ou les dossiers Windows usuels. Ces dossiers sont maintenant parcourus, ainsi que les noms alternatifs (`zeditor`, `code-insiders`, `pycharm-community`…). Le message d'erreur dit quoi faire, et un dossier de projet absent n'est plus signalé comme un programme absent.",
-      "**Journal du panneau projet** : la poignée de séparation ne faisait que 3 px (impossible à saisir) et le contenu des onglets imposait sa largeur. Poignée de 10 px visible au survol, largeurs minimales explicites (onglets 320 px, journal 180 px) et **largeur du journal mémorisée** entre deux lancements.",
-      "**Tests / CI** : le processus `pytest` plantait à la sortie (code 139 ou 134) après la réussite de tous les tests, à cause du démontage des objets Qt par l'interpréteur ; il quitte maintenant directement avec le bon code une fois le rapport écrit.",
-      "**Fermeture** : les rappels différés (plugins, diagnostic) ne s'exécutent plus pendant la fermeture, et la sauvegarde de l'image de démarrage n'a lieu que dans l'application réelle."
-     ]
-    },
-    {
-     "title": "Build",
-     "items": [
-      "**macOS Apple Silicon** : build arm64 natif (`macos-15`, modifiable par la variable `MACOS_ARM_RUNNER`), dans un job indépendant : la release ne l'attend plus, le `.dmg` y est joint dès qu'un runner est disponible, bundle re-signé. Le build Intel reste publié tant que GitHub propose ses runners et s'arrête automatiquement le 1er novembre 2027.",
-      "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
-      "macOS : `ccache` retiré (Homebrew le compilait depuis les sources, job bloqué des heures) ; chaque build est limité à 90 minutes.",
-      "Tests ajoutés : recherche de programmes, journal redimensionnable, fermeture."
      ]
     }
    ]

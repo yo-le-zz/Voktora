@@ -1,7 +1,7 @@
 {
   "id": "code-inspector",
   "name": "Code Inspector",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "yolezz",
   "description": "Score sur 100, failles, graphe néon et fiche par fichier ; architecture, dépendances, graphe d'appels avec niveau de certitude, ponts Python × Rust, qualité, exports JSON/HTML/SVG/Markdown/PDF.",
   "api": 5,

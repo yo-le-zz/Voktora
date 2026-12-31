@@ -1,0 +1,19 @@
+{
+  "id": "sandbox",
+  "name": "Sandbox",
+  "version": "1.0.0",
+  "author": "yolezz",
+  "description": "Lancez un projet en environnement isolé : Docker, bubblewrap ou WebAssembly, avec réseau, fichiers, variables et limites choisis.",
+  "api": 5,
+  "lang": "python",
+  "entry": "main.py",
+  "permissions": [
+    "shell",
+    "ui"
+  ],
+  "tags": [
+    "securite",
+    "outils"
+  ],
+  "homepage": "https://github.com/yo-le-zz/Voktora"
+}

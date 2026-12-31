@@ -8,7 +8,7 @@
 
 par [**yolezz**](https://github.com/yo-le-zz)
 
-[![Version](https://img.shields.io/badge/version-1.11.0-89b4fa?style=flat-square)](https://github.com/yo-le-zz/Voktora/releases)
+[![Version](https://img.shields.io/badge/version-1.13.0-89b4fa?style=flat-square)](https://github.com/yo-le-zz/Voktora/releases)
 [![Python](https://img.shields.io/badge/python-3.13+-cba6f7?style=flat-square)](https://python.org)
 [![PySide6](https://img.shields.io/badge/PySide6-6.x-a6e3a1?style=flat-square)](https://pypi.org/project/PySide6/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-fab387?style=flat-square)](#installation)
@@ -47,12 +47,12 @@ Manuellement :
 
 | Plateforme | Téléchargement | Commande |
 |-----------|---------------|---------|
-| 🐧 Linux (Debian/Ubuntu) | `voktora_1.11.0_amd64.deb` | `sudo apt install ./voktora_*.deb` |
-| 🐧 Linux (Fedora/RHEL/openSUSE) | `voktora-1.11.0-1.x86_64.rpm` | `sudo dnf install ./voktora-*.rpm` |
-| 🐧 Linux (Arch, Omarchy, EndeavourOS, Manjaro) | `voktora-1.11.0-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
-| 🪟 Windows 10/11 x64 | `Voktora_1.11.0_x64.msi` | Double-cliquer |
-| 🍎 macOS Apple Silicon | `Voktora_1.11.0_arm64.dmg` | Glisser dans Applications (non notarisé : Réglages → Confidentialité et sécurité → Ouvrir quand même) |
-| 🍎 macOS Intel (jusqu'à fin 2027) | `Voktora_1.11.0_x86_64.dmg` | Idem |
+| 🐧 Linux (Debian/Ubuntu) | `voktora_1.13.0_amd64.deb` | `sudo apt install ./voktora_*.deb` |
+| 🐧 Linux (Fedora/RHEL/openSUSE) | `voktora-1.13.0-1.x86_64.rpm` | `sudo dnf install ./voktora-*.rpm` |
+| 🐧 Linux (Arch, Omarchy, EndeavourOS, Manjaro) | `voktora-1.13.0-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./voktora-*.pkg.tar.zst` |
+| 🪟 Windows 10/11 x64 | `Voktora_1.13.0_x64.msi` | Double-cliquer |
+| 🍎 macOS Apple Silicon | `Voktora_1.13.0_arm64.dmg` | Glisser dans Applications (non notarisé : Réglages → Confidentialité et sécurité → Ouvrir quand même) |
+| 🍎 macOS Intel (jusqu'à fin 2027) | `Voktora_1.13.0_x86_64.dmg` | Idem |
 
 → [Guide d'installation complet](doc/INSTALL.md)
 
@@ -74,6 +74,10 @@ Manuellement :
 | 📊 Dashboard | Score de santé 0–100, stats d'usage, .gitignore check |
 | 🧩 Plugins & marketplace | API v2 (onglets, menus, panneaux, styles, thèmes, événements), installation en un clic, plugins communautaires par sous-module Git épinglé (fork → PR), intégrité vérifiée à chaque démarrage |
 | 🎨 Thèmes | Plus de 25 thèmes intégrés (Catppuccin, Dracula, Nord, Tokyo Night, Gruvbox, OLED, clairs…) + thèmes de plugins |
+| 📦 Sandbox et zone de test | Plugins : exécuter un projet isolé, ou l'essayer sur une copie jetable |
+| 👋 Accueil guidé | Assistant de premier lancement et visite de l'interface |
+| ⏳ Time machine | Revenir à un projet tel qu'il était à une date, avec ou sans Git ([`doc/TIME_MACHINE.md`](doc/TIME_MACHINE.md)) |
+| 🧪 CI en local | Essayer les workflows GitHub dans Docker avant de pousser ([`doc/CI_LOCAL.md`](doc/CI_LOCAL.md)) |
 | 🎨 Voktora skins | Galaxie 3D, bureau flottant, ville, cockpit, frise : dispositions retouchables et partageables ([`doc/SKINS.md`](doc/SKINS.md)) |
 | 🗂 Écran des projets | Cartes ou liste en Qt Quick, mode sélection pour agir sur plusieurs projets ; thèmes Sobre et Sobre clair |
 | 🧱 Plugins en bac à sable | Plugins WebAssembly en Rust, JavaScript ou Python : mémoire et temps plafonnés ; réseau et fichiers seulement si accordés ([`doc/WASM_PLUGINS.md`](doc/WASM_PLUGINS.md)) |

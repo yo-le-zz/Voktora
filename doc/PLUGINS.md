@@ -215,3 +215,16 @@ un bac à sable.
 `quick-notes` (onglet + réglages), `focus-timer` (barre d'état), `todo-scanner`
 (analyse asynchrone), `git-insights` (`api.run`), `zen-mode` (barre d'outils, `main_window`),
 `zen-mode` (raccourci, menus) — dans `marketplace/plugins/`.
+
+## Signature de l'index (mainteneur)
+
+L'application refuse un `marketplace/index.json` dont `index.json.sig` ne correspond pas, et affiche alors son ancienne
+copie. Après tout changement de l'index, il faut le signer :
+
+```bash
+VOKTORA_SIGNING_KEY=… python tools/sign_index.py sign
+python tools/sign_index.py verify
+```
+
+La CI le fait seule si le secret `VOKTORA_SIGNING_KEY` existe (Settings → Secrets and variables → Actions), et échoue
+sinon quand la signature est périmée. La clé ne doit jamais être commitée.

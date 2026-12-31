@@ -5,6 +5,36 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.13.0] — 2026-12-30
+
+### 👋 Premier lancement
+- Assistant (bienvenue, mot de passe, apparence, dossier) puis **visite guidée** ; relance : Aide → « Visite guidée ».
+
+### 📦 Nouveaux plugins
+- **Sandbox** : lancer une commande d'un projet dans Docker, Bubblewrap ou WebAssembly, avec ses droits.
+- **Zone de test** : copie jetable d'un projet, comparaison et report des fichiers choisis dans l'original.
+
+### 🐛 Marketplace
+- L'application dit quand elle affiche une **ancienne copie** de l'index (signature périmée) : c'est ce qui cachait
+  « Mon bilan » et provoquait « Empreinte incorrecte ».
+- La CI signe l'index et échoue si la signature est périmée (secret `VOKTORA_SIGNING_KEY`).
+
+## [1.12.0] — 2026-12-29
+
+### ⏳ Time machine (`doc/TIME_MACHINE.md`)
+- Onglet Snapshots → « Time machine… » : revenir à une date, voir les changements, reconstituer dans un nouveau dossier.
+- Points automatiques en option, par projet, avec intervalle et plafond d'espace ; fonctionne sans Git.
+
+### 📏 Conventions (Code Inspector 1.2.0)
+- Conformité par langage, règles non suivies avec la correction, manques du projet.
+
+### 🧪 CI en local (`doc/CI_LOCAL.md`)
+- Page projet → « CI en local… » : lecture des workflows GitHub, avertissements, exécution dans Docker sur une copie.
+- Nouvelle dépendance : PyYAML.
+
+### 🐛 Corrections
+- « Catalogue en ligne… » (skins) provoquait une erreur depuis la 1.8.0.
+
 ## [1.11.0] — 2026-12-28
 
 ### 📊 Nouveau plugin « Mon bilan » (1.0.0)

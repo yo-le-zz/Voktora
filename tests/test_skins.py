@@ -223,3 +223,14 @@ def test_dragging_a_star_moves_it_only_in_selection_mode(tmp_path):
     browser.hub.setPref("stars", 7)                                # valeur inconnue : repli sur la normale
     assert browser.hub.prefs == {"panel": "right", "stars": 300}
     browser.deleteLater()
+
+
+def test_online_catalog_button_installs_the_chosen_skin(monkeypatch):
+    from PySide6.QtWidgets import QInputDialog
+    from ui_dialogs.skins_dialog import SkinsDialog
+    QApplication.instance() or QApplication([])
+    monkeypatch.setattr(skins, "fetch_catalog", lambda: [skins.validate(custom(description="test"))])
+    monkeypatch.setattr(QInputDialog, "getItem", lambda *a, **k: (a[3][0], True))
+    dialog = SkinsDialog(lambda: None)
+    dialog._catalog()
+    assert "mon-skin" in skins.all_skins()

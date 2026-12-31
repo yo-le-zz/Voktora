@@ -151,8 +151,8 @@ class SkinsDialog(QDialog):
         self._on_applied()
 
     def _catalog(self) -> None:
-        from ui_main.task_dialog import OUTCOME_OK, run_with_progress
-        done = run_with_progress(self, "Catalogue de skins", lambda _ctx: skins.fetch_catalog())
+        from ui_main.task_dialog import OUTCOME_OK, run_task
+        done = run_task(self, "Catalogue de skins", lambda _ctx: skins.fetch_catalog())
         if done.outcome != OUTCOME_OK:
             if done.error:
                 QMessageBox.warning(self, "Skins", done.error)
