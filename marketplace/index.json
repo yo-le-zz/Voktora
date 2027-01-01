@@ -7,6 +7,7 @@
       "description": "Bibliothèque d'aides pour auteurs de plugins : formats, stockage JSON, bus d'événements, anti-rebond, cache. À mettre dans « dependencies ».",
       "entry": "main.py",
       "files": {
+        "README.md": "9f0a023b9692a33f0305dd352fb0768820c4cc0ab91d3b258d631bba840fbab8",
         "helpers.py": "70aea12a8a66866630cfce67f7c0bb52a2698d14be4f0ce860b5d1d8e29a551d",
         "main.py": "2035ee98f117a2d622aa95a02f9cab120ffcba5e8e9e374563e6973dafba0b86",
         "plugin.json": "402500915422468583542d98321ebc88eb12fb1ae10ee4aa7238173366b5d81a"
@@ -118,6 +119,7 @@
       "description": "Génère un changelog depuis les commits Git (Conventional Commits) entre deux références, propose la prochaine version SemVer et l'insère dans CHANGELOG.md.",
       "entry": "main.py",
       "files": {
+        "README.md": "b24fe76336e77a0f923c5003946c5f0be18d3bc64af585f72de0cf5a864bb15a",
         "core.py": "0523674a6e3fe6fc7023f10d1e67a67f86583977ec3b15ea83d50ae40e672557",
         "main.py": "10131f7d548a3667ff6dbbead83b09272f5382cc6bbbe09892d93b342603b5d8",
         "plugin.json": "b22ef8dbaca3fc266d5f7c06d252652f94d43df002efd2004da1340a22a965af"
@@ -182,11 +184,11 @@
         "exporters/specific.py": "64ed8f7a79929b65a12e3d4f0dd2919311bcdb87493d9d8c3ddcb4fabe5eb16a",
         "exporters/svg_x.py": "3a705cd4938aa136cca986c19a864c1fd371ad6cd8d71771b962890531e1215d",
         "main.py": "92f557d73c913aa911c98d0a3945b5864f1a0f6b321ee3c8e21956e36e0b48af",
-        "plugin.json": "a02acedcd14b5e43ef4101f2753a001410ad900f053a108cddfbaf283b0cda95",
+        "plugin.json": "6ff3ad26d0c59ceb149f8b4e7344d45b413ebcd9aaa893fbb7474fb34a955d9f",
         "resources/advisories.json": "8bca04da1840b4ff0e4f1d0d3ebdff5724a6d7e2a5a124626d436dc9e7f511c6",
         "resources/names.json": "a6d420e2de2ff41da355a04b20c42724403bccf31d08d774fcf9bb1dc15bdbd3",
         "services/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "services/conventions.py": "cf90b26a97f12aa61e2f9b03119dbf89c4fcd93e26644b34129aa1b4ea2bab8a",
+        "services/conventions.py": "9905f383af9e360b83dec45868c18293a9a7e066e3b36f981c7106284abb007e",
         "services/deps_audit.py": "6f4a996b4d8c6e56ee9ec275864b67daa74e4075a8b862ec06489b90fa5f27ad",
         "services/detect.py": "6dc4d2ec6a672c41f11017f691bfe3e22bf165bba591c620f49a02c4f90b41bd",
         "services/ffi.py": "1bd02e00f3bb9c42a7304de709069e28fd3955815d621d00b50695b1637e2636",
@@ -224,7 +226,7 @@
         "python"
       ],
       "tier": "official",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "api": 5,
@@ -233,6 +235,7 @@
       "description": "Convertit HEX/RGB/HSL, vérifie les contrastes WCAG (AA/AAA), corrige une couleur illisible et propose des palettes (complémentaire, triade, nuances).",
       "entry": "main.py",
       "files": {
+        "README.md": "16be4e268421f28d13fe5ecb0add0bf911a5a70b519ada10edd641e814b41f8f",
         "core.py": "f3aa4fee51ac5c7406e848d11de42dce60478a59b89b6d86474c01b487b58315",
         "main.py": "c928442f13e462cab6405311cb801d02e9d9978dbb754e21b0e10e8e0f81bdb0",
         "plugin.json": "190a6a0cb7ca9dc73638064b9408886a910ac257990244972425fad32431fb50"
@@ -265,6 +268,7 @@
       "description": "Boîte à outils : Base64, UUID, horodatages, JSON, hachages, URL, mots de passe — dans une fenêtre à onglets.",
       "entry": "main.py",
       "files": {
+        "README.md": "122fce6fce93ec46d7647e5eb1d776b60d5930c10954930e14100108f0aff4a2",
         "main.py": "c3f0e9fdf47f914e11ad46a572a9ae604e2321ebbcb070a16b2bc32b85af3fec",
         "plugin.json": "b3dcdc5b0d4d51b814c21b26341d3a9607ddb979456674afbf2a109b043b6733",
         "tools/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -346,6 +350,7 @@
       "description": "Pomodoro dans la barre d'état : durées réglables, longue pause, passer/réinitialiser, statistiques sur 7 jours.",
       "entry": "main.py",
       "files": {
+        "README.md": "baa7e5b60f18d8f59e139612f74db772c7726bdd13bda296bb42a79beee55435",
         "main.py": "308aa9f250f5298c38800015222f8c4e4155674ad4108bf04c987406f2b3f307",
         "plugin.json": "68676a9c234457a4a0139f5c124189452ee5e204776fa525dbe241cf3c2bf172",
         "pomodoro.py": "37f7f03d418952649b708f0b1820caf661a01369ded43112b9b47450e3901654"
@@ -375,6 +380,7 @@
       "description": "Tableau de bord Git du projet : état, retard/avance, auteurs, activité hebdomadaire, fichiers actifs, derniers commits, copie en Markdown.",
       "entry": "main.py",
       "files": {
+        "README.md": "d2b3fc52e9d7f194befca0cb280cfcf704a13ba7e3a81b67b51b4740f671e3c6",
         "insights.py": "f98529033cd19d9dfc9122921b8d3ea7b0eaa34f749934ac28d99923e8a02cb8",
         "main.py": "2efd43864da5f71e5aea4444aa941abcba626f67b43cf76b72d69127db9244a4",
         "plugin.json": "36a5ffc1cd057f53da938e7abc1c963639f92ba3bfc24b81374856ce2fa9f6f3"
@@ -405,6 +411,7 @@
       "description": "Génère ou complète le .gitignore du projet : 20 modèles (langages, éditeurs, systèmes), détection automatique, fusion sans doublons.",
       "entry": "main.py",
       "files": {
+        "README.md": "cc10734b2465aedf79dd3fdeb0165f9acb0fdcf4516a328035c1e2bca2e0a3ca",
         "core.py": "f475bb4e2740ac6d4c5d3534370f67dc87781157d2db571c8cd8b7c9fcaa7508",
         "main.py": "87a72fd36a9f01f34642fdb3e3aef3092b0e10245e67aecd00185778b9395ee1",
         "plugin.json": "62bcbaa411ad25c1011e86c249f7ca2dda0940f3183a5596ad93d8a99ec93c28",
@@ -438,6 +445,7 @@
       "description": "Écrit le fichier LICENSE du projet (MIT, BSD, ISC, Unlicense) avec année et titulaire, génère les en-têtes SPDX, et pointe vers les textes officiels Apache/GPL/MPL.",
       "entry": "main.py",
       "files": {
+        "README.md": "357c365ea24fd30ca6a25ece505ed2ee834f8586fd6978fa18795b9fae66affd",
         "core.py": "9a7c7f8afc8702fd795466ba7d643f097aa42f9e228c8b85981a6ad303b10880",
         "main.py": "507f52a68c6b7efc62ef8455f0f7313247f14fe4efea6058bf01255ba8c8dc22",
         "plugin.json": "4e0c924c55b1c636f1bd570c273f31bfc389fdfd9ded7c44e4947d692c6de266",
@@ -552,6 +560,7 @@
       "description": "Un bloc-notes par projet : sauvegarde automatique, compteur de mots, copie en Markdown, taille du texte réglable.",
       "entry": "main.py",
       "files": {
+        "README.md": "1d744e9cbcf86ded7cbc6dd1566ed3f50f6107a2b286351e9a71bb533dce266c",
         "main.py": "23ca0d90229e572691e9b0594d45787f09bc89b65a28d3d6118c10e919c135ea",
         "notes.py": "d951e664d1f6147c4fd0a38ca032c7edc844f992aa69a24d5118a27c516cab78",
         "plugin.json": "fcf5ebe653fb49905b6f91a942cab5f10cf2793c8b81fdab937322c16f3086e5"
@@ -582,9 +591,9 @@
       "entry": "main.py",
       "files": {
         "README.md": "77fa9e9bb87fafbe81b6586a6ac28a9762dd6b0ca48e838d644aa7c830b67c24",
-        "engine.py": "a971087440a596b122dc2e9cc5e456eae82496fb27d06b43e2b79b6146d81328",
-        "main.py": "cfe9cd37452cf1562228749df96cfecde993376b421c75789b03866bdcf304bd",
-        "plugin.json": "48aba61b44b81e25e79b051dc8d807e06b18dbdaab87f50ca6f821a02ab1775e"
+        "engine.py": "309c15da650fadf635dbff0a22e8b0f0a5110abfc47e762207dc3ec60aec3664",
+        "main.py": "b545bf768846f1e34c7506b0d8e068a84cd06270bbff3e909b90a4bcf6845a1b",
+        "plugin.json": "0f459725a651f0d400f12124513bf7fb598381af18a9123616c4a15705778d7a"
       },
       "homepage": "https://github.com/yo-le-zz/Voktora",
       "id": "sandbox",
@@ -602,7 +611,7 @@
         "outils"
       ],
       "tier": "official",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "api": 5,
@@ -611,6 +620,7 @@
       "description": "Bibliothèque de snippets globale ou par projet : recherche, étiquettes, copie en un clic, export Markdown, accès depuis la palette.",
       "entry": "main.py",
       "files": {
+        "README.md": "b9420cf9bd616db97c0a5f22122ebc8d83b2de5b51b35808b4dc35e82de56878",
         "core.py": "9cdae7395a27ee1178079711440da7d11dbb08cba90964d26170cd90ee78d543",
         "main.py": "84ee1085a0a5dd5e5cee26e8cbd3c1b3b9b04d0676a1fd5fc37b89bb7a79636b",
         "plugin.json": "3918f589246a5107fe94603cd0f2aabd65feed2f56b46bb4581610ee4d180330"
@@ -644,6 +654,7 @@
       "description": "Processeur, mémoire, disques et charge en temps réel dans la barre d'état et un panneau détaillé.",
       "entry": "main.py",
       "files": {
+        "README.md": "857a5795a2767bef13d5e984b1cb05369c225310657fd4cececabedc2909eae5",
         "format.py": "4dc02c9b5f2840032571557b25688c558421e26b2747e56bad8cc89c7b8f8768",
         "main.py": "e1601eec9921deaf7b9765b28f5d9db32d0c37cc278e8659fdd60fe7b7baf9ce",
         "plugin.json": "a1724d163bb24b678899f1cbec0e27ebdaf468af6a69f9e39207a57efa677b9b"
@@ -673,6 +684,7 @@
       "description": "Convertit le presse-papiers : camelCase, snake_case, kebab-case, slug, tri et dédoublonnage de lignes… (plugin JavaScript).",
       "entry": "main.js",
       "files": {
+        "README.md": "920afd03e8bf5d7e37bec438aff1eb49ad30fa7776a82306adba83901fa4c2e5",
         "lib/cases.js": "7edf2514be4afd4af66de4aa7dd268c53de3b6d390521f9c544e6fce740379b1",
         "main.js": "58daf2039a79fbc03db148d13573018afdb338693e22ef2cbd0bd0f349b2441b",
         "plugin.json": "bd44a9fdc44b51993b821773e1daa77863693191e7bc9e772c83061123115e2a"
@@ -703,6 +715,7 @@
       "description": "Créez vos thèmes avec aperçu EN DIRECT : couleurs, import/export JSON, enregistrement dans Paramètres → Thèmes.",
       "entry": "main.py",
       "files": {
+        "README.md": "6690d1934b700e55c1f3e206f04459035899cc4d5688fc46863559ce6acec1ac",
         "main.py": "ab324350c9de2574b60cb0f33628fb2e854bd5e9469e972933e8f625deb1909d",
         "plugin.json": "9c60f52fb64371da912672358ceaaced36456443bf342284267cd76b3648277b",
         "studio.py": "5f1d49dded0619d38921cfe2bb75244a45a6b75b81e3338c62635a72db197b05",
@@ -733,6 +746,7 @@
       "description": "Liste les TODO, FIXME, HACK, BUG… du projet ouvert (dans les commentaires), avec filtre, recherche, options et export Markdown.",
       "entry": "main.py",
       "files": {
+        "README.md": "89585e17066f84d43e52250d5fb80c55a78fb56272f1bdd3cd4d32543661a802",
         "main.py": "b0c1349cd04f5198fb3596b1f49304f5fc1eceb9ae064d82b55faaa3ec8fc7a0",
         "plugin.json": "e25569a3bf9f6a2d6adf7d3b17b71c82fc00eb8e6ed9a09ebae7ccae1d5c25ea",
         "scanner.py": "c58df73c39dd09dc06055c23490edb87c9d26c1b39e3e68deae44961a0519678"
@@ -813,6 +827,7 @@
       "description": "Masque barre de menus, barre d'état et liste des projets pour se concentrer (Ctrl+Shift+Z) ; éléments masqués et plein écran réglables.",
       "entry": "main.py",
       "files": {
+        "README.md": "c02c095331ef6d73451a16e3bb0617448f50673a72af8ca9f08b57129f1502a9",
         "main.py": "ffbc4e22ec6cba4ac09821895203321a1ae3caf26f3218bdc581a7ba23c80ae5",
         "plugin.json": "7b4cc3f1b07b16b259099f894d1dff476ec5ac556caa66ae26860be0c209751b"
       },
@@ -842,8 +857,8 @@
       "files": {
         "README.md": "d5b89bef241ad2e7df4a7ae19bc94f62a260733f87b7ea87abbfc39c503f6204",
         "main.py": "330eea4695f6f6cf49b699c559a31752d3e5c7c137de6b95c6c956e5c8a6bfdc",
-        "plugin.json": "0a908c65d07c798796e0d4a7e3622a0cd8a5d2287e0cb11e6a05f2b95fff5559",
-        "zone.py": "beb03085216d11e116bfd3333cbddab760d8a7a754700c50da010a35d61b00bd"
+        "plugin.json": "384ad6644e5d4c7460af0c5f19fca707beec4da5c56f2112d1e37642a933eae2",
+        "zone.py": "4e844bf73b974a348104b78f306b09fd1374d2588fcbf77ffb0626f6361487ae"
       },
       "homepage": "https://github.com/yo-le-zz/Voktora",
       "id": "zone-test",
@@ -860,7 +875,7 @@
         "outils"
       ],
       "tier": "official",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ],
   "revoked": [],

@@ -43,6 +43,7 @@ QLabel#statValue {{ font-size: 17px; font-weight: 700; }}
 QLabel#statName {{ color: {c["overlay0"]}; font-size: 10px; }}
 QWidget#projectPanelHeader {{ background: {c["mantle"]}; border-bottom: 1px solid {c["surface0"]}; }}
 QWidget#projectPanelHeader QLabel {{ background: transparent; }}
+QLabel#projectIcon {{ border: 1px solid {c["surface1"]}; border-radius: {radius}px; padding: 0; }}
 QLabel#projectName {{ font-size: 20px; font-weight: 700; }}
 QLabel#projectPath {{ color: {c["overlay0"]}; font-size: 11px; }}
 QLabel#pill, QLabel#pillAccent, QLabel#pillStatus {{ border-radius: {radius}px; padding: 3px 10px; font-size: 11px;

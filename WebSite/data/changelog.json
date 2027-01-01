@@ -1,6 +1,34 @@
 {
  "versions": [
   {
+   "version": "1.13.1",
+   "date": "2026-12-31",
+   "sections": [
+    {
+     "title": "Security",
+     "items": [
+      "CI locale : un workflow piégé ne peut plus bloquer ni faire planter l'application.",
+      "Sandbox : « lecture seule » respecté avec WebAssembly ; chemins contenant « : » refusés avec Docker (1.0.1).",
+      "Zone de test : jamais à l'intérieur de son projet, empreintes calculées par blocs (1.0.1).",
+      "Détails dans `doc/SECURITY.md`."
+     ]
+    },
+    {
+     "title": "Corrections",
+     "items": [
+      "Logo d'un projet rogné dans l'en-tête de sa page."
+     ]
+    },
+    {
+     "title": "Documentation et tests",
+     "items": [
+      "README de chaque plugin, README principal à jour.",
+      "Tests hostiles, vérification de tous les imports internes et de l'ouverture des fenêtres."
+     ]
+    }
+   ]
+  },
+  {
    "version": "1.13.0",
    "date": "2026-12-30",
    "sections": [
@@ -281,33 +309,6 @@
      "title": "CI",
      "items": [
       "Le job `smoke` échouait depuis l'espace de travail Rust (`version.workspace = true` dans `native/`) : il vérifie désormais la version dans le `Cargo.toml` racine et dans chaque crate."
-     ]
-    }
-   ]
-  },
-  {
-   "version": "1.3.0",
-   "date": "2026-12-18",
-   "sections": [
-    {
-     "title": "Rust",
-     "items": [
-      "**`vk-index` — index de recherche persistant** : chaque fichier texte reçoit un filtre de Bloom de trigrammes (de 32 octets à 4 Kio selon sa taille). La recherche de contenu ne relit que les fichiers dont le filtre peut correspondre, puis **vérifie chaque candidat** : le résultat est identique à une recherche complète (testé). Mise à jour incrémentale, fichier protégé par CRC32 et écrit de façon atomique, reconstruction automatique s'il est illisible. Sur 6 000 fichiers (151 Mo, cache disque chaud) : 223 → 34 ms ; l'index pèse environ 16 % du contenu. Sa construction (quelques secondes) se fait en arrière-plan : la première recherche utilise le balayage complet.",
-      "**`vk-watch` — surveillance de fichiers** : la racine de chaque projet et son dossier `.git` (non récursif, donc 2 surveillances par projet), événements regroupés, fichiers `*.lock` et simples lectures ignorés pour éviter toute boucle. Le panneau du projet affiché se rafraîchit seul après un commit, un changement de branche ou un ajout de fichier à la racine (`VOKTORA_NO_WATCH=1` pour désactiver)."
-     ]
-    },
-    {
-     "title": "Nouveautés",
-     "items": [
-      "**Mode portable** : un fichier `portable.flag` à côté de l'exécutable, ou `VOKTORA_PORTABLE=1`, place les données dans `data/` à côté de l'application (clé USB, dossier partagé), même pour une installation système.",
-      "**Onglet actif mémorisé par projet** (200 projets)."
-     ]
-    },
-    {
-     "title": "Tests",
-     "items": [
-      "Test de charge : 500 projets, démarrage et fermeture du vrai programme.",
-      "13 tests Rust pour les deux nouvelles crates, plus les tests de parité Python."
      ]
     }
    ]

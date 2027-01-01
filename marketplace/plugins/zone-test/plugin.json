@@ -1,7 +1,7 @@
 {
   "id": "zone-test",
   "name": "Zone de test",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "yolezz",
   "description": "Essayez sans risque sur une copie du projet, comparez, reprenez ce qui vous convient dans l'original, puis jetez la copie.",
   "api": 5,

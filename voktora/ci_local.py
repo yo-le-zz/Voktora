@@ -23,6 +23,7 @@ import yaml
 
 MARK = "@@voktora-step"
 MAX_MATRIX, MAX_LOG, TIMEOUT = 6, 200_000, 1800
+MAX_FILE, MAX_NODES = 256 * 1024, 20_000
 IGNORED = ("node_modules", "target", ".venv", "venv", "__pycache__", "dist")
 _EXPR = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
 _ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
@@ -74,6 +75,24 @@ def workflows(project: Path | str) -> list[Path]:
     return sorted([*folder.glob("*.yml"), *folder.glob("*.yaml")])
 
 
+def _dict(value) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _bounded(data, limit: int = MAX_NODES) -> None:
+    """Refuse un document qui, alias YAML développés, serait énorme ou circulaire (« bombe »)."""
+    stack, seen = [(data, 0)], 0
+    while stack:
+        value, depth = stack.pop()
+        seen += 1
+        if seen > limit or depth > 40:
+            raise ValueError("document trop grand")
+        if isinstance(value, dict):
+            stack.extend((v, depth + 1) for v in value.values())
+        elif isinstance(value, list):
+            stack.extend((v, depth + 1) for v in value)
+
+
 def _substitute(text: str, matrix: dict, unknown: set[str]) -> str:
     def value(match):
         expression = match.group(1)
@@ -82,19 +101,19 @@ def _substitute(text: str, matrix: dict, unknown: set[str]) -> str:
         unknown.add(expression)
         return ""
 
-    return _EXPR.sub(value, str(text))
+    return _EXPR.sub(value, str(text)).replace("\x00", "")
 
 
-def _combinations(strategy: dict) -> list[dict]:
-    matrix = dict((strategy or {}).get("matrix") or {}) if isinstance((strategy or {}).get("matrix"), dict) else {}
-    include = matrix.pop("include", None) or []
+def _combinations(strategy) -> list[dict]:
+    matrix = dict(_dict(_dict(strategy).get("matrix")))
+    include = matrix.pop("include", None)
     matrix.pop("exclude", None)
     combos = [{}]
     for key, values in matrix.items():
-        if isinstance(values, list) and values:
-            combos = [{**c, key: v} for c in combos for v in values]
+        if isinstance(values, list) and values:       # borné à chaque étape : jamais le produit complet en mémoire
+            combos = [{**c, key: v} for c in combos for v in values[:MAX_MATRIX]][:MAX_MATRIX]
     if isinstance(include, list):
-        extra = [e for e in include if isinstance(e, dict)]
+        extra = [e for e in include[:MAX_MATRIX] if isinstance(e, dict)]
         combos = combos + extra if matrix else (extra or combos)
     return combos[:MAX_MATRIX]
 
@@ -122,7 +141,7 @@ def _job(ident: str, spec: dict, matrix: dict, env: dict, problems: list[str], w
     suffix = f" ({', '.join(str(v) for v in matrix.values())})" if matrix else ""
     job = Job(ident, f"{spec.get('name', ident)}{suffix}".replace("${{", "").replace("}}", ""))
     needs = spec.get("needs") or []
-    job.needs = [needs] if isinstance(needs, str) else [str(n) for n in needs]
+    job.needs = [needs] if isinstance(needs, str) else [str(n) for n in needs] if isinstance(needs, list) else []
     if "uses" in spec:
         problems.append(f"{where} : tâche « {ident} » qui appelle un autre workflow, non rejouée.")
         return job
@@ -133,10 +152,11 @@ def _job(ident: str, spec: dict, matrix: dict, env: dict, problems: list[str], w
     images = [str(container.get("image", "") if isinstance(container, dict) else container)] if container else []
     if spec.get("services"):
         problems.append(f"{where} : « {job.title} » utilise des services (base de données…), non démarrés.")
-    for name, value in {**env, **(spec.get("env") or {})}.items():
+    for name, value in {**env, **_dict(spec.get("env"))}.items():
         if _ENV_NAME.match(str(name)):
             job.env[str(name)] = _substitute(value, matrix, unknown)
-    for number, raw in enumerate(spec.get("steps") or [], 1):
+    steps = spec.get("steps") if isinstance(spec.get("steps"), list) else []
+    for number, raw in enumerate(steps[:200], 1):
         if not isinstance(raw, dict):
             continue
         uses = str(raw.get("uses", ""))
@@ -145,7 +165,7 @@ def _job(ident: str, spec: dict, matrix: dict, env: dict, problems: list[str], w
         if uses:
             if uses.endswith(("@master", "@main")):
                 problems.append(f"{where} : « {uses} » suit une branche : figez une version ou un commit.")
-            if image := _image(action, raw.get("with") or {}, matrix, unknown):
+            if image := _image(action, _dict(raw.get("with")), matrix, unknown):
                 images.append(image)
                 step.note = f"fourni par l'image {image}"
             elif action == "astral-sh/setup-uv":
@@ -156,7 +176,7 @@ def _job(ident: str, spec: dict, matrix: dict, env: dict, problems: list[str], w
                 step.note = "action non rejouée"
                 problems.append(f"{where} : action « {action} » non rejouée.")
         elif "run" in raw:
-            shell = str(raw.get("shell", "bash")).split()[0]
+            shell = (str(raw.get("shell", "bash")).split() or ["bash"])[0]
             if "if" in raw and str(raw["if"]).strip() not in ("always()", "success()"):
                 step.note = f"condition « {raw['if']} » non évaluée : étape sautée"
             elif shell not in ("bash", "sh", "python"):
@@ -165,7 +185,7 @@ def _job(ident: str, spec: dict, matrix: dict, env: dict, problems: list[str], w
                 body = _substitute(raw["run"], matrix, unknown)
                 step.script = f"python3 -c {shlex.quote(body)}" if shell == "python" else body
                 step.directory = _substitute(raw.get("working-directory", ""), matrix, unknown)
-                for name, value in (raw.get("env") or {}).items():
+                for name, value in _dict(raw.get("env")).items():
                     if _ENV_NAME.match(str(name)):
                         step.env[str(name)] = _substitute(value, matrix, unknown)
         job.steps.append(step)
@@ -196,17 +216,24 @@ def load(project: Path | str) -> Plan:
         plan.problems.append("Aucun workflow dans .github/workflows.")
     for path in files:
         try:
+            if path.stat().st_size > MAX_FILE:
+                raise ValueError("fichier trop grand")
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            _bounded(data)
             jobs = data["jobs"]
             assert isinstance(jobs, dict)
-        except (OSError, UnicodeError, yaml.YAMLError, KeyError, TypeError, AssertionError) as exc:
+        except (OSError, UnicodeError, yaml.YAMLError, KeyError, TypeError, AssertionError, ValueError,
+                RecursionError) as exc:
             plan.problems.append(f"{path.name} : illisible ({type(exc).__name__}).")
             continue
         for ident, spec in jobs.items():
             if not isinstance(spec, dict):
                 continue
             for matrix in _combinations(spec.get("strategy")):
-                plan.jobs.append(_job(str(ident), spec, matrix, data.get("env") or {}, plan.problems, path.name))
+                plan.jobs.append(_job(str(ident), spec, matrix, _dict(data.get("env")), plan.problems, path.name))
+            if len(plan.jobs) > 100:
+                plan.problems.append(f"{path.name} : plus de 100 tâches, le reste est ignoré.")
+                break
     plan.problems = list(dict.fromkeys(plan.problems))
     return plan
 
