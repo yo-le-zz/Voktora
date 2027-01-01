@@ -107,7 +107,8 @@ class Panel(QWidget):
         """Hors du fil graphique."""
         with tempfile.TemporaryDirectory(prefix="voktora-sandbox-", ignore_cleanup_errors=True) as temporary:
             target = project
-            if profile.files == "copy":
+            # wasmtime ne sait pas monter en lecture seule : « lecture seule » veut alors dire « sur une copie »
+            if profile.files == "copy" or (profile.level == "wasm" and profile.files == "ro"):
                 target = Path(temporary) / project.name
                 shutil.copytree(project, target, symlinks=True, ignore=shutil.ignore_patterns(".git", "node_modules"))
             name = f"voktora-sandbox-{uuid.uuid4().hex[:10]}"

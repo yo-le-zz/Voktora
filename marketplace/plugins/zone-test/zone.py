@@ -25,7 +25,8 @@ def snapshot(root: Path) -> dict[str, str]:
         for name in files:
             path = Path(folder, name)
             if not path.is_symlink():
-                out[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+                with path.open("rb") as handle:                # par blocs : un gros fichier ne remplit pas la mémoire
+                    out[path.relative_to(root).as_posix()] = hashlib.file_digest(handle, "sha256").hexdigest()
     return out
 
 
@@ -36,6 +37,8 @@ def _meta(zone: Path) -> Path:
 def create(project: Path, base: Path) -> Path:
     if not project.is_dir():
         raise ZoneError("Projet introuvable.")
+    if base.resolve().is_relative_to(project.resolve()):          # la copie se copierait elle-même sans fin
+        raise ZoneError("Les zones de test ne peuvent pas être créées à l'intérieur du projet.")
     base.mkdir(parents=True, exist_ok=True)
     zone = base / f"{project.name}-{time.strftime('%Y%m%d-%H%M%S')}"
     number = 1

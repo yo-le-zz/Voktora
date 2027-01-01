@@ -1,7 +1,7 @@
 {
   "id": "sandbox",
   "name": "Sandbox",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "yolezz",
   "description": "Lancez un projet en environnement isolé : Docker, bubblewrap ou WebAssembly, avec réseau, fichiers, variables et limites choisis.",
   "api": 5,

@@ -57,7 +57,7 @@
     "rust",
     "python"
    ],
-   "version": "1.2.0",
+   "version": "1.2.1",
    "tier": "official"
   },
   {
@@ -211,7 +211,7 @@
     "securite",
     "outils"
    ],
-   "version": "1.0.0",
+   "version": "1.0.1",
    "tier": "official"
   },
   {
@@ -310,7 +310,7 @@
    "tags": [
     "outils"
    ],
-   "version": "1.0.0",
+   "version": "1.0.1",
    "tier": "official"
   }
  ]

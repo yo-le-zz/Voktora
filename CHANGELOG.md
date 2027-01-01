@@ -5,6 +5,21 @@ Format : [Semantic Versioning](https://semver.org/) — `MAJEUR.MINEUR.CORRECTIF
 
 ---
 
+## [1.13.1] — 2026-12-31
+
+### Security
+- CI locale : un workflow piégé ne peut plus bloquer ni faire planter l'application.
+- Sandbox : « lecture seule » respecté avec WebAssembly ; chemins contenant « : » refusés avec Docker (1.0.1).
+- Zone de test : jamais à l'intérieur de son projet, empreintes calculées par blocs (1.0.1).
+- Détails dans `doc/SECURITY.md`.
+
+### 🐛 Corrections
+- Logo d'un projet rogné dans l'en-tête de sa page.
+
+### 📚 Documentation et tests
+- README de chaque plugin, README principal à jour.
+- Tests hostiles, vérification de tous les imports internes et de l'ouverture des fenêtres.
+
 ## [1.13.0] — 2026-12-30
 
 ### 👋 Premier lancement

@@ -19,13 +19,20 @@ DEFAULTS = {"enabled": False, "every_min": 60, "max_mb": 500}
 
 
 def settings(project: Path | str) -> dict:
-    saved = core.get_app_config().get(KIND, {}).get(str(project), {})
-    return {**DEFAULTS, **{k: saved[k] for k in DEFAULTS if k in saved}}
+    saved = _all().get(str(project), {})
+    return {**DEFAULTS, **{k: saved[k] for k, default in DEFAULTS.items()
+                           if k in saved and type(saved[k]) is type(default)}}     # valeur abîmée : défaut
+
+
+def _all() -> dict:
+    """Réglages enregistrés, quel que soit l'état du fichier de configuration."""
+    saved = core.get_app_config().get(KIND, {})
+    return {path: value for path, value in saved.items() if isinstance(value, dict)} if isinstance(saved, dict) else {}
 
 
 def configure(project: Path | str, **changes) -> dict:
     config = core.get_app_config()
-    every = config.get(KIND, {})
+    every = _all()
     value = {**settings(project), **{k: v for k, v in changes.items() if k in DEFAULTS}}
     value["every_min"] = max(5, int(value["every_min"]))
     value["max_mb"] = max(20, int(value["max_mb"]))
@@ -34,7 +41,7 @@ def configure(project: Path | str, **changes) -> dict:
 
 
 def watched() -> list[str]:
-    return [path for path, value in core.get_app_config().get(KIND, {}).items() if value.get("enabled")]
+    return [path for path, value in _all().items() if value.get("enabled") is True]
 
 
 def fingerprint(project: Path) -> str:

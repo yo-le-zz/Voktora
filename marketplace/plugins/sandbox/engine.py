@@ -70,6 +70,8 @@ def command(profile: Profile, project: Path, name: str = "voktora-sandbox") -> l
     memory, cpus = max(64, int(profile.memory_mb)), max(0.25, float(profile.cpus))
     path = str(project)
     if profile.level == "docker":
+        if ":" in path[len(Path(path).drive):]:               # « : » sépare source et cible dans « -v »
+            raise SandboxError("Docker ne peut pas monter un dossier dont le chemin contient « : ».")
         if not _IMAGE.match(profile.image):
             raise SandboxError("Nom d'image invalide.")
         args = ["docker", "run", "--rm", "--name", name, "--memory", f"{memory}m", "--cpus", str(cpus),
@@ -107,7 +109,7 @@ def notes(profile: Profile) -> list[str]:
     if profile.level == "bwrap":
         out.append("Bubblewrap ne limite ni la mémoire ni le processeur.")
     if profile.level == "wasm":
-        out.append("WebAssembly : pas de réseau ; le projet est modifiable, sauf avec « Copie jetable ».")
+        out.append("WebAssembly : pas de réseau ; « lecture seule » travaille sur une copie.")
     if profile.files == "rw":
         out.append("Le programme peut modifier ou effacer les fichiers du projet.")
     if profile.network:

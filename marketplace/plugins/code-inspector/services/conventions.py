@@ -152,10 +152,10 @@ def check_text(path: str, text: str) -> list[tuple[str, int]]:
         if not re.search(r"^\s*set\s+-[a-z]*e", text, re.M):
             found.append(("sh-strict", 1))
     elif ext == "html":
-        match = re.search(r"<html\b[^>]*>", text, re.I)
+        match = re.search(r"<html\b[^<>]{0,500}>", text, re.I)
         if match and "lang=" not in match.group().lower():
             found.append(("html-lang", text.count("\n", 0, match.start()) + 1))
-        found += [("html-alt", text.count("\n", 0, m.start()) + 1) for m in re.finditer(r"<img\b[^>]*>", text, re.I)
+        found += [("html-alt", text.count("\n", 0, m.start()) + 1) for m in re.finditer(r"<img\b[^<>]{0,2000}>", text, re.I)
                   if "alt=" not in m.group().lower()]
     return found
 

@@ -1,4 +1,4 @@
-# Sécurité — modèle et audit (v1.0.4)
+# Sécurité — modèle et audit (dernier audit : v1.13.1)
 
 ## Ce qui est protégé, et comment
 
@@ -33,6 +33,32 @@ Une archive ZIP, un dossier importé, un dépôt cloné ou un nom de branche peu
   projet ne peut donc pas en installer.
 - Les **plugins** exécutent du code Python : n'installez que des plugins de confiance.
 - Le **`.msi` n'est pas signé** (voir [BUILD.md](BUILD.md)).
+
+## Audit 1.13.1
+
+Périmètre : le code ajouté de 1.5 à 1.13 (plugins WebAssembly, skins, CI locale, sandbox, zone de test, time machine,
+analyse de code), puis une passe sur l'ensemble : `bandit`, `pip-audit` (aucune vulnérabilité connue dans les
+dépendances Python), base RustSec (aucun avis sur les 61 crates), recherche de secrets (aucun).
+
+| Gravité | Constat | État |
+|---------|---------|------|
+| Moyenne | CI locale : un workflow d'un dépôt cloné pouvait bloquer l'application et épuiser la mémoire (alias YAML, matrice géante), ou la faire planter (types inattendus) — dès l'ouverture de la fenêtre | Corrigé (taille, profondeur et nombre de nœuds bornés) |
+| Moyenne | Sandbox WebAssembly : « lecture seule » laissait le module modifier le projet | Corrigé (travaille sur une copie) |
+| Faible | Sandbox Docker : un « : » dans le chemin du projet changeait le montage | Corrigé (refusé) |
+| Faible | Zone de test créée à l'intérieur du projet : copie récursive sans fin | Corrigé (refusé) |
+| Faible | Zone de test : fichiers entièrement chargés en mémoire pour leur empreinte | Corrigé (par blocs) |
+| Faible | Conventions HTML : temps de calcul quadratique sur un fichier piégé | Corrigé (motifs bornés) |
+| Faible | Réglages time machine abîmés : exception au démarrage de la passe | Corrigé (valeurs par défaut) |
+
+Acceptés et à connaître :
+
+- `shell=True` subsiste pour les hooks, profils et désinstallation : ce sont des commandes voulues par l'utilisateur,
+  avec accord demandé quand elles viennent d'un autre appareil.
+- Les serveurs de synchronisation et de partage P2P écoutent sur le réseau local : c'est leur fonction.
+- La CI locale et la sandbox n'ont été essayées qu'avec des exécutions simulées lors de cet audit.
+- Les plugins Python et JavaScript « classiques » ne sont pas isolés : seuls les plugins `wasm` le sont.
+
+Les tests hostiles sont dans `tests/test_security_fuzz.py`.
 
 ## Audit 1.0.3 (historique)
 

@@ -217,7 +217,7 @@ class ProjectPanel(QWidget):
 
         self._icon_lbl = QLabel()
         self._icon_lbl.setFixedSize(52, 52)
-        self._icon_lbl.setObjectName("pill")
+        self._icon_lbl.setObjectName("projectIcon")      # sans marge intérieure : le logo ne doit pas être rogné
         self._icon_lbl.setAlignment(Qt.AlignCenter)
         self._icon_lbl.setCursor(Qt.PointingHandCursor)
         self._icon_lbl.setToolTip("Cliquer pour changer l'icône")
@@ -733,11 +733,12 @@ class ProjectPanel(QWidget):
 
     def _render_icon(self, emoji: str, icon_path: str, color: str, name: str) -> None:
         from ui_project_view import _make_emoji_pixmap
-        size = 48
-        if icon_path and Path(icon_path).is_file():
-            pix = QPixmap(icon_path).scaled(
-                size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation
-            )
+        size = 44
+        logo = QPixmap(icon_path) if icon_path and Path(icon_path).is_file() else QPixmap()
+        if not logo.isNull():                                   # proportions gardées, image entière, écran HiDPI net
+            ratio = self._icon_lbl.devicePixelRatioF()
+            pix = logo.scaled(int(size * ratio), int(size * ratio), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            pix.setDevicePixelRatio(ratio)
         elif emoji:
             pix = _make_emoji_pixmap(emoji, size)
         else:
